@@ -1,0 +1,229 @@
+const API_BASE = "http://localhost:5000/api"; // Ganti sesuai server Anda
+
+// ======== Auth Functions ========
+document.addEventListener("DOMContentLoaded", () => {
+  const loginForm = document.getElementById("loginForm");
+  const registerForm = document.getElementById("registerForm");
+  const logoutBtn = document.getElementById("logoutBtn");
+  const editForm = document.getElementById("editUserForm");
+  const uploadForm = document.getElementById("uploadForm");
+
+  if (loginForm) {
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("username").value;
+      const password = document.getElementById("password").value;
+
+      const res = await fetch(`${API_BASE}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      if (data.token) {
+        localStorage.setItem("token", data.token);
+        if (data.role === "admin") {
+          window.location.href = "admin.html";
+        } else {
+          window.location.href = "dashboard.html";
+        }
+      } else {
+        alert(data.message || "Login gagal");
+      }
+    });
+  }
+
+  if (registerForm) {
+    registerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        nama: document.getElementById("nama").value,
+        ttl: document.getElementById("ttl").value,
+        nip: document.getElementById("nip").value,
+        username: document.getElementById("username").value,
+        password: document.getElementById("password").value
+      };
+
+      const res = await fetch(`${API_BASE}/auth/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert("Registrasi berhasil, silakan login.");
+        window.location.href = "index.html";
+      } else {
+        alert(data.message || "Registrasi gagal");
+      }
+    });
+  }
+
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", () => {
+      localStorage.removeItem("token");
+      window.location.href = "index.html";
+    });
+  }
+
+  if (editForm) {
+    fetchUserData();
+    editForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        nama: document.getElementById("editNama").value,
+        ttl: document.getElementById("editTTL").value,
+        nip: document.getElementById("editNIP").value
+      };
+      const token = localStorage.getItem("token");
+
+      const res = await fetch(`${API_BASE}/users/edit`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        alert("Data berhasil diperbarui");
+        window.location.href = "dashboard.html";
+      } else {
+        alert(data.message || "Gagal memperbarui");
+      }
+    });
+  }
+
+  if (uploadForm) {
+    loadAllUsers();
+    loadPDFs();
+    uploadForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const token = localStorage.getItem("token");
+      const formData = new FormData();
+      formData.append("userId", document.getElementById("userSelect").value);
+      formData.append("file", document.getElementById("pdfFile").files[0]);
+      formData.append("bulan", document.getElementById("bulanSelect").value);
+
+      const res = await fetch(`${API_BASE}/pdf/upload`, {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${token}` },
+        body: formData
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert("PDF berhasil diunggah");
+        loadPDFs();
+      } else {
+        alert(data.message || "Gagal mengunggah PDF");
+      }
+    });
+  }
+
+  // Auto-fetch data arsip jika di dashboard
+  if (document.getElementById("arsipList")) {
+    loadArsipUser();
+  }
+});
+
+// ======== Autentikasi & Helper ========
+function cekAutentikasi() {
+  const token = localStorage.getItem("token");
+  if (!token) {
+    alert("Silakan login terlebih dahulu");
+    window.location.href = "index.html";
+  }
+}
+
+async function fetchUserData() {
+  const token = localStorage.getItem("token");
+  const res = await fetch(`${API_BASE}/users/me`, {
+    headers: { "Authorization": `Bearer ${token}` }
+  });
+  const data = await res.json();
+  if (res.ok) {
+    document.getElementById("editNama").value = data.nama;
+    document.getElementById("editTTL").value = data.ttl;
+    document.getElementById("editNIP").value = data.nip;
+  } else {
+    alert("Gagal mengambil data user");
+  }
+}
+
+// ======== User Dashboard: Arsip PDF ========
+async function loadArsipUser() {
+  const token = localStorage.getItem("token");
+  const bulan = document.getElementById("filterBulan")?.value;
+  const res = await fetch(`${API_BASE}/pdf/user${bulan ? `?bulan=${bulan}` : ""}`, {
+    headers: { "Authorization": `Bearer ${token}` }
+  });
+  const data = await res.json();
+  const table = document.getElementById("arsipList");
+  table.innerHTML = "";
+  data.forEach(item => {
+    const row = `
+      <tr>
+        <td>${item.nama || item.user?.nama || "-"}</td>
+        <td>${item.user?.ttl || "-"}</td>
+        <td>${item.user?.nip || "-"}</td>
+        <td><a href="${API_BASE}/pdf/files/${item.file}" target="_blank">Lihat PDF</a></td>
+      </tr>
+    `;
+    table.innerHTML += row;
+  });
+}
+
+
+// ======== Admin: Load Semua User ========
+async function loadAllUsers() {
+  const token = localStorage.getItem("token");
+  const res = await fetch(`${API_BASE}/users/all`, {
+    headers: { "Authorization": `Bearer ${token}` }
+  });
+  const users = await res.json();
+  const select = document.getElementById("userSelect");
+  users.forEach(user => {
+    const opt = document.createElement("option");
+    opt.value = user._id;
+    opt.textContent = `${user.nama} (${user.nip})`;
+    select.appendChild(opt);
+  });
+}
+
+// ======== Admin: Tampilkan Semua Arsip ========
+async function loadPDFs() {
+  const token = localStorage.getItem("token");
+  const res = await fetch(`${API_BASE}/pdf`, {
+    headers: { "Authorization": `Bearer ${token}` }
+  });
+  const data = await res.json();
+  const list = document.getElementById("pdfList");
+  list.innerHTML = "";
+  data.forEach(item => {
+    const row = `
+      <tr>
+        <td>${item.user?.nama || "Tanpa Nama"}</td>
+        <td><a href="${API_BASE}/pdf/files/${item.file}" target="_blank">${item.file}</a></td>
+        <td><button class="btn btn-secondary btn-sm" onclick="deletePDF('${item._id}')">Hapus</button></td>
+      </tr>
+    `;
+    list.innerHTML += row;
+  });
+}
+
+async function deletePDF(id) {
+  const token = localStorage.getItem("token");
+  if (!confirm("Yakin ingin menghapus file ini?")) return;
+  const res = await fetch(`${API_BASE}/pdf/${id}`, {
+    method: "DELETE",
+    headers: { "Authorization": `Bearer ${token}` }
+  });
+  if (res.ok) {
+    alert("File berhasil dihapus");
+    loadPDFs();
+  } else {
+    alert("Gagal menghapus file");
+  }
+}

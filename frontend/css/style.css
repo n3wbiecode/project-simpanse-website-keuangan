@@ -1,0 +1,151 @@
+/* Umum */
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background-color: #f0f4f0; /* Abu-abu terang */
+  color: #333;
+}
+
+/* Header / Judul */
+h2, h3, h4, h5 {
+  color: #2e7d32; /* Hijau tua */
+  text-align: center;
+}
+
+/* Tombol Logout (Abu-abu gelap) */
+.btn-danger {
+  background-color: #6c757d;
+  border: none;
+  color: white;
+}
+
+.btn-danger:hover {
+  background-color: #5a6268;
+}
+
+/* Tombol Upload (Hijau utama) */
+.btn-primary {
+  background-color: #2e7d32;
+  border: none;
+  color: white;
+}
+
+.btn-primary:hover {
+  background-color: #1b5e20;
+}
+
+/* Tombol lain (Hapus/Edit - Hijau terang) */
+.btn-warning {
+  background-color: #4caf50;
+  color: white;
+  border: none;
+}
+
+.btn-warning:hover {
+  background-color: #43a047;
+}
+
+/* Kontainer utama */
+.full-width-container {
+  width: 100%;
+  padding: 30px;
+}
+
+/* Tabel */
+.table {
+  background-color: white;
+  border: 1px solid #ccc;
+}
+
+.table th {
+  background-color: #a5d6a7; /* Hijau muda */
+  color: #1b5e20; /* Hijau gelap */
+}
+
+.table td {
+  background-color: #f9f9f9;
+}
+
+/* Input Month */
+input[type="month"] {
+  border: 1px solid #ccc;
+}
+
+/* Container Login dan Register */
+.login-container {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f1f3f5; /* Abu-abu background */
+}
+
+.login-box {
+  background-color: #fff;
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 500px;
+}
+
+.login-box h2 {
+  text-align: center;
+  margin-bottom: 30px;
+  color: #2e7d32; /* Ganti dari merah ke hijau */
+  font-size: 24px;
+  font-weight: 700;
+}
+
+/* Input */
+.login-box input[type="text"],
+.login-box input[type="password"] {
+  background-color: #e8f5e9; /* Hijau sangat muda */
+  border: 1px solid #a5d6a7;
+  padding: 12px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  width: 100%;
+  font-size: 16px;
+}
+
+/* Tombol */
+.login-box button {
+  width: 100%;
+  padding: 14px;
+  background-color: #2e7d32; /* Hijau tua */
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.login-box button:hover {
+  background-color: #1b5e20;
+}
+
+/* Link */
+.login-box .text-center,
+.login-box .text-center a {
+  margin-top: 18px;
+  font-size: 14px;
+  color: #2e7d32;
+}
+
+.login-box .text-center a:hover {
+  text-decoration: underline;
+}
+
+/* Responsif */
+@media (max-width: 768px) {
+  .full-width-container {
+    padding: 15px;
+  }
+
+  .login-box {
+    padding: 20px;
+  }
+}
