@@ -10,7 +10,7 @@ dotenv.config();
 const app = express();
 
 const corsOptions = {
-  origin: "https://arsip-keuangan.vercel.app", // Ganti dengan domain frontend Anda
+  origin: "https://arsip-keuangan-7zj5bo01y-n3wbiecodes-projects.vercel.app", // Ganti dengan domain frontend Anda
   credentials: true,
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"]
