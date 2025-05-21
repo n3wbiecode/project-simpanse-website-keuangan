@@ -1,4 +1,3 @@
-// server.js
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
@@ -7,16 +6,27 @@ const path = require("path");
 
 dotenv.config();
 
-const app = express();
+const allowedOrigins = [
+  "https://arsip-keuangan.vercel.app/",
+  "https://arsip-keuangan-n3wbiecodes-projects.vercel.app/",
+  "https://arsip-keuangan-git-main-n3wbiecodes-projects.vercel.app/"
+];
 
 const corsOptions = {
-  origin: "https://arsip-keuangan-7zj5bo01y-n3wbiecodes-projects.vercel.app", // Ganti dengan domain frontend Anda
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error("Not allowed by CORS: " + origin));
+    }
+  },
   credentials: true,
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"]
 };
 
 app.use(cors(corsOptions));
+
 
 
 app.use(express.json());
