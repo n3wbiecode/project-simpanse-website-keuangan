@@ -1,4 +1,4 @@
-const API_BASE = "https://arsip-keuangan.onrender.com/api"; // ✅ Tambahkan /api
+const API_BASE = "https://arsip-keuangan.onrender.com"; // Ganti sesuai server Anda
 
 // ======== Inisialisasi saat halaman dimuat ========
 document.addEventListener("DOMContentLoaded", () => {
@@ -9,7 +9,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const uploadForm = document.getElementById("uploadForm");
   const filterBulan = document.getElementById("filterBulan");
 
-  // Cek autentikasi jika di dashboard atau admin
   if (window.location.pathname.includes("dashboard") || window.location.pathname.includes("admin")) {
     cekAutentikasi();
   }
@@ -42,14 +41,14 @@ async function handleLogin(e) {
   const username = document.getElementById("username").value;
   const password = document.getElementById("password").value;
 
-  const res = await fetch(`${API_BASE}/auth/login`, {
+  const res = await fetch(`${API_BASE}/api/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, password })
   });
 
   const data = await res.json();
-  if (data.token) {
+  if (res.ok && data.token) {
     localStorage.setItem("token", data.token);
     window.location.href = data.role === "admin" ? "admin.html" : "dashboard.html";
   } else {
@@ -67,11 +66,11 @@ async function handleRegister(e) {
     password: document.getElementById("password").value
   };
 
- const res = await fetch(`${API_BASE}/api/auth/register`, {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify(payload)
-});
+  const res = await fetch(`${API_BASE}/api/auth/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
 
   const data = await res.json();
   if (res.ok) {
@@ -90,9 +89,10 @@ function handleLogout() {
 // ======== User Handlers ========
 async function fetchUserData() {
   const token = localStorage.getItem("token");
-  const res = await fetch(`${API_BASE}/users/me`, {
+  const res = await fetch(`${API_BASE}/api/users/me`, {
     headers: { Authorization: `Bearer ${token}` }
   });
+
   const data = await res.json();
   if (res.ok) {
     document.getElementById("editNama").value = data.nama;
@@ -112,7 +112,7 @@ async function handleUserEdit(e) {
   };
   const token = localStorage.getItem("token");
 
-  const res = await fetch(`${API_BASE}/users/edit`, {
+  const res = await fetch(`${API_BASE}/api/users/edit`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
@@ -147,7 +147,7 @@ async function handleUpload(e) {
   formData.append("file", file);
   formData.append("bulan", bulan);
 
-  const res = await fetch(`${API_BASE}/pdf/upload`, {
+  const res = await fetch(`${API_BASE}/api/pdf/upload`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}` },
     body: formData
@@ -165,7 +165,7 @@ async function handleUpload(e) {
 async function loadArsipUser() {
   const token = localStorage.getItem("token");
   const bulan = document.getElementById("filterBulan")?.value;
-  const res = await fetch(`${API_BASE}/pdf/user${bulan ? `?bulan=${bulan}` : ""}`, {
+  const res = await fetch(`${API_BASE}/api/pdf/user${bulan ? `?bulan=${bulan}` : ""}`, {
     headers: { Authorization: `Bearer ${token}` }
   });
 
@@ -179,7 +179,7 @@ async function loadArsipUser() {
         <td>${item.nama || item.user?.nama || "-"}</td>
         <td>${item.user?.ttl || "-"}</td>
         <td>${item.user?.nip || "-"}</td>
-        <td><a href="${API_BASE.replace('/api', '')}/pdf/files/${item.file}" target="_blank">Lihat PDF</a></td>
+        <td><a href="${API_BASE}/api/pdf/files/${item.file}" target="_blank">Lihat PDF</a></td>
       </tr>
     `;
     table.innerHTML += row;
@@ -188,7 +188,7 @@ async function loadArsipUser() {
 
 async function loadPDFs() {
   const token = localStorage.getItem("token");
-  const res = await fetch(`${API_BASE}/pdf`, {
+  const res = await fetch(`${API_BASE}/api/pdf`, {
     headers: { Authorization: `Bearer ${token}` }
   });
 
@@ -200,7 +200,7 @@ async function loadPDFs() {
     const row = `
       <tr>
         <td>${item.user?.nama || "Tanpa Nama"}</td>
-        <td><a href="${API_BASE.replace('/api', '')}/pdf/files/${item.file}" target="_blank">${item.file}</a></td>
+        <td><a href="${API_BASE}/api/pdf/files/${item.file}" target="_blank">${item.file}</a></td>
         <td><button class="btn btn-secondary btn-sm" onclick="deletePDF('${item._id}')">Hapus</button></td>
       </tr>
     `;
@@ -212,7 +212,7 @@ async function deletePDF(id) {
   const token = localStorage.getItem("token");
   if (!confirm("Yakin ingin menghapus file ini?")) return;
 
-  const res = await fetch(`${API_BASE}/pdf/${id}`, {
+  const res = await fetch(`${API_BASE}/api/pdf/${id}`, {
     method: "DELETE",
     headers: { Authorization: `Bearer ${token}` }
   });
@@ -236,7 +236,7 @@ function cekAutentikasi() {
 
 async function loadAllUsers() {
   const token = localStorage.getItem("token");
-  const res = await fetch(`${API_BASE}/users/all`, {
+  const res = await fetch(`${API_BASE}/api/users/all`, {
     headers: { Authorization: `Bearer ${token}` }
   });
 
