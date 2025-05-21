@@ -11,9 +11,8 @@ const app = express();
 
 // ✅ Konfigurasi CORS
 const allowedOrigins = [
-  "https://arsip-keuangan.vercel.app",
-  "https://arsip-keuangan-n3wbiecodes-projects.vercel.app",
-  "https://arsip-keuangan-git-main-n3wbiecodes-projects.vercel.app"
+  "https://arsip-keuangan-git-main-n3wbiecodes-projects.vercel.app",
+  "https://arsip-keuangan-42dibfj1r-n3wbiecodes-projects.vercel.app",
 ];
 
 const corsOptions = {
