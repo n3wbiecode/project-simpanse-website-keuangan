@@ -10,14 +10,15 @@ dotenv.config();
 const app = express();
 
 // ✅ Konfigurasi CORS
-const allowedOrigins = [
-  "https://arsip-keuangan-git-main-n3wbiecodes-projects.vercel.app",
-  "https://arsip-keuangan-42dibfj1r-n3wbiecodes-projects.vercel.app",
-];
+const cors = require("cors");
+
+// Atur allowed origin seperti ini
+const allowedOriginRegex = /^https:\/\/arsip-keuangan.*\.vercel\.app$/;
 
 const corsOptions = {
   origin: function (origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) {
+    if (!origin) return callback(null, true);
+    if (allowedOriginRegex.test(origin)) {
       callback(null, true);
     } else {
       callback(new Error("Not allowed by CORS: " + origin));
@@ -28,9 +29,11 @@ const corsOptions = {
   allowedHeaders: ["Content-Type", "Authorization"]
 };
 
+app.use(cors(corsOptions));       // Pasang cors sebelum route
+app.options("*", cors(corsOptions)); // Pastikan OPTIONS request di-handle
+
 // ✅ Middleware
 app.use(express.json());
-app.use(cors(corsOptions));
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // ✅ Root endpoint
