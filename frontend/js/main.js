@@ -1,4 +1,4 @@
-const API_BASE = "https://arsip-keuangan.onrender.com"; // Ganti sesuai server Anda
+const API_BASE = "https://arsip-keuangan.onrender.com/api"; // ✅ Tambahkan /api
 
 // ======== Inisialisasi saat halaman dimuat ========
 document.addEventListener("DOMContentLoaded", () => {
@@ -67,11 +67,11 @@ async function handleRegister(e) {
     password: document.getElementById("password").value
   };
 
-  const res = await fetch(`${API_BASE}/auth/register`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  });
+ const res = await fetch(`${API_BASE}/api/auth/register`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(payload)
+});
 
   const data = await res.json();
   if (res.ok) {
@@ -179,7 +179,7 @@ async function loadArsipUser() {
         <td>${item.nama || item.user?.nama || "-"}</td>
         <td>${item.user?.ttl || "-"}</td>
         <td>${item.user?.nip || "-"}</td>
-        <td><a href="${API_BASE}/pdf/files/${item.file}" target="_blank">Lihat PDF</a></td>
+        <td><a href="${API_BASE.replace('/api', '')}/pdf/files/${item.file}" target="_blank">Lihat PDF</a></td>
       </tr>
     `;
     table.innerHTML += row;
@@ -200,7 +200,7 @@ async function loadPDFs() {
     const row = `
       <tr>
         <td>${item.user?.nama || "Tanpa Nama"}</td>
-        <td><a href="${API_BASE}/pdf/files/${item.file}" target="_blank">${item.file}</a></td>
+        <td><a href="${API_BASE.replace('/api', '')}/pdf/files/${item.file}" target="_blank">${item.file}</a></td>
         <td><button class="btn btn-secondary btn-sm" onclick="deletePDF('${item._id}')">Hapus</button></td>
       </tr>
     `;
