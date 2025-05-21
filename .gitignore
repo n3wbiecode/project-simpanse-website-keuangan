@@ -3,6 +3,3 @@
 
 # Abaikan file .env di dalam backend
 /backend/.env
-
-# Abaikan folder uploads di dalam backend
-/backend/uploads/

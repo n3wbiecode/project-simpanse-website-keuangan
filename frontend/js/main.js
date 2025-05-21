@@ -1,4 +1,4 @@
-const API_BASE = "http://localhost:5000/api"; // Ganti sesuai server Anda
+const API_BASE = "https://arsip-keuangan.onrender.com"; // Ganti sesuai server Anda
 
 // ======== Auth Functions ========
 document.addEventListener("DOMContentLoaded", () => {
