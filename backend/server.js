@@ -9,9 +9,6 @@ dotenv.config();
 // ✅ Inisialisasi app sebelum digunakan
 const app = express();
 
-// ✅ Konfigurasi CORS
-const cors = require("cors");
-
 // Atur allowed origin seperti ini
 const allowedOriginRegex = /^https:\/\/arsip-keuangan.*\.vercel\.app$/;
 
