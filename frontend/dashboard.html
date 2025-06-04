@@ -13,34 +13,29 @@
       position: fixed;
       top: 0;
       left: 0;
-      background-color: #2e7d32; /* Hijau tua */
+      background-color: #2e7d32;
       color: white;
       padding-top: 20px;
     }
-
     .sidebar a {
       display: block;
       padding: 12px 20px;
       color: white;
       text-decoration: none;
     }
-
     .sidebar a:hover {
       background-color: #1b5e20;
     }
-
     .main-content {
       margin-left: 220px;
       padding: 30px;
     }
-
     @media (max-width: 768px) {
       .sidebar {
         position: relative;
         width: 100%;
         height: auto;
       }
-
       .main-content {
         margin-left: 0;
       }
@@ -59,33 +54,33 @@
 
   <!-- Konten Utama -->
   <div class="main-content">
-    <h3>Selamat datang di Sistem Arsip Keuangan</h3>
-    <p>Sistem ini menyimpan arsip dokumen keuangan Anda setiap bulan. Silakan akses melalui menu di samping.</p>
-    
-    <hr>
-    <h5>Daftar Arsip</h5>
-    <div class="row mb-3">
-      <div class="col-md-4">
-        <input type="month" id="filterBulan" class="form-control">
-      </div>
-      <div class="col-md-2">
-        <button class="btn btn-secondary" onclick="loadArsipUser()">Terapkan Filter</button>
+    <h3 class="mb-4">Panel User - Arsip PDF</h3>
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <div class="row mb-3">
+          <div class="col-md-4">
+            <input type="month" id="filterBulan" class="form-control">
+          </div>
+          <div class="col-md-2">
+            <button class="btn btn-secondary" onclick="loadArsipUser()">Terapkan Filter</button>
+          </div>
+        </div>
+       <table class="table table-bordered">
+  <thead>
+  <tr>
+    <th>No</th>
+    <th>Nama</th>
+    <th>NIP</th>
+    <th>Tanggal Upload</th>
+    <th>File</th>
+  </tr>
+</thead>
+  <tbody id="arsipList">
+    <!-- Data akan diisi lewat JS -->
+  </tbody>
+</table>
       </div>
     </div>
-
-    <table class="table table-bordered">
-      <thead>
-        <tr>
-          <th>Nama</th>
-          <th>TTL</th>
-          <th>NIP</th>
-          <th>File</th>
-        </tr>
-      </thead>
-      <tbody id="arsipList">
-        <!-- Data akan diisi lewat JS -->
-      </tbody>
-    </table>
   </div>
 </body>
 </html>

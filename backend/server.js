@@ -8,16 +8,24 @@ dotenv.config();
 
 const app = express();
 
+// Import routes
 const authRoutes = require("./routes/auth");
 const userRoutes = require("./routes/user");
 const pdfRoutes = require("./routes/pdf");
 
-// ✅ CORS konfigurasi yang aman
+// Import setNativeDb untuk menyimpan koneksi native GridFS
+const { setNativeDb } = require("./utils/db");
+
+// ✅ CORS aman untuk localhost dan vercel
 const corsOptions = {
   origin: function (origin, callback) {
     if (!origin) return callback(null, true);
-    const allowed = /^https:\/\/arsip-keuangan.*\.vercel\.app$/;
-    if (allowed.test(origin)) {
+    const allowed = [
+      /^https:\/\/arsip-keuangan.*\.vercel\.app$/,
+      /^http:\/\/127\.0\.0\.1:5500$/,
+      /^http:\/\/localhost:5500$/
+    ];
+    if (allowed.some(re => re.test(origin))) {
       callback(null, true);
     } else {
       callback(new Error("Not allowed by CORS: " + origin));
@@ -30,18 +38,23 @@ app.use(cors(corsOptions));
 app.use(express.json());
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
-app.use("/api/auth", authRoutes);   // ✅ PENTING
-app.use("/api/users", userRoutes);  // ✅
-app.use("/api/pdf", pdfRoutes);     // ✅
+// Routes
+app.use("/api/auth", authRoutes);   // ✅ login, register, dll
+app.use("/api/users", userRoutes);  // ✅ kelola user
+app.use("/api/pdf", pdfRoutes);     // ✅ upload, list, hapus, download PDF
 
+// Default route
 app.get("/", (req, res) => {
   res.send("API Aktif");
 });
 
-mongoose
-  .connect(process.env.MONGO_URI)
-  .then(() => console.log("MongoDB connected"))
-  .catch(err => console.error("MongoDB connection error:", err));
-
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server berjalan di port ${PORT}`));
+// Koneksi MongoDB + simpan nativeDb
+mongoose.connect(process.env.MONGO_URI, { useNewUrlParser: true, useUnifiedTopology: true })
+  .then((mongooseInstance) => {
+    const native = mongooseInstance.connection.db;
+    console.log("MongoDB connected");
+    app.listen(5000, () => console.log("Server running on port 5000"));
+  })
+  .catch(err => {
+    console.error("MongoDB connection error:", err);
+  });

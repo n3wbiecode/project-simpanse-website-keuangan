@@ -1,21 +1,112 @@
-const fs = require('fs');
-const path = require('path');
-const User = require('../models/User');
+const { getNativeDb } = require("../utils/db");
+const { GridFSBucket } = require("mongodb");
+const PDF = require("../models/pdf");
 
-exports.getRegisteredUsers = async (req, res) => {
-  const users = await User.find({ role: 'user' }).select('nama ttl nip');
-  res.json(users);
-};
-
+// ✅ Upload PDF dan metadata
 exports.uploadPDF = async (req, res) => {
-  if (!req.file) return res.status(400).json({ error: 'File tidak ditemukan' });
-  res.json({ message: 'PDF berhasil diupload', filename: req.file.filename });
+  try {
+    const { userId, tanggalUpload } = req.body;
+    const file = req.file?.filename;
+
+    if (!file || !userId || !tanggalUpload) {
+      return res.status(400).json({ message: "Data tidak lengkap" });
+    }
+
+    // Format tanggal dd/mm/yyyy
+    let day, month, year;
+    [day, month, year] = tanggalUpload.split("/");
+    const bulan = `${month}/${year}`;
+    const newPDF = new PDF({
+      user: userId,
+      file,
+      bulan,
+      tanggalUpload: new Date(`${year}-${month}-${day}`)
+    });
+
+    await newPDF.save();
+    res.json({ message: "Upload berhasil", pdf: newPDF });
+  } catch (err) {
+    console.error("Upload error:", err);
+    res.status(500).json({ message: "Gagal upload", error: err.message });
+  }
 };
 
-exports.deletePDF = (req, res) => {
-  const filePath = path.join(__dirname, '../uploads', req.params.filename);
-  fs.unlink(filePath, (err) => {
-    if (err) return res.status(500).json({ error: 'Gagal menghapus file' });
-    res.json({ message: 'File berhasil dihapus' });
-  });
+// ✅ Ambil semua PDF (admin)
+exports.getAllPDFs = async (req, res) => {
+  const data = await PDF.find().populate("user", "nama nip");
+  res.json(data);
+};
+
+// ✅ Ambil PDF user saat ini
+exports.getUserPDFs = async (req, res) => {
+  const userId = req.user.id;
+  const { bulan } = req.query;
+  const filter = { user: userId };
+  if (bulan) filter.bulan = bulan;
+  const data = await PDF.find(filter).populate("user", "nama nip");
+  res.json(data);
+};
+
+// ✅ Hapus PDF dan file GridFS
+exports.deletePDF = async (req, res) => {
+  const nativeDb = getNativeDb();
+  if (!nativeDb) return res.status(503).json({ error: "Database belum siap" });
+
+  try {
+    const pdf = await PDF.findById(req.params.id);
+    if (!pdf) return res.status(404).json({ error: "Metadata tidak ditemukan" });
+
+    const bucket = new GridFSBucket(nativeDb, { bucketName: "pdfs" });
+    const fileDoc = await nativeDb.collection("pdfs.files").findOne({ filename: pdf.file });
+    if (fileDoc) {
+  try {
+    await bucket.delete(fileDoc._id);
+  } catch (e) {
+    console.error("Gagal hapus file di GridFS:", e.message);
+  }
+}
+
+    await PDF.findByIdAndDelete(req.params.id);
+    res.json({ message: "File dan metadata berhasil dihapus" });
+  } catch (err) {
+    console.error("Error saat menghapus file:", err);
+    res.status(500).json({ error: "Gagal menghapus file", detail: err.message });
+  }
+};
+
+// ✅ Download PDF dari GridFS
+exports.downloadPDF = async (req, res) => {
+  const nativeDb = getNativeDb();
+  if (!nativeDb) {
+    return res.status(503).json({ error: "Database belum siap" });
+  }
+
+  try {
+    const bucket = new GridFSBucket(nativeDb, { bucketName: "pdfs" });
+    const file = await nativeDb.collection("pdfs.files").findOne({ filename: req.params.filename });
+
+    if (!file) {
+      return res.status(404).json({ error: "File tidak ditemukan" });
+    }
+
+    res.set("Content-Type", file.contentType || "application/pdf");
+    const stream = bucket.openDownloadStreamByName(req.params.filename);
+    stream.pipe(res);
+    stream.on("error", () => {
+      res.status(404).json({ error: "Download error" });
+    });
+  } catch (err) {
+    res.status(500).json({ error: "Gagal mengambil file", detail: err.message });
+  }
+};
+
+// ✅ (Opsional) Ambil user untuk dropdown (di halaman admin-upload)
+exports.getRegisteredUsers = async (req, res) => {
+  try {
+    const User = require("../models/User");
+    const users = await User.find({}, "nama nip _id");
+    res.json(users);
+  } catch (err) {
+    res.status(500).json({ message: "Gagal ambil data user", error: err.message });
+  }
 };

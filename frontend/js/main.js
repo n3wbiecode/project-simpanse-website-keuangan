@@ -1,4 +1,4 @@
-const API_BASE = "https://arsip-keuangan.onrender.com"; // Ganti sesuai server Anda
+const API_BASE = "http://localhost:5000"; // Ganti sesuai server Anda
 
 // ======== Inisialisasi saat halaman dimuat ========
 document.addEventListener("DOMContentLoaded", () => {
@@ -8,6 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const editForm = document.getElementById("editUserForm");
   const uploadForm = document.getElementById("uploadForm");
   const filterBulan = document.getElementById("filterBulan");
+  const searchInput = document.getElementById("searchInput");
 
   if (window.location.pathname.includes("dashboard") || window.location.pathname.includes("admin")) {
     cekAutentikasi();
@@ -22,9 +23,19 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   if (uploadForm) {
-    loadAllUsers();
+    loadAllUsers().then(() => {
+      // Inisialisasi Select2 setelah user dimuat
+      if (window.$ && $('#userSelect').select2) {
+        $('#userSelect').select2({
+          placeholder: "Cari nama atau NIP...",
+          allowClear: true,
+          width: '100%'
+        });
+      }
+    });
     loadPDFs();
     uploadForm.addEventListener("submit", handleUpload);
+    if (searchInput) searchInput.addEventListener("input", loadPDFs);
   }
 
   if (document.getElementById("arsipList")) {
@@ -135,9 +146,9 @@ async function handleUpload(e) {
   e.preventDefault();
   const userId = document.getElementById("userSelect").value;
   const file = document.getElementById("pdfFile").files[0];
-  const bulan = document.getElementById("bulanSelect").value;
+  const tanggalUpload = document.getElementById("tanggalUpload").value;
 
-  if (!userId || !file || !bulan) {
+  if (!userId || !file || !tanggalUpload) {
     return alert("Pastikan semua kolom sudah diisi!");
   }
 
@@ -145,7 +156,7 @@ async function handleUpload(e) {
   const formData = new FormData();
   formData.append("userId", userId);
   formData.append("file", file);
-  formData.append("bulan", bulan);
+  formData.append("tanggalUpload", tanggalUpload);
 
   const res = await fetch(`${API_BASE}/api/pdf/upload`, {
     method: "POST",
@@ -157,6 +168,8 @@ async function handleUpload(e) {
   if (res.ok) {
     alert("PDF berhasil diunggah");
     loadPDFs();
+    e.target.reset();
+    if ($('#userSelect').select2) $('#userSelect').val(null).trigger('change');
   } else {
     alert(data.message || "Gagal mengunggah PDF");
   }
@@ -164,26 +177,34 @@ async function handleUpload(e) {
 
 async function loadArsipUser() {
   const token = localStorage.getItem("token");
-  const bulan = document.getElementById("filterBulan")?.value;
-  const res = await fetch(`${API_BASE}/api/pdf/user${bulan ? `?bulan=${bulan}` : ""}`, {
+  let url = `${API_BASE}/api/pdf/user`;
+  const bulan = document.getElementById("filterBulan").value;
+  if (bulan) {
+    // Format backend: "mm/yyyy"
+    const [year, month] = bulan.split("-");
+    url += `?bulan=${month}/${year}`;
+  }
+  const res = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` }
   });
-
   const data = await res.json();
-  const table = document.getElementById("arsipList");
-  table.innerHTML = "";
-
-  data.forEach(item => {
-    const row = `
-      <tr>
-        <td>${item.nama || item.user?.nama || "-"}</td>
-        <td>${item.user?.ttl || "-"}</td>
-        <td>${item.user?.nip || "-"}</td>
-        <td><a href="${API_BASE}/api/pdf/files/${item.file}" target="_blank">Lihat PDF</a></td>
-      </tr>
-    `;
-    table.innerHTML += row;
-  });
+  const tbody = document.getElementById("arsipList");
+  tbody.innerHTML = "";
+data.forEach((pdf, idx) => {
+  const tgl = new Date(pdf.tanggalUpload);
+  const tglStr = tgl.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" });
+  tbody.innerHTML += `
+    <tr>
+      <td>${idx + 1}</td>
+      <td>${pdf.user?.nama || "-"}</td>
+      <td>${pdf.user?.nip || "-"}</td>
+      <td>${tglStr}</td>
+      <td>
+        <a href="${API_BASE}/api/pdf/files/${pdf.file}" target="_blank" class="btn btn-sm btn-secondary">Lihat PDF</a>
+      </td>
+    </tr>
+  `;
+});
 }
 
 async function loadPDFs() {
@@ -194,13 +215,26 @@ async function loadPDFs() {
 
   const data = await res.json();
   const list = document.getElementById("pdfList");
+  const search = document.getElementById("searchInput")?.value?.toLowerCase() || "";
   list.innerHTML = "";
 
-  data.forEach(item => {
+  data
+  .filter(item => {
+    const nama = item.user?.nama?.toLowerCase() || "";
+    const nip = item.user?.nip?.toLowerCase() || "";
+    return nama.includes(search) || nip.includes(search);
+  })
+  .forEach((item, idx) => {
+    const tanggalUpload = item.tanggalUpload
+      ? new Date(item.tanggalUpload).toLocaleDateString("id-ID")
+      : "-";
     const row = `
       <tr>
-        <td>${item.user?.nama || "Tanpa Nama"}</td>
+        <td>${idx + 1}</td>
+        <td>${item.user?.nama || "-"}</td>
+        <td>${item.user?.nip || "-"}</td>
         <td><a href="${API_BASE}/api/pdf/files/${item.file}" target="_blank">${item.file}</a></td>
+        <td>${tanggalUpload}</td>
         <td><button class="btn btn-secondary btn-sm" onclick="deletePDF('${item._id}')">Hapus</button></td>
       </tr>
     `;
@@ -209,19 +243,18 @@ async function loadPDFs() {
 }
 
 async function deletePDF(id) {
+  if (!confirm("Yakin ingin menghapus arsip ini?")) return;
   const token = localStorage.getItem("token");
-  if (!confirm("Yakin ingin menghapus file ini?")) return;
-
   const res = await fetch(`${API_BASE}/api/pdf/${id}`, {
     method: "DELETE",
     headers: { Authorization: `Bearer ${token}` }
   });
-
   if (res.ok) {
-    alert("File berhasil dihapus");
-    loadPDFs();
+    alert("Berhasil dihapus");
+    loadPDFs(); // refresh daftar
   } else {
-    alert("Gagal menghapus file");
+    const data = await res.json();
+    alert("Gagal menghapus: " + (data.error || "Unknown error"));
   }
 }
 
@@ -242,6 +275,7 @@ async function loadAllUsers() {
 
   const users = await res.json();
   const select = document.getElementById("userSelect");
+  select.innerHTML = ""; // Bersihkan sebelum isi ulang
   users.forEach(user => {
     const opt = document.createElement("option");
     opt.value = user._id;

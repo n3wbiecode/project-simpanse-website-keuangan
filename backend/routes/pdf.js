@@ -1,58 +1,55 @@
 const express = require("express");
 const multer = require("multer");
-const path = require("path");
+const GridFsStorage = require("multer-gridfs-storage");
 const { auth, isAdmin } = require("../middleware/auth");
-const PDF = require("../models/pdf");
+const pdfController = require("../controllers/pdfController");
+const { setNativeDb } = require("../utils/db");
 const router = express.Router();
+require("dotenv").config();
 
+const mongoURI = process.env.MONGO_URI;
 
-const storage = multer.diskStorage({
-    destination: "./uploads",
-    filename: (req, file, cb) => {
-        cb(null, `${Date.now()}-${file.originalname}`);
-    }
+// Konfigurasi GridFS storage
+const storage = new GridFsStorage({
+  url: mongoURI,
+  file: (req, file) => ({
+    filename: file.originalname,
+    bucketName: "pdfs"
+  })
 });
+
+storage.on('connection', (db) => {
+  let nativeDb;
+  if (db.client && typeof db.client.db === "function") {
+    nativeDb = db.client.db('test');
+  } else if (typeof db.db === "function") {
+    nativeDb = db.db('test');
+  } else {
+    nativeDb = db;
+  }
+  setNativeDb(nativeDb);
+  console.log("nativeDb set:", !!nativeDb, typeof nativeDb.collection);
+  console.log("db keys:", Object.keys(nativeDb));
+});
+
 const upload = multer({ storage });
 
-router.post("/upload", auth, upload.single("file"), async (req, res) => {
-  try {
-    const { userId, bulan } = req.body;
-    const file = req.file?.filename;
-    if (!file || !bulan || !userId) {
-      return res.status(400).json({ message: "Data tidak lengkap" });
-    }
+// ✅ Endpoint Upload PDF
+router.post("/upload", auth, upload.single("file"), pdfController.uploadPDF);
 
-    const newPDF = new PDF({ user: userId, file, bulan });
-    await newPDF.save();
-    res.json({ message: "Upload berhasil", pdf: newPDF });
-  } catch (err) {
-    res.status(500).json({ message: "Gagal upload", error: err.message });
-  }
-});
+// ✅ Ambil semua PDF (khusus admin)
+router.get("/", auth, isAdmin, pdfController.getAllPDFs);
 
+// ✅ Ambil PDF user saat ini
+router.get("/user", auth, pdfController.getUserPDFs);
 
-router.get("/", auth, isAdmin, async (req, res) => {
-    const data = await PDF.find().populate("user", "nama");
-    res.json(data);
-});
+// ✅ Hapus file dan metadata PDF (admin)
+router.delete("/:id", auth, isAdmin, pdfController.deletePDF);
 
-router.get("/user", auth, async (req, res) => {
-  const userId = req.user.id;
-  const bulan = req.query.bulan;
-  const filter = { user: userId };
-  if (bulan) filter.bulan = bulan;
-  const data = await PDF.find(filter).populate("user");
-  res.json(data);
-});
+// ✅ Download file dari GridFS
+router.get("/files/:filename", pdfController.downloadPDF);
 
-
-router.delete("/:id", auth, isAdmin, async (req, res) => {
-    await PDF.findByIdAndDelete(req.params.id);
-    res.json({ message: "Deleted" });
-});
-
-router.get("/files/:filename", (req, res) => {
-    res.sendFile(path.join(__dirname, "../uploads", req.params.filename));
-});
+// ✅ Ambil user untuk dropdown upload
+router.get("/users", auth, isAdmin, pdfController.getRegisteredUsers);
 
 module.exports = router;
