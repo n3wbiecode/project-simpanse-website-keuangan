@@ -12,7 +12,7 @@
     }
     .sidebar {
       min-height: 100vh;
-      background: linear-gradient(180deg, #388e3c 80%, #bdbdbd 100%);
+      background: #388e3c;
       color: #fff;
       width: 220px;
       position: fixed;
@@ -48,6 +48,30 @@
     .main-content {
       margin-left: 220px;
       padding: 32px 24px 24px 24px;
+      width: 100%;
+    }
+    .dashboard-container {
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+    }
+    .card-header, .dashboard-header {
+      background: #388e3c;
+      color: #fff;
+      border-bottom: 1px solid #bdbdbd;
+    }
+    .card {
+      border: 1px solid #bdbdbd;
+      box-shadow: 0 2px 8px #bdbdbd33;
+    }
+    .card.text-bg-primary, .card.text-bg-success, .card.text-bg-secondary, .card.text-bg-danger {
+      background: #bdbdbd !important;
+      color: #388e3c !important;
+      border: 1px solid #bdbdbd;
+    }
+    .card-title, .card h2, .card h3, .card h5, .card h6 {
+      color: #388e3c !important;
     }
     @media (max-width: 768px) {
       .sidebar {
@@ -65,6 +89,11 @@
       .main-content {
         margin-left: 0;
         padding: 16px 8px;
+        width: 100%;
+      }
+      .dashboard-container {
+        width: 100%;
+        padding: 0;
       }
     }
   </style>
@@ -79,9 +108,9 @@
     <a href="#" class="nav-link" onclick="logout()">Logout</a>
   </div>
   <div class="main-content">
-    <div class="container-fluid">
+    <div class="container-fluid dashboard-container">
       <div class="row mb-4">
-        <div class="col-md-3 mb-3">
+        <div class="col-12 col-md-3 mb-3">
           <div class="card text-bg-primary h-100">
             <div class="card-body text-center">
               <h5 class="card-title">Total Pengajuan</h5>
@@ -89,7 +118,7 @@
             </div>
           </div>
         </div>
-        <div class="col-md-3 mb-3">
+        <div class="col-12 col-md-3 mb-3">
           <div class="card text-bg-success h-100">
             <div class="card-body text-center">
               <h5 class="card-title">Total Nominal</h5>
@@ -97,7 +126,7 @@
             </div>
           </div>
         </div>
-        <div class="col-md-2 mb-3">
+        <div class="col-12 col-md-2 mb-3">
           <div class="card text-bg-secondary h-100">
             <div class="card-body text-center">
               <h6 class="card-title">Menunggu</h6>
@@ -105,7 +134,7 @@
             </div>
           </div>
         </div>
-        <div class="col-md-2 mb-3">
+        <div class="col-12 col-md-2 mb-3">
           <div class="card text-bg-primary h-100">
             <div class="card-body text-center">
               <h6 class="card-title">Diteruskan</h6>
@@ -113,7 +142,7 @@
             </div>
           </div>
         </div>
-        <div class="col-md-2 mb-3">
+        <div class="col-12 col-md-2 mb-3">
           <div class="card text-bg-success h-100">
             <div class="card-body text-center">
               <h6 class="card-title">Disetujui</h6>
@@ -121,7 +150,7 @@
             </div>
           </div>
         </div>
-        <div class="col-md-2 mb-3">
+        <div class="col-12 col-md-2 mb-3">
           <div class="card text-bg-danger h-100">
             <div class="card-body text-center">
               <h6 class="card-title">Ditolak</h6>
@@ -131,17 +160,17 @@
         </div>
       </div>
       <div class="row">
-        <div class="col-md-6 mb-4">
+        <div class="col-12 col-md-6 mb-4">
           <div class="card">
-            <div class="card-header bg-primary text-white">Statistik Status Pengajuan</div>
+            <div class="card-header dashboard-header">Statistik Status Pengajuan</div>
             <div class="card-body">
               <canvas id="pieStatus"></canvas>
             </div>
           </div>
         </div>
-        <div class="col-md-6 mb-4">
+        <div class="col-12 col-md-6 mb-4">
           <div class="card">
-            <div class="card-header bg-primary text-white">Rekap Pengajuan per Kategori</div>
+            <div class="card-header dashboard-header">Rekap Pengajuan per Kategori</div>
             <div class="card-body">
               <canvas id="barKategori"></canvas>
             </div>
