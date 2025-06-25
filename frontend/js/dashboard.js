@@ -1,0 +1,63 @@
+const token = localStorage.getItem('token');
+const API_STAT = 'http://localhost:5000/api/anggaran/statistik/dashboard';
+const API_REKAP = 'http://localhost:5000/api/anggaran/laporan/rekap';
+
+async function loadDashboard() {
+  try {
+    // Statistik status
+    const resStat = await fetch(API_STAT, { headers: { 'Authorization': 'Bearer ' + token } });
+    const stat = await resStat.json();
+    if (!resStat.ok) throw new Error(stat.message || 'Gagal fetch statistik');
+    document.getElementById('totalPengajuan').textContent = stat.total;
+    document.getElementById('totalNominal').textContent = 'Rp ' + (stat.totalNominal || 0).toLocaleString('id-ID');
+    document.getElementById('menunggu').textContent = stat.menunggu || 0;
+    document.getElementById('diteruskan').textContent = stat.diteruskan || 0;
+    document.getElementById('disetujui').textContent = stat.disetujui || 0;
+    document.getElementById('ditolak').textContent = stat.ditolak || 0;
+    // Pie status
+    new Chart(document.getElementById('pieStatus'), {
+      type: 'pie',
+      data: {
+        labels: ['Menunggu', 'Diteruskan', 'Disetujui', 'Ditolak'],
+        datasets: [{
+          data: [stat.menunggu, stat.diteruskan, stat.disetujui, stat.ditolak],
+          backgroundColor: ['#6c757d', '#0d6efd', '#198754', '#dc3545']
+        }]
+      },
+      options: { plugins: { legend: { position: 'bottom' } } }
+    });
+    // Rekap kategori
+    const resRekap = await fetch(API_REKAP, { headers: { 'Authorization': 'Bearer ' + token } });
+    const rekap = await resRekap.json();
+    if (!resRekap.ok) throw new Error(rekap.message || 'Gagal fetch rekap');
+    const labels = rekap.perKategori.map(k => k._id);
+    const dataBar = rekap.perKategori.map(k => k.jumlah);
+    new Chart(document.getElementById('barKategori'), {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          label: 'Jumlah Pengajuan',
+          data: dataBar,
+          backgroundColor: '#0d6efd'
+        }]
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+  } catch (err) {
+    showNotif(err.message, 'danger');
+  }
+}
+
+function showNotif(msg, type) {
+  const notif = document.getElementById('notif');
+  notif.className = `alert alert-${type}`;
+  notif.textContent = msg;
+  notif.classList.remove('d-none');
+  setTimeout(() => notif.classList.add('d-none'), 4000);
+}
+
+loadDashboard(); 

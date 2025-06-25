@@ -1,0 +1,225 @@
+const Anggaran = require('../models/anggaran');
+const User = require('../models/User');
+
+// Buat pengajuan anggaran baru
+exports.createAnggaran = async (req, res) => {
+  try {
+    const { kategori, judul, rincian, jumlah, detailKategori } = req.body;
+    let dokumen = null;
+    if (req.files && req.files.length > 0) {
+      dokumen = req.files.map(file => file.path);
+    }
+    const pengaju = req.user ? req.user._id : null; // pastikan middleware auth
+
+    if (!kategori || !judul || !jumlah) {
+      return res.status(400).json({ message: 'Kategori, judul, dan jumlah wajib diisi.' });
+    }
+
+    const anggaran = new Anggaran({
+      kategori,
+      judul,
+      rincian,
+      jumlah,
+      pengaju,
+      dokumen,
+      detailKategori,
+    });
+    // Audit trail: log pengajuan dibuat
+    anggaran.auditTrail.push({
+      aksi: 'Pengajuan dibuat',
+      user: pengaju,
+      keterangan: dokumen ? `Pengajuan dibuat dengan dokumen: ${dokumen.join(', ')}` : `Pengajuan dibuat oleh user`,
+      tanggal: new Date(),
+    });
+    await anggaran.save();
+    // Notifikasi dummy
+    console.log(`[NOTIFIKASI] Pengajuan baru dibuat oleh user ${pengaju} (ID: ${anggaran._id})`);
+    res.status(201).json(anggaran);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// Ambil semua pengajuan (bisa difilter & pagination)
+exports.getAllAnggaran = async (req, res) => {
+  try {
+    const filter = {};
+    if (req.query.kategori) filter.kategori = req.query.kategori;
+    if (req.query.status) filter.status = req.query.status;
+    if (req.query.pengaju) filter.pengaju = req.query.pengaju;
+    if (req.query.tanggalMulai && req.query.tanggalAkhir) {
+      filter.tanggalPengajuan = {
+        $gte: new Date(req.query.tanggalMulai),
+        $lte: new Date(req.query.tanggalAkhir)
+      };
+    }
+    if (req.query.nominalMin || req.query.nominalMax) {
+      filter.jumlah = {};
+      if (req.query.nominalMin) filter.jumlah.$gte = Number(req.query.nominalMin);
+      if (req.query.nominalMax) filter.jumlah.$lte = Number(req.query.nominalMax);
+    }
+    // Pagination
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const skip = (page - 1) * limit;
+    const total = await Anggaran.countDocuments(filter);
+    const anggaran = await Anggaran.find(filter)
+      .populate('pengaju', 'nama email')
+      .sort({ tanggalPengajuan: -1 })
+      .skip(skip)
+      .limit(limit);
+    res.json({
+      data: anggaran,
+      total,
+      page,
+      totalPages: Math.ceil(total / limit)
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// Ambil detail pengajuan by ID
+exports.getAnggaranById = async (req, res) => {
+  try {
+    const anggaran = await Anggaran.findById(req.params.id).populate('pengaju', 'nama email');
+    if (!anggaran) return res.status(404).json({ message: 'Pengajuan tidak ditemukan.' });
+    res.json(anggaran);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// Admin meneruskan pengajuan ke bendahara
+exports.teruskanKeBendahara = async (req, res) => {
+  try {
+    const anggaran = await Anggaran.findById(req.params.id);
+    if (!anggaran) return res.status(404).json({ message: 'Pengajuan tidak ditemukan.' });
+    if (anggaran.status !== 'Menunggu Review Admin') {
+      return res.status(400).json({ message: 'Pengajuan sudah diteruskan atau sudah divalidasi.' });
+    }
+    anggaran.status = 'Diteruskan ke Bendahara';
+    anggaran.auditTrail.push({
+      aksi: 'Diteruskan ke Bendahara',
+      user: req.user ? req.user._id : null,
+      keterangan: 'Diteruskan oleh admin',
+      tanggal: new Date(),
+    });
+    await anggaran.save();
+    // Notifikasi dummy
+    console.log(`[NOTIFIKASI] Pengajuan ${anggaran._id} diteruskan ke bendahara oleh admin ${req.user ? req.user._id : ''}`);
+    res.json(anggaran);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// Validasi pengajuan oleh bendahara (setujui/tolak)
+exports.validateAnggaran = async (req, res) => {
+  try {
+    const { status, catatan } = req.body; // status: 'Disetujui'/'Ditolak'
+    const anggaran = await Anggaran.findById(req.params.id);
+    if (!anggaran) return res.status(404).json({ message: 'Pengajuan tidak ditemukan.' });
+    if (anggaran.status !== 'Diteruskan ke Bendahara') {
+      return res.status(400).json({ message: 'Pengajuan belum diteruskan oleh admin.' });
+    }
+    // Audit trail: log validasi
+    anggaran.auditTrail.push({
+      aksi: status === 'Disetujui' ? 'Disetujui' : 'Ditolak',
+      user: req.user ? req.user._id : null,
+      keterangan: catatan,
+      tanggal: new Date(),
+    });
+    // Notifikasi dummy
+    if (status === 'Disetujui') {
+      console.log(`[NOTIFIKASI] Pengajuan ${anggaran._id} disetujui oleh bendahara ${req.user ? req.user._id : ''}`);
+      anggaran.status = 'Disetujui';
+    } else if (status === 'Ditolak') {
+      console.log(`[NOTIFIKASI] Pengajuan ${anggaran._id} ditolak oleh bendahara ${req.user ? req.user._id : ''}`);
+      anggaran.status = 'Ditolak';
+      anggaran.catatanPenolakan = catatan;
+    }
+    await anggaran.save();
+    res.json(anggaran);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// Tambah komentar pada pengajuan
+exports.addKomentar = async (req, res) => {
+  try {
+    const { isi } = req.body;
+    if (!isi) return res.status(400).json({ message: 'Komentar tidak boleh kosong.' });
+    const anggaran = await Anggaran.findById(req.params.id);
+    if (!anggaran) return res.status(404).json({ message: 'Pengajuan tidak ditemukan.' });
+    anggaran.komentar.push({
+      user: req.user ? req.user._id : null,
+      isi,
+      tanggal: new Date(),
+    });
+    // Audit trail: log komentar
+    anggaran.auditTrail.push({
+      aksi: 'Komentar',
+      user: req.user ? req.user._id : null,
+      keterangan: isi,
+      tanggal: new Date(),
+    });
+    await anggaran.save();
+    // Notifikasi dummy
+    console.log(`[NOTIFIKASI] Komentar baru oleh user ${req.user ? req.user._id : ''} pada pengajuan ${anggaran._id}`);
+    res.json(anggaran.komentar);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// Rekapitulasi laporan anggaran
+exports.laporanRekap = async (req, res) => {
+  try {
+    // Total pengajuan
+    const total = await Anggaran.countDocuments();
+    // Total per kategori
+    const perKategori = await Anggaran.aggregate([
+      { $group: { _id: "$kategori", jumlah: { $sum: 1 }, totalNominal: { $sum: "$jumlah" } } }
+    ]);
+    // Total per status
+    const perStatus = await Anggaran.aggregate([
+      { $group: { _id: "$status", jumlah: { $sum: 1 }, totalNominal: { $sum: "$jumlah" } } }
+    ]);
+    // Rekap per bulan (jumlah pengajuan per bulan)
+    const perBulan = await Anggaran.aggregate([
+      { $group: {
+        _id: { $dateToString: { format: "%Y-%m", date: "$tanggalPengajuan" } },
+        jumlah: { $sum: 1 },
+        totalNominal: { $sum: "$jumlah" }
+      } },
+      { $sort: { _id: 1 } }
+    ]);
+    res.json({ total, perKategori, perStatus, perBulan });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// Statistik sederhana untuk dashboard
+exports.statistikDashboard = async (req, res) => {
+  try {
+    const total = await Anggaran.countDocuments();
+    const menunggu = await Anggaran.countDocuments({ status: 'Menunggu' });
+    const disetujui = await Anggaran.countDocuments({ status: 'Disetujui' });
+    const ditolak = await Anggaran.countDocuments({ status: 'Ditolak' });
+    const totalNominal = await Anggaran.aggregate([
+      { $group: { _id: null, total: { $sum: "$jumlah" } } }
+    ]);
+    res.json({
+      total,
+      menunggu,
+      disetujui,
+      ditolak,
+      totalNominal: totalNominal[0] ? totalNominal[0].total : 0
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+}; 

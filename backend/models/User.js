@@ -6,7 +6,7 @@ const userSchema = new mongoose.Schema({
   nip: String,
   username: String,
   password: String,
-  role: { type: String, enum: ["user", "admin"], default: "user" }
+  role: { type: String, enum: ["user", "admin", "bendahara"], default: "user" }
 });
 
 module.exports = mongoose.model("User", userSchema);

@@ -1,0 +1,31 @@
+const express = require('express');
+const router = express.Router();
+const anggaranController = require('../controllers/anggaranController');
+const { auth, isAdmin, isBendahara } = require('../middleware/auth');
+const upload = require('../utils/upload');
+
+// Buat pengajuan anggaran (POST)
+router.post('/', auth, upload.array('dokumen', 5), anggaranController.createAnggaran);
+
+// Ambil semua pengajuan (GET)
+router.get('/', auth, anggaranController.getAllAnggaran);
+
+// Ambil detail pengajuan by ID (GET)
+router.get('/:id', auth, anggaranController.getAnggaranById);
+
+// Admin meneruskan pengajuan ke bendahara
+router.patch('/:id/teruskan', auth, isAdmin, anggaranController.teruskanKeBendahara);
+
+// Validasi pengajuan (hanya bendahara)
+router.patch('/:id/validasi', auth, isBendahara, anggaranController.validateAnggaran);
+
+// Tambah komentar pada pengajuan
+router.post('/:id/komentar', auth, anggaranController.addKomentar);
+
+// Laporan rekapitulasi (hanya admin)
+router.get('/laporan/rekap', auth, isAdmin, anggaranController.laporanRekap);
+
+// Statistik dashboard (semua user login)
+router.get('/statistik/dashboard', auth, anggaranController.statistikDashboard);
+
+module.exports = router; 

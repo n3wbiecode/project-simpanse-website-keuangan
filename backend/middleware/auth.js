@@ -20,4 +20,11 @@ function isAdmin(req, res, next) {
   next();
 }
 
-module.exports = { auth, isAdmin };
+function isBendahara(req, res, next) {
+  if (req.user.role !== "bendahara") {
+    return res.status(403).json({ message: "Bendahara only" });
+  }
+  next();
+}
+
+module.exports = { auth, isAdmin, isBendahara };
