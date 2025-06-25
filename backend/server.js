@@ -20,8 +20,9 @@ const { setNativeDb } = require("./utils/db");
 // ✅ CORS aman untuk localhost dan vercel
 const corsOptions = {
   origin: [
+    "https://website-keuangan-drab.vercel.app",
+    "https://website-keuangan-n3wbiecodes-projects.vercel.app",
     "https://arsip-keuangan.vercel.app",
-    /^https:\/\/arsip-keuangan.*\.vercel\.app$/,
     "http://127.0.0.1:5500",
     "http://localhost:5500"
   ],
