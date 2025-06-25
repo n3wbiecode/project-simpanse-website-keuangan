@@ -19,23 +19,17 @@ const { setNativeDb } = require("./utils/db");
 
 // ✅ CORS aman untuk localhost dan vercel
 const corsOptions = {
-  origin: function (origin, callback) {
-    if (!origin) return callback(null, true);
-    const allowed = [
-      /^https:\/\/arsip-keuangan.*\.vercel\.app$/,
-      /^http:\/\/127\.0\.0\.1:5500$/,
-      /^http:\/\/localhost:5500$/
-    ];
-    if (allowed.some(re => re.test(origin))) {
-      callback(null, true);
-    } else {
-      callback(new Error("Not allowed by CORS: " + origin));
-    }
-  },
+  origin: [
+    "https://arsip-keuangan.vercel.app",
+    /^https:\/\/arsip-keuangan.*\.vercel\.app$/,
+    "http://127.0.0.1:5500",
+    "http://localhost:5500"
+  ],
   credentials: true
 };
 
 app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
 app.use(express.json());
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
