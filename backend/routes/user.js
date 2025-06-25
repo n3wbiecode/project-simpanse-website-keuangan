@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const { auth } = require("../middleware/auth");
+const { auth, authorizeRoles } = require("../middleware/auth");
 const User = require("../models/User");
 
 router.get("/me", auth, async (req, res) => {
@@ -17,6 +17,16 @@ router.put("/edit", auth, async (req, res) => {
 router.get("/all", auth, async (req, res) => {
   const users = await User.find({ role: "user" }).select("nama nip");
   res.json(users);
+});
+
+// Contoh endpoint khusus bendahara
+router.get("/bendahara-only", auth, authorizeRoles("bendahara"), (req, res) => {
+  res.json({ message: "Halo Bendahara!" });
+});
+
+// Contoh endpoint khusus user
+router.get("/user-only", auth, authorizeRoles("user"), (req, res) => {
+  res.json({ message: "Halo User!" });
 });
 
 module.exports = router;

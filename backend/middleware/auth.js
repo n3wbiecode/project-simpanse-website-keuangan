@@ -27,4 +27,13 @@ function isBendahara(req, res, next) {
   next();
 }
 
-module.exports = { auth, isAdmin, isBendahara };
+function authorizeRoles(...allowedRoles) {
+  return (req, res, next) => {
+    if (!req.user || !allowedRoles.includes(req.user.role)) {
+      return res.status(403).json({ message: "Akses ditolak" });
+    }
+    next();
+  };
+}
+
+module.exports = { auth, isAdmin, isBendahara, authorizeRoles };
