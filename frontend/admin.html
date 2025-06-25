@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Admin</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <script>
+    if (localStorage.getItem('role') !== 'admin') {
+      window.location.href = 'index.html';
+    }
+  </script>
+  <h1>Dashboard Admin</h1>
+  <nav>
+    <ul>
+      <li><a href="#" onclick="showUsers()">Kelola User</a></li>
+      <li><a href="#" onclick="showPengajuan()">Monitoring Pengajuan</a></li>
+      <li><a href="index.html" onclick="localStorage.clear()">Logout</a></li>
+    </ul>
+  </nav>
+  <div id="adminContent"></div>
+  <script src="js/admin.js"></script>
+</body>
+</html> 

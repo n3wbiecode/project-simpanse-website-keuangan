@@ -47,23 +47,30 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // ======== Auth Handlers ========
-async function handleLogin(e) {
-  e.preventDefault();
-  const username = document.getElementById("username").value;
-  const password = document.getElementById("password").value;
-
-  const res = await fetch(`${API_BASE}/api/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ username, password })
-  });
-
-  const data = await res.json();
-  if (res.ok && data.token) {
-    localStorage.setItem("token", data.token);
-    window.location.href = data.role === "admin" ? "admin-dashboard.html" : "dashboard.html";
-  } else {
-    alert(data.message || "Login gagal");
+async function handleLogin(event) {
+  event.preventDefault();
+  const username = document.getElementById('username').value;
+  const password = document.getElementById('password').value;
+  try {
+    const res = await fetch(`${API_BASE}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+    if (!res.ok) throw new Error('Login gagal');
+    const data = await res.json();
+    localStorage.setItem('token', data.token);
+    localStorage.setItem('role', data.role);
+    // Redirect sesuai role
+    if (data.role === 'admin') {
+      window.location.href = 'admin.html';
+    } else if (data.role === 'bendahara') {
+      window.location.href = 'bendahara.html';
+    } else {
+      window.location.href = 'user.html';
+    }
+  } catch (err) {
+    alert('Login gagal: ' + err.message);
   }
 }
 
