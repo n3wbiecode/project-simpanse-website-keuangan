@@ -1,5 +1,0 @@
-# Abaikan folder node_modules di dalam backend
-/backend/node_modules/
-
-# Abaikan file .env di dalam backend
-/backend/.env
