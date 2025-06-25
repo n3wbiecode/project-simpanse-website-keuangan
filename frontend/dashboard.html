@@ -56,42 +56,23 @@
       margin: 0;
       padding: 0;
     }
-    .stat-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 20px;
-      margin-bottom: 32px;
-      justify-content: flex-start;
-    }
     .stat-card {
-      flex: 1 1 180px;
-      min-width: 180px;
-      max-width: 220px;
-      height: 120px;
       background: #bdbdbd;
       color: #388e3c;
       border: 1px solid #bdbdbd;
       border-radius: 10px;
+      box-shadow: 0 2px 8px #bdbdbd33;
+      text-align: center;
+      min-height: 110px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 2px 8px #bdbdbd33;
-      text-align: center;
+      margin-bottom: 18px;
     }
     .stat-card h5, .stat-card h2, .stat-card h3, .stat-card h6 {
       color: #388e3c !important;
       margin-bottom: 0.5rem;
-    }
-    @media (max-width: 1200px) {
-      .stat-row {
-        gap: 12px;
-      }
-      .stat-card {
-        min-width: 140px;
-        max-width: 180px;
-        height: 100px;
-      }
     }
     @media (max-width: 768px) {
       .sidebar {
@@ -115,14 +96,8 @@
         width: 100%;
         padding: 0;
       }
-      .stat-row {
-        flex-direction: column;
-        gap: 10px;
-      }
       .stat-card {
-        min-width: 100%;
-        max-width: 100%;
-        height: 90px;
+        min-height: 90px;
       }
     }
   </style>
@@ -138,30 +113,42 @@
   </div>
   <div class="main-content">
     <div class="container-fluid dashboard-container">
-      <div class="stat-row">
-        <div class="stat-card">
-          <h5>Total Pengajuan</h5>
-          <h2 id="totalPengajuan">0</h2>
+      <div class="row mb-4 g-3">
+        <div class="col-12 col-md-2">
+          <div class="stat-card">
+            <h5>Total Pengajuan</h5>
+            <h2 id="totalPengajuan">0</h2>
+          </div>
         </div>
-        <div class="stat-card">
-          <h5>Total Nominal</h5>
-          <h2 id="totalNominal">Rp 0</h2>
+        <div class="col-12 col-md-2">
+          <div class="stat-card">
+            <h5>Total Nominal</h5>
+            <h2 id="totalNominal">Rp 0</h2>
+          </div>
         </div>
-        <div class="stat-card">
-          <h6>Menunggu</h6>
-          <h3 id="menunggu">0</h3>
+        <div class="col-12 col-md-2">
+          <div class="stat-card">
+            <h6>Menunggu</h6>
+            <h3 id="menunggu">0</h3>
+          </div>
         </div>
-        <div class="stat-card">
-          <h6>Diteruskan</h6>
-          <h3 id="diteruskan">0</h3>
+        <div class="col-12 col-md-2">
+          <div class="stat-card">
+            <h6>Diteruskan</h6>
+            <h3 id="diteruskan">0</h3>
+          </div>
         </div>
-        <div class="stat-card">
-          <h6>Disetujui</h6>
-          <h3 id="disetujui">0</h3>
+        <div class="col-12 col-md-2">
+          <div class="stat-card">
+            <h6>Disetujui</h6>
+            <h3 id="disetujui">0</h3>
+          </div>
         </div>
-        <div class="stat-card">
-          <h6>Ditolak</h6>
-          <h3 id="ditolak">0</h3>
+        <div class="col-12 col-md-2">
+          <div class="stat-card">
+            <h6>Ditolak</h6>
+            <h3 id="ditolak">0</h3>
+          </div>
         </div>
       </div>
       <div class="row">
