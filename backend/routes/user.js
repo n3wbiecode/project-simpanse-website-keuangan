@@ -3,6 +3,20 @@ const router = express.Router();
 const { auth, authorizeRoles } = require("../middleware/auth");
 const User = require("../models/User");
 
+// Route untuk admin melihat user dengan role "user" saja - HARUS DI ATAS ROUTE LAIN
+router.get("/users", auth, authorizeRoles("admin"), async (req, res) => {
+  try {
+    console.log('Admin requesting user list (role user only)');
+    console.log('User making request:', req.user);
+    const users = await User.find({ role: "user" }).select("nama nip role _id");
+    console.log('Found users with role "user":', users);
+    res.json(users);
+  } catch (err) {
+    console.error('Error fetching users:', err);
+    res.status(500).json({ message: err.message });
+  }
+});
+
 router.get("/me", auth, async (req, res) => {
   const user = await User.findById(req.user.id).select("-password");
   res.json(user);
@@ -25,19 +39,6 @@ router.get("/", auth, authorizeRoles("admin"), async (req, res) => {
     console.log('Admin requesting user list');
     const users = await User.find().select("nama nip role _id");
     console.log('Found users:', users);
-    res.json(users);
-  } catch (err) {
-    console.error('Error fetching users:', err);
-    res.status(500).json({ message: err.message });
-  }
-});
-
-// Route untuk admin melihat user dengan role "user" saja
-router.get("/users", auth, authorizeRoles("admin"), async (req, res) => {
-  try {
-    console.log('Admin requesting user list (role user only)');
-    const users = await User.find({ role: "user" }).select("nama nip role _id");
-    console.log('Found users with role "user":', users);
     res.json(users);
   } catch (err) {
     console.error('Error fetching users:', err);

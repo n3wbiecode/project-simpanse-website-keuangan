@@ -34,29 +34,41 @@ kategoriList.forEach(opt => {
 // Load daftar user untuk admin
 let userList = [];
 if (userRole === 'admin') {
+  console.log('User role is admin, loading user list...');
   loadUserList();
+} else {
+  console.log('User role is:', userRole);
 }
 
 async function loadUserList() {
   try {
     console.log('Loading user list for admin...');
     const token = localStorage.getItem('token');
-    const res = await fetch(`${API_BASE}/api/users/users`, {
+    console.log('Token available:', !!token);
+    
+    const url = `${API_BASE}/api/users/users`;
+    console.log('Fetching from URL:', url);
+    
+    const res = await fetch(url, {
       headers: { 'Authorization': 'Bearer ' + token }
     });
     console.log('Response status:', res.status);
+    console.log('Response headers:', res.headers);
     
     if (res.ok) {
       const data = await res.json();
       console.log('Received user data:', data);
       userList = data.filter(user => user.role === 'user'); // Hanya user biasa, bukan admin/bendahara
       console.log('Filtered user list:', userList);
+      console.log('User list length:', userList.length);
     } else {
       const errorData = await res.json();
       console.error('Error response:', errorData);
+      console.error('Response status:', res.status);
     }
   } catch (err) {
     console.error('Error loading user list:', err);
+    console.error('Error details:', err.message);
   }
 }
 

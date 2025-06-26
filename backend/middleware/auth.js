@@ -34,9 +34,15 @@ function isBendahara(req, res, next) {
 
 function authorizeRoles(...allowedRoles) {
   return (req, res, next) => {
+    console.log('AuthorizeRoles middleware - User:', req.user);
+    console.log('AuthorizeRoles middleware - Allowed roles:', allowedRoles);
+    console.log('AuthorizeRoles middleware - User role:', req.user?.role);
+    
     if (!req.user || !allowedRoles.includes(req.user.role)) {
+      console.log('AuthorizeRoles middleware - Access denied');
       return res.status(403).json({ message: "Akses ditolak" });
     }
+    console.log('AuthorizeRoles middleware - Access granted');
     next();
   };
 }
