@@ -19,6 +19,16 @@ router.get("/all", auth, async (req, res) => {
   res.json(users);
 });
 
+// Route untuk admin melihat semua user
+router.get("/", auth, authorizeRoles("admin"), async (req, res) => {
+  try {
+    const users = await User.find().select("nama nip role _id");
+    res.json(users);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 // Contoh endpoint khusus bendahara
 router.get("/bendahara-only", auth, authorizeRoles("bendahara"), (req, res) => {
   res.json({ message: "Halo Bendahara!" });

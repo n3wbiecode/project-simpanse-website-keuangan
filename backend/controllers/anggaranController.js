@@ -4,15 +4,32 @@ const User = require('../models/User');
 // Buat pengajuan anggaran baru
 exports.createAnggaran = async (req, res) => {
   try {
-    const { kategori, judul, rincian, jumlah, detailKategori } = req.body;
+    const { kategori, judul, rincian, jumlah, detailKategori, selectedUserId } = req.body;
     let dokumen = [];
     if (req.files && req.files.length > 0) {
       dokumen = req.files.map(file => file.path);
     }
-    const pengaju = req.user ? req.user.id : null; // Menggunakan req.user.id bukan req.user._id
+    
+    let pengaju = req.user ? req.user.id : null; // pastikan middleware auth
+    
+    // Jika admin membuat pengajuan gaji untuk user lain
+    if (kategori === 'Gaji' && req.user.role === 'admin' && selectedUserId) {
+      // Validasi user yang dipilih
+      const selectedUser = await User.findById(selectedUserId);
+      if (!selectedUser) {
+        return res.status(400).json({ message: 'User yang dipilih tidak ditemukan.' });
+      }
+      if (selectedUser.role !== 'user') {
+        return res.status(400).json({ message: 'Hanya bisa membuat pengajuan gaji untuk user biasa.' });
+      }
+      // Pengaju tetap admin, tapi untuk user yang dipilih
+      pengaju = req.user.id;
+    }
 
     console.log('Create anggaran - req.user:', req.user);
     console.log('Create anggaran - pengaju:', pengaju);
+    console.log('Create anggaran - kategori:', kategori);
+    console.log('Create anggaran - selectedUserId:', selectedUserId);
 
     if (!kategori || !judul || !jumlah) {
       return res.status(400).json({ message: 'Kategori, judul, dan jumlah wajib diisi.' });
@@ -30,14 +47,20 @@ exports.createAnggaran = async (req, res) => {
       pengaju,
       dokumen: dokumen.length > 0 ? dokumen : undefined, // Hanya set jika ada dokumen
       detailKategori: detailKategori ? (typeof detailKategori === 'string' ? JSON.parse(detailKategori) : detailKategori) : undefined,
+      // Jika admin membuat pengajuan gaji, langsung ke bendahara
+      status: (kategori === 'Gaji' && req.user.role === 'admin') ? 'Diteruskan ke Bendahara' : 'Menunggu Review Admin'
     });
+    
     // Audit trail: log pengajuan dibuat
     anggaran.auditTrail.push({
       aksi: 'Pengajuan dibuat',
       user: pengaju,
-      keterangan: dokumen.length > 0 ? `Pengajuan dibuat dengan dokumen: ${dokumen.join(', ')}` : `Pengajuan dibuat oleh user`,
+      keterangan: kategori === 'Gaji' && selectedUserId ? 
+        `Pengajuan gaji dibuat oleh admin untuk user ${selectedUserId}` : 
+        (dokumen.length > 0 ? `Pengajuan dibuat dengan dokumen: ${dokumen.join(', ')}` : `Pengajuan dibuat oleh user`),
       tanggal: new Date(),
     });
+    
     await anggaran.save();
     // Notifikasi dummy
     console.log(`[NOTIFIKASI] Pengajuan baru dibuat oleh user ${pengaju} (ID: ${anggaran._id})`);

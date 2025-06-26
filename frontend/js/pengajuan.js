@@ -10,7 +10,7 @@ if (userRole === 'bendahara') {
 // API Base URL - konsisten dengan main.js
 const API_BASE = "https://website-keuangan.onrender.com";
 
-// Kategori sesuai role
+// Kategori sesuai role - Admin hanya bisa membuat pengajuan gaji
 const kategoriUser = [
   { value: 'Kegiatan', label: 'Kegiatan/Acara' },
   { value: 'Pembelian', label: 'Pembelian Barang/Jasa' },
@@ -18,8 +18,7 @@ const kategoriUser = [
   { value: 'Operasional', label: 'Operasional Kantor' }
 ];
 const kategoriAdmin = [
-  { value: 'Gaji', label: 'Gaji Karyawan' },
-  ...kategoriUser
+  { value: 'Gaji', label: 'Gaji Karyawan' }
 ];
 
 // Isi dropdown kategori
@@ -32,19 +31,48 @@ kategoriList.forEach(opt => {
   kategoriSelect.appendChild(option);
 });
 
+// Load daftar user untuk admin
+let userList = [];
+if (userRole === 'admin') {
+  loadUserList();
+}
+
+async function loadUserList() {
+  try {
+    const token = localStorage.getItem('token');
+    const res = await fetch(`${API_BASE}/api/users`, {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    if (res.ok) {
+      const data = await res.json();
+      userList = data.filter(user => user.role === 'user'); // Hanya user biasa, bukan admin/bendahara
+    }
+  } catch (err) {
+    console.error('Error loading user list:', err);
+  }
+}
+
 // Field dinamis sesuai kategori
 const fieldDinamis = document.getElementById('fieldDinamis');
 kategoriSelect.addEventListener('change', function() {
   fieldDinamis.innerHTML = '';
-  if (this.value === 'Gaji') {
+  if (this.value === 'Gaji' && userRole === 'admin') {
+    // Buat dropdown untuk memilih user
+    let userOptions = '<option value="">Pilih Karyawan</option>';
+    userList.forEach(user => {
+      userOptions += `<option value="${user._id}">${user.nama} (${user.nip})</option>`;
+    });
+    
     fieldDinamis.innerHTML = `
       <div class="mb-3">
         <label for="periode" class="form-label">Periode Gaji</label>
         <input type="month" class="form-control" id="periode" name="periode" required>
       </div>
       <div class="mb-3">
-        <label for="namaKaryawan" class="form-label">Nama Karyawan</label>
-        <input type="text" class="form-control" id="namaKaryawan" name="namaKaryawan" required>
+        <label for="selectedUser" class="form-label">Pilih Karyawan</label>
+        <select class="form-select" id="selectedUser" name="selectedUser" required>
+          ${userOptions}
+        </select>
       </div>
       <div class="mb-3">
         <label for="jabatan" class="form-label">Jabatan</label>
@@ -101,15 +129,35 @@ form.addEventListener('submit', async function(e) {
   e.preventDefault();
   notif.classList.add('d-none');
   const formData = new FormData(form);
+  
   // Kumpulkan field dinamis ke detailKategori
   const kategori = kategoriSelect.value;
   let detailKategori = {};
-  if (kategori === 'Gaji') {
+  
+  if (kategori === 'Gaji' && userRole === 'admin') {
+    const selectedUserId = form.selectedUser.value;
+    if (!selectedUserId) {
+      showNotif('Pilih karyawan terlebih dahulu', 'danger');
+      return;
+    }
+    
+    // Ambil data user yang dipilih
+    const selectedUser = userList.find(user => user._id === selectedUserId);
+    if (!selectedUser) {
+      showNotif('Data karyawan tidak ditemukan', 'danger');
+      return;
+    }
+    
     detailKategori = {
       periode: form.periode.value,
-      namaKaryawan: form.namaKaryawan.value,
+      selectedUserId: selectedUserId,
+      namaKaryawan: selectedUser.nama,
+      nipKaryawan: selectedUser.nip,
       jabatan: form.jabatan.value
     };
+    
+    // Set pengaju sebagai admin, tapi untuk user yang dipilih
+    formData.append('selectedUserId', selectedUserId);
   } else if (kategori === 'Kegiatan') {
     detailKategori = {
       tanggalKegiatan: form.tanggalKegiatan.value,
@@ -127,6 +175,7 @@ form.addEventListener('submit', async function(e) {
       tanggalPulang: form.tanggalPulang.value
     };
   }
+  
   formData.append('detailKategori', JSON.stringify(detailKategori));
 
   // Kirim ke backend
@@ -156,4 +205,12 @@ form.addEventListener('submit', async function(e) {
     notif.textContent = 'Terjadi kesalahan koneksi.';
     notif.classList.remove('d-none');
   }
-}); 
+});
+
+function showNotif(msg, type) {
+  const notif = document.getElementById('notif');
+  notif.className = `alert alert-${type}`;
+  notif.textContent = msg;
+  notif.classList.remove('d-none');
+  setTimeout(() => notif.classList.add('d-none'), 4000);
+} 
