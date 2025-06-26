@@ -5,7 +5,7 @@ const User = require('../models/User');
 exports.createAnggaran = async (req, res) => {
   try {
     const { kategori, judul, rincian, jumlah, detailKategori } = req.body;
-    let dokumen = null;
+    let dokumen = [];
     if (req.files && req.files.length > 0) {
       dokumen = req.files.map(file => file.path);
     }
@@ -15,20 +15,24 @@ exports.createAnggaran = async (req, res) => {
       return res.status(400).json({ message: 'Kategori, judul, dan jumlah wajib diisi.' });
     }
 
+    if (!pengaju) {
+      return res.status(400).json({ message: 'User tidak terautentikasi.' });
+    }
+
     const anggaran = new Anggaran({
       kategori,
       judul,
       rincian,
       jumlah,
       pengaju,
-      dokumen,
-      detailKategori,
+      dokumen: dokumen.length > 0 ? dokumen : undefined, // Hanya set jika ada dokumen
+      detailKategori: detailKategori ? (typeof detailKategori === 'string' ? JSON.parse(detailKategori) : detailKategori) : undefined,
     });
     // Audit trail: log pengajuan dibuat
     anggaran.auditTrail.push({
       aksi: 'Pengajuan dibuat',
       user: pengaju,
-      keterangan: dokumen ? `Pengajuan dibuat dengan dokumen: ${dokumen.join(', ')}` : `Pengajuan dibuat oleh user`,
+      keterangan: dokumen.length > 0 ? `Pengajuan dibuat dengan dokumen: ${dokumen.join(', ')}` : `Pengajuan dibuat oleh user`,
       tanggal: new Date(),
     });
     await anggaran.save();
@@ -36,6 +40,7 @@ exports.createAnggaran = async (req, res) => {
     console.log(`[NOTIFIKASI] Pengajuan baru dibuat oleh user ${pengaju} (ID: ${anggaran._id})`);
     res.status(201).json(anggaran);
   } catch (err) {
+    console.error('Error creating anggaran:', err);
     res.status(500).json({ message: err.message });
   }
 };

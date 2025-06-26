@@ -32,7 +32,7 @@ const AnggaranSchema = new mongoose.Schema({
   rincian: { type: String }, // Rincian tambahan
   jumlah: { type: Number, required: true },
   tanggalPengajuan: { type: Date, default: Date.now },
-  dokumen: { type: String }, // path/file dokumen pendukung
+  dokumen: [{ type: String }], // array of path/file dokumen pendukung
   status: {
     type: String,
     enum: ['Menunggu Review Admin', 'Diteruskan ke Bendahara', 'Disetujui', 'Ditolak'],
