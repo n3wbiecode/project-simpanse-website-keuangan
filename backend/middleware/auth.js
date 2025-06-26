@@ -1,14 +1,19 @@
 const jwt = require("jsonwebtoken");
 
 function auth(req, res, next) {
+  console.log('Auth middleware - Headers:', req.headers);
   const token = req.headers.authorization?.split(" ")[1];
+  console.log('Auth middleware - Token:', token ? 'Present' : 'Missing');
+  
   if (!token) return res.status(401).json({ message: "Token missing" });
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    console.log('Auth middleware - Decoded user:', decoded);
     req.user = decoded;
     next();
   } catch (err) {
+    console.error('Auth middleware - Token verification failed:', err.message);
     res.status(403).json({ message: "Token invalid" });
   }
 }

@@ -9,7 +9,10 @@ exports.createAnggaran = async (req, res) => {
     if (req.files && req.files.length > 0) {
       dokumen = req.files.map(file => file.path);
     }
-    const pengaju = req.user ? req.user._id : null; // pastikan middleware auth
+    const pengaju = req.user ? req.user.id : null; // Menggunakan req.user.id bukan req.user._id
+
+    console.log('Create anggaran - req.user:', req.user);
+    console.log('Create anggaran - pengaju:', pengaju);
 
     if (!kategori || !judul || !jumlah) {
       return res.status(400).json({ message: 'Kategori, judul, dan jumlah wajib diisi.' });
@@ -106,13 +109,13 @@ exports.teruskanKeBendahara = async (req, res) => {
     anggaran.status = 'Diteruskan ke Bendahara';
     anggaran.auditTrail.push({
       aksi: 'Diteruskan ke Bendahara',
-      user: req.user ? req.user._id : null,
+      user: req.user ? req.user.id : null,
       keterangan: 'Diteruskan oleh admin',
       tanggal: new Date(),
     });
     await anggaran.save();
     // Notifikasi dummy
-    console.log(`[NOTIFIKASI] Pengajuan ${anggaran._id} diteruskan ke bendahara oleh admin ${req.user ? req.user._id : ''}`);
+    console.log(`[NOTIFIKASI] Pengajuan ${anggaran._id} diteruskan ke bendahara oleh admin ${req.user ? req.user.id : ''}`);
     res.json(anggaran);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -131,16 +134,16 @@ exports.validateAnggaran = async (req, res) => {
     // Audit trail: log validasi
     anggaran.auditTrail.push({
       aksi: status === 'Disetujui' ? 'Disetujui' : 'Ditolak',
-      user: req.user ? req.user._id : null,
+      user: req.user ? req.user.id : null,
       keterangan: catatan,
       tanggal: new Date(),
     });
     // Notifikasi dummy
     if (status === 'Disetujui') {
-      console.log(`[NOTIFIKASI] Pengajuan ${anggaran._id} disetujui oleh bendahara ${req.user ? req.user._id : ''}`);
+      console.log(`[NOTIFIKASI] Pengajuan ${anggaran._id} disetujui oleh bendahara ${req.user ? req.user.id : ''}`);
       anggaran.status = 'Disetujui';
     } else if (status === 'Ditolak') {
-      console.log(`[NOTIFIKASI] Pengajuan ${anggaran._id} ditolak oleh bendahara ${req.user ? req.user._id : ''}`);
+      console.log(`[NOTIFIKASI] Pengajuan ${anggaran._id} ditolak oleh bendahara ${req.user ? req.user.id : ''}`);
       anggaran.status = 'Ditolak';
       anggaran.catatanPenolakan = catatan;
     }
@@ -159,20 +162,20 @@ exports.addKomentar = async (req, res) => {
     const anggaran = await Anggaran.findById(req.params.id);
     if (!anggaran) return res.status(404).json({ message: 'Pengajuan tidak ditemukan.' });
     anggaran.komentar.push({
-      user: req.user ? req.user._id : null,
+      user: req.user ? req.user.id : null,
       isi,
       tanggal: new Date(),
     });
     // Audit trail: log komentar
     anggaran.auditTrail.push({
       aksi: 'Komentar',
-      user: req.user ? req.user._id : null,
+      user: req.user ? req.user.id : null,
       keterangan: isi,
       tanggal: new Date(),
     });
     await anggaran.save();
     // Notifikasi dummy
-    console.log(`[NOTIFIKASI] Komentar baru oleh user ${req.user ? req.user._id : ''} pada pengajuan ${anggaran._id}`);
+    console.log(`[NOTIFIKASI] Komentar baru oleh user ${req.user ? req.user.id : ''} pada pengajuan ${anggaran._id}`);
     res.json(anggaran.komentar);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -245,7 +248,7 @@ exports.tolakAnggaranOlehAdmin = async (req, res) => {
     anggaran.catatanPenolakan = catatan;
     anggaran.auditTrail.push({
       aksi: 'Ditolak oleh Admin',
-      user: req.user ? req.user._id : null,
+      user: req.user ? req.user.id : null,
       keterangan: catatan,
       tanggal: new Date(),
     });
