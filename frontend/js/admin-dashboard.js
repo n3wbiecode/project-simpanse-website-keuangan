@@ -48,7 +48,10 @@ function renderTabelReview(list) {
       <td>${item.judul}</td>
       <td>${item.jumlah.toLocaleString('id-ID')}</td>
       <td><span class="badge bg-secondary">${item.status}</span></td>
-      <td><button class="btn-aksi" onclick="teruskanPengajuan('${item._id}')">Teruskan</button></td>
+      <td>
+        <button class="btn-aksi me-1" onclick="teruskanPengajuan('${item._id}')">Teruskan</button>
+        <button class="btn-aksi btn-danger" onclick="tolakPengajuan('${item._id}')">Tolak</button>
+      </td>
     `;
     tbody.appendChild(tr);
   });
@@ -68,6 +71,36 @@ window.teruskanPengajuan = async function(id) {
     } else {
       const data = await res.json();
       showNotif(data.message || 'Gagal meneruskan', 'danger');
+    }
+  } catch (err) {
+    showNotif('Koneksi gagal', 'danger');
+  }
+};
+
+window.tolakPengajuan = async function(id) {
+  let catatan = prompt('Masukkan alasan penolakan (wajib diisi):');
+  if (catatan === null) return; // Cancel
+  catatan = catatan.trim();
+  if (!catatan) {
+    alert('Alasan penolakan wajib diisi!');
+    return;
+  }
+  try {
+    const res = await fetch(`${API_TERUSKAN}/${id}/tolak`, {
+      method: 'PATCH',
+      headers: {
+        'Authorization': 'Bearer ' + token,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ catatan })
+    });
+    if (res.ok) {
+      showNotif('Pengajuan ditolak.', 'success');
+      loadReview();
+      loadStatistik();
+    } else {
+      const data = await res.json();
+      showNotif(data.message || 'Gagal menolak', 'danger');
     }
   } catch (err) {
     showNotif('Koneksi gagal', 'danger');

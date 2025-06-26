@@ -63,11 +63,11 @@ async function handleLogin(event) {
     localStorage.setItem('role', data.role);
     // Redirect sesuai role
     if (data.role === 'admin') {
-      window.location.href = 'admin.html';
+      window.location.href = 'admin-dashboard.html';
     } else if (data.role === 'bendahara') {
-      window.location.href = 'bendahara.html';
+      window.location.href = 'bendahara-dashboard.html';
     } else {
-      window.location.href = 'user.html';
+      window.location.href = 'dashboard.html';
     }
   } catch (err) {
     alert('Login gagal: ' + err.message);

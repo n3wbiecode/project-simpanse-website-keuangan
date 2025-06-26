@@ -28,4 +28,7 @@ router.get('/laporan/rekap', auth, isAdmin, anggaranController.laporanRekap);
 // Statistik dashboard (semua user login)
 router.get('/statistik/dashboard', auth, anggaranController.statistikDashboard);
 
+// Admin menolak pengajuan
+router.patch('/:id/tolak', auth, isAdmin, anggaranController.tolakAnggaranOlehAdmin);
+
 module.exports = router; 

@@ -222,4 +222,31 @@ exports.statistikDashboard = async (req, res) => {
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
+};
+
+// Admin menolak pengajuan
+exports.tolakAnggaranOlehAdmin = async (req, res) => {
+  try {
+    const { catatan } = req.body;
+    const anggaran = await Anggaran.findById(req.params.id);
+    if (!anggaran) return res.status(404).json({ message: 'Pengajuan tidak ditemukan.' });
+    if (anggaran.status !== 'Menunggu Review Admin') {
+      return res.status(400).json({ message: 'Pengajuan sudah diproses.' });
+    }
+    if (!catatan || catatan.trim() === '') {
+      return res.status(400).json({ message: 'Catatan penolakan wajib diisi.' });
+    }
+    anggaran.status = 'Ditolak';
+    anggaran.catatanPenolakan = catatan;
+    anggaran.auditTrail.push({
+      aksi: 'Ditolak oleh Admin',
+      user: req.user ? req.user._id : null,
+      keterangan: catatan,
+      tanggal: new Date(),
+    });
+    await anggaran.save();
+    res.json(anggaran);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
 }; 
