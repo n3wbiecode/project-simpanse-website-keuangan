@@ -214,7 +214,7 @@ exports.laporanRekap = async (req, res) => {
 exports.statistikDashboard = async (req, res) => {
   try {
     const total = await Anggaran.countDocuments();
-    const menunggu = await Anggaran.countDocuments({ status: 'Menunggu' });
+    const menunggu = await Anggaran.countDocuments({ status: 'Diteruskan ke Bendahara' });
     const disetujui = await Anggaran.countDocuments({ status: 'Disetujui' });
     const ditolak = await Anggaran.countDocuments({ status: 'Ditolak' });
     const totalNominal = await Anggaran.aggregate([
@@ -228,6 +228,7 @@ exports.statistikDashboard = async (req, res) => {
       totalNominal: totalNominal[0] ? totalNominal[0].total : 0
     });
   } catch (err) {
+    console.error('Error statistik dashboard:', err);
     res.status(500).json({ message: err.message });
   }
 };

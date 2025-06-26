@@ -38,7 +38,7 @@ function renderTabelValidasi(list) {
   const tbody = document.querySelector('#tabelValidasi tbody');
   tbody.innerHTML = '';
   if (!list.length) {
-    tbody.innerHTML = '<tr><td colspan="6" class="text-center">Tidak ada pengajuan menunggu validasi</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" class="text-center">Tidak ada pengajuan menunggu validasi</td></tr>';
     return;
   }
   list.forEach(item => {
@@ -47,11 +47,13 @@ function renderTabelValidasi(list) {
       <td>${new Date(item.tanggalPengajuan).toLocaleDateString('id-ID')}</td>
       <td>${item.kategori}</td>
       <td>${item.judul}</td>
-      <td>${item.jumlah.toLocaleString('id-ID')}</td>
-      <td><span class="badge bg-secondary">${item.status}</span></td>
+      <td>Rp ${item.jumlah.toLocaleString('id-ID')}</td>
+      <td>${item.pengaju ? item.pengaju.nama : 'Unknown'}</td>
+      <td><span class="badge bg-warning">${item.status}</span></td>
       <td>
         <button class="btn-aksi me-1" onclick="setujuiPengajuan('${item._id}')">Setujui</button>
         <button class="btn-aksi btn-danger" onclick="tolakPengajuan('${item._id}')">Tolak</button>
+        <button class="btn-aksi btn-info" onclick="lihatDetail('${item._id}')">Detail</button>
       </td>
     `;
     tbody.appendChild(tr);
@@ -61,9 +63,16 @@ function renderTabelValidasi(list) {
 window.setujuiPengajuan = async function(id) {
   if (!confirm('Setujui pengajuan ini?')) return;
   try {
-    const res = await fetch(`${API_ANGGARAN}/${id}/setujui`, {
+    const res = await fetch(`${API_ANGGARAN}/${id}/validasi`, {
       method: 'PATCH',
-      headers: { 'Authorization': 'Bearer ' + token }
+      headers: { 
+        'Authorization': 'Bearer ' + token,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        status: 'Disetujui',
+        catatan: 'Disetujui oleh bendahara'
+      })
     });
     if (res.ok) {
       showNotif('Pengajuan disetujui', 'success');
@@ -74,16 +83,30 @@ window.setujuiPengajuan = async function(id) {
       showNotif(data.message || 'Gagal menyetujui', 'danger');
     }
   } catch (err) {
+    console.error('Error setujui pengajuan:', err);
     showNotif('Koneksi gagal', 'danger');
   }
 };
 
 window.tolakPengajuan = async function(id) {
+  const catatan = prompt('Masukkan alasan penolakan:');
+  if (!catatan || catatan.trim() === '') {
+    showNotif('Alasan penolakan wajib diisi', 'danger');
+    return;
+  }
+  
   if (!confirm('Tolak pengajuan ini?')) return;
   try {
-    const res = await fetch(`${API_ANGGARAN}/${id}/tolak`, {
+    const res = await fetch(`${API_ANGGARAN}/${id}/validasi`, {
       method: 'PATCH',
-      headers: { 'Authorization': 'Bearer ' + token }
+      headers: { 
+        'Authorization': 'Bearer ' + token,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        status: 'Ditolak',
+        catatan: catatan
+      })
     });
     if (res.ok) {
       showNotif('Pengajuan ditolak', 'success');
@@ -94,6 +117,50 @@ window.tolakPengajuan = async function(id) {
       showNotif(data.message || 'Gagal menolak', 'danger');
     }
   } catch (err) {
+    console.error('Error tolak pengajuan:', err);
+    showNotif('Koneksi gagal', 'danger');
+  }
+};
+
+window.lihatDetail = async function(id) {
+  try {
+    const res = await fetch(`${API_ANGGARAN}/${id}`, {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    if (res.ok) {
+      const data = await res.json();
+      let detailText = `
+Pengajuan ID: ${data._id}
+Kategori: ${data.kategori}
+Judul: ${data.judul}
+Rincian: ${data.rincian || '-'}
+Jumlah: Rp ${data.jumlah.toLocaleString('id-ID')}
+Pengaju: ${data.pengaju ? data.pengaju.nama : 'Unknown'}
+Tanggal: ${new Date(data.tanggalPengajuan).toLocaleDateString('id-ID')}
+Status: ${data.status}
+      `;
+      
+      if (data.detailKategori) {
+        detailText += '\nDetail Kategori:\n';
+        Object.entries(data.detailKategori).forEach(([key, value]) => {
+          detailText += `${key}: ${value}\n`;
+        });
+      }
+      
+      if (data.dokumen && data.dokumen.length > 0) {
+        detailText += '\nDokumen:\n';
+        data.dokumen.forEach(doc => {
+          detailText += `- ${doc}\n`;
+        });
+      }
+      
+      alert(detailText);
+    } else {
+      const errorData = await res.json();
+      showNotif(errorData.message || 'Gagal mengambil detail', 'danger');
+    }
+  } catch (err) {
+    console.error('Error lihat detail:', err);
     showNotif('Koneksi gagal', 'danger');
   }
 };
