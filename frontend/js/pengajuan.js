@@ -1,6 +1,12 @@
 // Dummy: Ambil role user dari localStorage (ganti dengan integrasi login JWT jika sudah ada)
 const userRole = localStorage.getItem('role') || 'user'; // 'user', 'admin', 'bendahara'
 
+// Validasi akses - Bendahara tidak boleh membuat pengajuan
+if (userRole === 'bendahara') {
+  alert('Bendahara tidak dapat membuat pengajuan. Tugas bendahara hanya memvalidasi pengajuan.');
+  window.location.href = 'bendahara-dashboard.html';
+}
+
 // API Base URL - konsisten dengan main.js
 const API_BASE = "https://website-keuangan.onrender.com";
 

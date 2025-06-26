@@ -1,11 +1,11 @@
 const express = require('express');
 const router = express.Router();
 const anggaranController = require('../controllers/anggaranController');
-const { auth, isAdmin, isBendahara } = require('../middleware/auth');
+const { auth, isAdmin, isBendahara, authorizeRoles } = require('../middleware/auth');
 const upload = require('../utils/upload');
 
-// Buat pengajuan anggaran (POST)
-router.post('/', auth, upload.array('dokumen', 5), anggaranController.createAnggaran);
+// Buat pengajuan anggaran (POST) - hanya user dan admin, bukan bendahara
+router.post('/', auth, authorizeRoles('user', 'admin'), upload.array('dokumen', 5), anggaranController.createAnggaran);
 
 // Ambil semua pengajuan (GET)
 router.get('/', auth, anggaranController.getAllAnggaran);
