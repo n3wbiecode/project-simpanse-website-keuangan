@@ -39,13 +39,21 @@ if (userRole === 'admin') {
 
 async function loadUserList() {
   try {
+    console.log('Loading user list for admin...');
     const token = localStorage.getItem('token');
-    const res = await fetch(`${API_BASE}/api/users`, {
+    const res = await fetch(`${API_BASE}/api/users/users`, {
       headers: { 'Authorization': 'Bearer ' + token }
     });
+    console.log('Response status:', res.status);
+    
     if (res.ok) {
       const data = await res.json();
+      console.log('Received user data:', data);
       userList = data.filter(user => user.role === 'user'); // Hanya user biasa, bukan admin/bendahara
+      console.log('Filtered user list:', userList);
+    } else {
+      const errorData = await res.json();
+      console.error('Error response:', errorData);
     }
   } catch (err) {
     console.error('Error loading user list:', err);
