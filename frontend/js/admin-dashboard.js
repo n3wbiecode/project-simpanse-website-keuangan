@@ -1,7 +1,8 @@
+const API_BASE = "https://website-keuangan.onrender.com";
 const token = localStorage.getItem('token');
-const API_STAT = 'http://localhost:5000/api/anggaran/statistik/dashboard';
-const API_REVIEW = 'http://localhost:5000/api/anggaran?page=1&limit=20&status=Menunggu%20Review%20Admin';
-const API_TERUSKAN = 'http://localhost:5000/api/anggaran';
+const API_STAT = `${API_BASE}/api/anggaran/statistik/dashboard`;
+const API_REVIEW = `${API_BASE}/api/anggaran?page=1&limit=20&status=Menunggu%20Review%20Admin`;
+const API_TERUSKAN = `${API_BASE}/api/anggaran`;
 
 // Fetch statistik
 async function loadStatistik() {

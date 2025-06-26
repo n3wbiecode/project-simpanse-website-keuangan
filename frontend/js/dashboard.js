@@ -1,6 +1,7 @@
 const token = localStorage.getItem('token');
-const API_STAT = 'http://localhost:5000/api/anggaran/statistik/dashboard';
-const API_REKAP = 'http://localhost:5000/api/anggaran/laporan/rekap';
+const API_BASE = "https://website-keuangan.onrender.com";
+const API_STAT = `${API_BASE}/api/anggaran/statistik/dashboard`;
+const API_REKAP = `${API_BASE}/api/anggaran/laporan/rekap`;
 
 async function loadDashboard() {
   try {

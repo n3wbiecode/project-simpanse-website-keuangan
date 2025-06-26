@@ -1,6 +1,9 @@
 // Dummy: Ambil role user dari localStorage (ganti dengan integrasi login JWT jika sudah ada)
 const userRole = localStorage.getItem('role') || 'user'; // 'user', 'admin', 'bendahara'
 
+// API Base URL - konsisten dengan main.js
+const API_BASE = "https://website-keuangan.onrender.com";
+
 // Kategori sesuai role
 const kategoriUser = [
   { value: 'Kegiatan', label: 'Kegiatan/Acara' },
@@ -123,7 +126,7 @@ form.addEventListener('submit', async function(e) {
   // Kirim ke backend
   try {
     const token = localStorage.getItem('token');
-    const res = await fetch('http://localhost:5000/api/anggaran', {
+    const res = await fetch(`${API_BASE}/api/anggaran`, {
       method: 'POST',
       headers: {
         'Authorization': 'Bearer ' + token

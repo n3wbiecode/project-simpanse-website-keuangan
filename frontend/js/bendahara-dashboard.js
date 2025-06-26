@@ -1,7 +1,9 @@
+const API_BASE = "https://website-keuangan.onrender.com";
+const API_STAT = `${API_BASE}/api/anggaran/statistik/dashboard?role=bendahara`;
+const API_VALIDASI = `${API_BASE}/api/anggaran?page=1&limit=20&status=Diteruskan%20ke%20Bendahara`;
+const API_ANGGARAN = `${API_BASE}/api/anggaran`;
+
 const token = localStorage.getItem('token');
-const API_STAT = 'http://localhost:5000/api/anggaran/statistik/dashboard?role=bendahara';
-const API_VALIDASI = 'http://localhost:5000/api/anggaran?page=1&limit=20&status=Diteruskan%20ke%20Bendahara';
-const API_ANGGARAN = 'http://localhost:5000/api/anggaran';
 
 // Fetch statistik
 async function loadStatistik() {

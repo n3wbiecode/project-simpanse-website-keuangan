@@ -3,7 +3,8 @@ const userRole = localStorage.getItem('role') || 'user'; // 'user', 'admin', 'be
 const userId = localStorage.getItem('userId') || '';
 const token = localStorage.getItem('token');
 
-const API_URL = 'http://localhost:5000/api/anggaran';
+const API_BASE = "https://website-keuangan.onrender.com";
+const API_URL = `${API_BASE}/api/anggaran`;
 
 const kategoriList = [
   { value: 'Gaji', label: 'Gaji Karyawan' },
