@@ -98,10 +98,10 @@
 <body>
   <div class="sidebar">
     <div class="logo">Arsip Keuangan</div>
-    <a href="dashboard.html" class="nav-link">Dashboard</a>
+    <a href="#" class="nav-link" id="dashboardLink">Dashboard</a>
     <a href="pengajuan.html" class="nav-link active">Pengajuan</a>
     <a href="riwayat.html" class="nav-link">Riwayat</a>
-    <a href="user.html" class="nav-link">User</a>
+    <a href="user.html" class="nav-link" id="userLink" style="display: none;">User</a>
     <a href="#" class="nav-link" onclick="logout()">Logout</a>
   </div>
   <div class="main-content">
@@ -156,8 +156,21 @@
   </script>
   <script>
     const role = localStorage.getItem('role');
+    
+    // Set dashboard link berdasarkan role
+    const dashboardLink = document.getElementById('dashboardLink');
     if (role === 'admin') {
-      window.location.href = 'admin-dashboard.html';
+      dashboardLink.href = 'admin-dashboard.html';
+      document.getElementById('userLink').style.display = 'block';
+    } else if (role === 'bendahara') {
+      dashboardLink.href = 'bendahara-dashboard.html';
+    } else {
+      dashboardLink.href = 'dashboard.html';
+    }
+    
+    // Redirect bendahara dari halaman pengajuan
+    if (role === 'bendahara') {
+      window.location.href = 'bendahara-dashboard.html';
     }
   </script>
 </body>
