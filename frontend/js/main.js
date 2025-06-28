@@ -59,8 +59,21 @@ async function handleLogin(event) {
     });
     if (!res.ok) throw new Error('Login gagal');
     const data = await res.json();
+    
+    // Store all necessary user information
     localStorage.setItem('token', data.token);
     localStorage.setItem('role', data.role);
+    localStorage.setItem('userId', data.id || data.userId);
+    localStorage.setItem('username', data.username);
+    localStorage.setItem('nama', data.nama);
+    
+    console.log('Login successful:', {
+      role: data.role,
+      userId: data.id || data.userId,
+      username: data.username,
+      nama: data.nama
+    });
+    
     // Redirect sesuai role
     if (data.role === 'admin') {
       window.location.href = 'admin-dashboard.html';

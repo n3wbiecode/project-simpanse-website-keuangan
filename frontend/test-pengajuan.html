@@ -63,21 +63,40 @@
       border: 1px solid #bee5eb;
       color: #0c5460;
     }
+    .warning {
+      background: #fff3cd;
+      border: 1px solid #ffeaa7;
+      color: #856404;
+    }
+    .token-info {
+      background: #f8f9fa;
+      border: 1px solid #dee2e6;
+      padding: 10px;
+      border-radius: 5px;
+      margin-bottom: 15px;
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Test Pengajuan API</h1>
+    <h1>Test Pengajuan API - Debug Mode</h1>
+    
+    <div class="token-info">
+      <h4>Token Information:</h4>
+      <div id="tokenInfo"></div>
+    </div>
     
     <div class="test-section">
       <h3>1. Check Authentication</h3>
       <button onclick="checkAuth()">Check Auth Status</button>
+      <button onclick="validateToken()">Validate Token</button>
       <div id="authResult" class="result"></div>
     </div>
 
     <div class="test-section">
       <h3>2. Test GET /api/anggaran</h3>
       <button onclick="testGetAnggaran()">Get All Pengajuan</button>
+      <button onclick="testGetAnggaranRaw()">Get Raw Response</button>
       <div id="getResult" class="result"></div>
     </div>
 
@@ -91,6 +110,12 @@
       <h3>4. Test Statistik Dashboard</h3>
       <button onclick="testStatistik()">Get Statistik</button>
       <div id="statistikResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+      <h3>5. Test Auth Endpoint</h3>
+      <button onclick="testAuthEndpoint()">Test /api/auth/me</button>
+      <div id="authEndpointResult" class="result"></div>
     </div>
   </div>
 
@@ -110,21 +135,145 @@
       element.className = `result ${type}`;
     }
 
+    function updateTokenInfo() {
+      const tokenInfo = document.getElementById('tokenInfo');
+      const tokenLength = token ? token.length : 0;
+      const tokenPreview = token ? token.substring(0, 20) + '...' : 'None';
+      
+      tokenInfo.innerHTML = `
+        Token: ${tokenPreview}<br>
+        Token Length: ${tokenLength}<br>
+        User ID: ${userId || 'None'}<br>
+        Username: ${username || 'None'}<br>
+        Nama: ${nama || 'None'}<br>
+        Role: ${userRole || 'None'}<br>
+        Token Valid: ${token ? 'Yes' : 'No'}
+      `;
+    }
+
     async function checkAuth() {
       const result = {
         token: token ? 'Present' : 'Missing',
+        tokenLength: token ? token.length : 0,
         userId: userId || 'Missing',
         username: username || 'Missing',
         nama: nama || 'Missing',
-        role: userRole || 'Missing'
+        role: userRole || 'Missing',
+        localStorageKeys: Object.keys(localStorage).filter(key => key.includes('user') || key.includes('token'))
       };
       
       showResult('authResult', JSON.stringify(result, null, 2), token ? 'success' : 'error');
     }
 
+    async function validateToken() {
+      if (!token) {
+        showResult('authResult', 'Token tidak ditemukan', 'error');
+        return;
+      }
+
+      try {
+        // Decode JWT token (without verification)
+        const parts = token.split('.');
+        if (parts.length !== 3) {
+          showResult('authResult', 'Token format tidak valid (bukan JWT)', 'error');
+          return;
+        }
+
+        const payload = JSON.parse(atob(parts[1]));
+        const now = Math.floor(Date.now() / 1000);
+        
+        const validation = {
+          tokenFormat: 'Valid JWT',
+          payload: payload,
+          issuedAt: new Date(payload.iat * 1000).toISOString(),
+          expiresAt: payload.exp ? new Date(payload.exp * 1000).toISOString() : 'No expiration',
+          isExpired: payload.exp ? payload.exp < now : false,
+          currentTime: new Date().toISOString()
+        };
+
+        showResult('authResult', JSON.stringify(validation, null, 2), validation.isExpired ? 'warning' : 'success');
+      } catch (error) {
+        showResult('authResult', `Error decoding token: ${error.message}`, 'error');
+      }
+    }
+
+    async function testAuthEndpoint() {
+      if (!token) {
+        showResult('authEndpointResult', 'Token tidak ditemukan', 'error');
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_BASE}/api/auth/me`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        const data = await response.json();
+        
+        if (response.ok) {
+          showResult('authEndpointResult', 
+            `Status: ${response.status}\n` +
+            `User Info: ${JSON.stringify(data, null, 2)}`, 
+            'success'
+          );
+        } else {
+          showResult('authEndpointResult', 
+            `Error ${response.status}: ${data.message || 'Unknown error'}\n` +
+            `Response: ${JSON.stringify(data, null, 2)}`, 
+            'error'
+          );
+        }
+      } catch (error) {
+        showResult('authEndpointResult', `Network Error: ${error.message}`, 'error');
+      }
+    }
+
     async function testGetAnggaran() {
       if (!token) {
         showResult('getResult', 'Token tidak ditemukan. Silakan login terlebih dahulu.', 'error');
+        return;
+      }
+
+      try {
+        console.log('Sending request with token:', token.substring(0, 20) + '...');
+        
+        const response = await fetch(`${API_BASE}/api/anggaran`, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        });
+
+        console.log('Response status:', response.status);
+        console.log('Response headers:', response.headers);
+
+        const data = await response.json();
+        console.log('Response data:', data);
+        
+        if (response.ok) {
+          showResult('getResult', 
+            `Status: ${response.status}\n` +
+            `Response: ${JSON.stringify(data, null, 2)}`, 
+            'success'
+          );
+        } else {
+          showResult('getResult', 
+            `Error ${response.status}: ${data.message || 'Unknown error'}\n` +
+            `Full Response: ${JSON.stringify(data, null, 2)}`, 
+            'error'
+          );
+        }
+      } catch (error) {
+        console.error('Fetch error:', error);
+        showResult('getResult', `Network Error: ${error.message}`, 'error');
+      }
+    }
+
+    async function testGetAnggaranRaw() {
+      if (!token) {
+        showResult('getResult', 'Token tidak ditemukan', 'error');
         return;
       }
 
@@ -135,20 +284,14 @@
           }
         });
 
-        const data = await response.json();
+        const responseText = await response.text();
         
-        if (response.ok) {
-          showResult('getResult', 
-            `Status: ${response.status}\n` +
-            `Response: ${JSON.stringify(data, null, 2)}`, 
-            'success'
-          );
-        } else {
-          showResult('getResult', 
-            `Error ${response.status}: ${data.message || 'Unknown error'}`, 
-            'error'
-          );
-        }
+        showResult('getResult', 
+          `Status: ${response.status}\n` +
+          `Headers: ${JSON.stringify(Object.fromEntries(response.headers.entries()), null, 2)}\n` +
+          `Raw Response: ${responseText}`, 
+          response.ok ? 'success' : 'error'
+        );
       } catch (error) {
         showResult('getResult', `Network Error: ${error.message}`, 'error');
       }
@@ -189,7 +332,8 @@
           );
         } else {
           showResult('createResult', 
-            `Error ${response.status}: ${data.message || 'Unknown error'}`, 
+            `Error ${response.status}: ${data.message || 'Unknown error'}\n` +
+            `Full Response: ${JSON.stringify(data, null, 2)}`, 
             'error'
           );
         }
@@ -221,7 +365,8 @@
           );
         } else {
           showResult('statistikResult', 
-            `Error ${response.status}: ${data.message || 'Unknown error'}`, 
+            `Error ${response.status}: ${data.message || 'Unknown error'}\n` +
+            `Full Response: ${JSON.stringify(data, null, 2)}`, 
             'error'
           );
         }
@@ -232,6 +377,7 @@
 
     // Auto-check auth on page load
     window.onload = function() {
+      updateTokenInfo();
       checkAuth();
     };
   </script>
