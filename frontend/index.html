@@ -170,17 +170,18 @@
         if (response.ok) {
           // Store token and user info
           localStorage.setItem('token', data.token);
-          localStorage.setItem('role', data.user.role);
-          localStorage.setItem('userId', data.user._id);
-          localStorage.setItem('username', data.user.username);
+          localStorage.setItem('role', data.role);
+          localStorage.setItem('userId', data.id || '');
+          localStorage.setItem('username', data.username || username);
+          localStorage.setItem('nama', data.nama || '');
 
           showMessage('Login berhasil! Mengalihkan...', 'success');
 
           // Redirect based on role
           setTimeout(() => {
-            if (data.user.role === 'admin') {
+            if (data.role === 'admin') {
               window.location.href = 'admin-dashboard.html';
-            } else if (data.user.role === 'bendahara') {
+            } else if (data.role === 'bendahara') {
               window.location.href = 'bendahara-dashboard.html';
             } else {
               window.location.href = 'dashboard.html';
@@ -188,7 +189,7 @@
           }, 1500);
 
         } else {
-          showMessage(data.message || 'Login gagal. Periksa username dan password.', 'error');
+          showMessage(data.error || data.message || 'Login gagal. Periksa username dan password.', 'error');
         }
 
       } catch (error) {

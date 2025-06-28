@@ -23,5 +23,11 @@ exports.login = async (req, res) => {
   if (!valid) return res.status(401).json({ error: 'Password salah' });
 
   const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET);
-  res.json({ token, role: user.role, nama: user.nama });
+  res.json({ 
+    token, 
+    id: user._id,
+    role: user.role, 
+    nama: user.nama,
+    username: user.username
+  });
 };
