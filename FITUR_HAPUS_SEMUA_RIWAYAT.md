@@ -59,9 +59,10 @@ exports.deleteAllAnggaran = async (req, res) => {
 ### Frontend
 
 #### Button Location
-- **Halaman**: Admin Dashboard
-- **Lokasi**: Header tabel "Manajemen User"
+- **Halaman**: Riwayat Pengajuan (`riwayat.html`)
+- **Lokasi**: Header tabel "Daftar Pengajuan Anggaran"
 - **Ikon**: Trash icon (Font Awesome)
+- **Visibility**: Hanya muncul untuk admin
 
 #### JavaScript Function
 ```javascript
@@ -104,8 +105,8 @@ window.deleteAllPengajuan = async function() {
 
 ### Untuk Admin
 1. **Login** sebagai admin
-2. **Buka** dashboard admin
-3. **Lihat** tombol "Hapus Semua Riwayat Pengajuan" di header tabel
+2. **Buka** halaman "Riwayat"
+3. **Lihat** tombol "Hapus Semua Riwayat" di header tabel "Daftar Pengajuan Anggaran"
 4. **Klik** tombol tersebut
 5. **Konfirmasi** 3 kali sesuai instruksi
 6. **Tunggu** proses selesai

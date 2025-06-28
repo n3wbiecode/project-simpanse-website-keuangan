@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Riwayat Pengajuan Anggaran</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <style>
     body {
       background: #f5f6fa;
@@ -133,8 +134,13 @@
       <div class="row">
         <div class="col-12">
           <div class="card shadow-sm">
-            <div class="card-header">
+            <div class="card-header d-flex justify-content-between align-items-center">
               <h5 class="mb-0">Daftar Pengajuan Anggaran</h5>
+              <div id="adminActions" style="display: none;">
+                <button class="btn btn-danger btn-sm" onclick="deleteAllPengajuan()">
+                  <i class="fas fa-trash"></i> Hapus Semua Riwayat
+                </button>
+              </div>
             </div>
             <div class="card-body p-0">
               <div class="table-responsive">
@@ -198,11 +204,74 @@
     if (role === 'admin') {
       dashboardLink.href = 'admin-dashboard.html';
       document.getElementById('userLink').style.display = 'block';
+      document.getElementById('adminActions').style.display = 'block';
     } else if (role === 'bendahara') {
       dashboardLink.href = 'bendahara-dashboard.html';
       pengajuanLink.style.display = 'none'; // Bendahara tidak bisa membuat pengajuan
     } else {
       dashboardLink.href = 'dashboard.html';
+    }
+  </script>
+  <script>
+    // Delete semua pengajuan (admin only)
+    window.deleteAllPengajuan = async function() {
+      // Konfirmasi pertama
+      const confirm1 = confirm('⚠️ PERINGATAN: Anda akan menghapus SEMUA riwayat pengajuan!\n\nIni akan menghapus semua data pengajuan yang ada di sistem.\n\nLanjutkan?');
+      if (!confirm1) return;
+
+      // Konfirmasi kedua dengan input
+      const confirm2 = prompt('Untuk mengkonfirmasi, ketik "HAPUS_SEMUA" (tanpa tanda kutip):');
+      if (confirm2 !== 'HAPUS_SEMUA') {
+        showNotif('Konfirmasi dibatalkan. Tidak ada data yang dihapus.', 'warning');
+        return;
+      }
+
+      // Konfirmasi ketiga
+      const confirm3 = confirm('⚠️ PERINGATAN AKHIR!\n\nAnda yakin ingin menghapus SEMUA riwayat pengajuan?\n\nTindakan ini TIDAK DAPAT DIBATALKAN!');
+      if (!confirm3) {
+        showNotif('Penghapusan dibatalkan.', 'info');
+        return;
+      }
+
+      try {
+        showNotif('Sedang menghapus semua pengajuan...', 'info');
+        
+        const API_BASE = "https://website-keuangan.onrender.com";
+        const token = localStorage.getItem('token');
+        
+        const res = await fetch(`${API_BASE}/api/anggaran`, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': 'Bearer ' + token,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ confirm: 'HAPUS_SEMUA' })
+        });
+        
+        if (res.ok) {
+          const data = await res.json();
+          showNotif(`✅ ${data.message}`, 'success');
+          
+          // Refresh data
+          setTimeout(() => {
+            window.location.reload();
+          }, 2000);
+        } else {
+          const errorData = await res.json();
+          showNotif(errorData.message || 'Gagal menghapus semua pengajuan', 'danger');
+        }
+      } catch (err) {
+        console.error('Error delete all pengajuan:', err);
+        showNotif('Koneksi gagal', 'danger');
+      }
+    };
+
+    function showNotif(msg, type) {
+      const notif = document.getElementById('notif');
+      notif.className = `alert alert-${type}`;
+      notif.textContent = msg;
+      notif.classList.remove('d-none');
+      setTimeout(() => notif.classList.add('d-none'), 4000);
     }
   </script>
 </body>
