@@ -349,4 +349,32 @@ exports.deleteAnggaran = async (req, res) => {
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
+};
+
+// Delete semua pengajuan (hanya admin)
+exports.deleteAllAnggaran = async (req, res) => {
+  try {
+    const { confirm } = req.body;
+    
+    if (!confirm || confirm !== 'HAPUS_SEMUA') {
+      return res.status(400).json({ 
+        message: 'Konfirmasi diperlukan. Kirim confirm: "HAPUS_SEMUA" untuk menghapus semua pengajuan.' 
+      });
+    }
+
+    // Log sebelum menghapus
+    const totalPengajuan = await Anggaran.countDocuments();
+    console.log(`[ADMIN ACTION] Admin ${req.user.id} menghapus semua pengajuan (${totalPengajuan} records)`);
+
+    // Hapus semua pengajuan
+    const result = await Anggaran.deleteMany({});
+    
+    res.json({ 
+      message: `Berhasil menghapus semua pengajuan (${result.deletedCount} records)`,
+      deletedCount: result.deletedCount
+    });
+  } catch (err) {
+    console.error('Error delete all anggaran:', err);
+    res.status(500).json({ message: err.message });
+  }
 }; 

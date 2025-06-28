@@ -37,4 +37,7 @@ router.put('/:id', auth, anggaranController.updateAnggaran);
 // Delete pengajuan anggaran (DELETE) - user hanya bisa delete miliknya sendiri, admin bisa delete semua
 router.delete('/:id', auth, anggaranController.deleteAnggaran);
 
+// Delete semua pengajuan (DELETE) - hanya admin yang bisa
+router.delete('/', auth, isAdmin, anggaranController.deleteAllAnggaran);
+
 module.exports = router; 

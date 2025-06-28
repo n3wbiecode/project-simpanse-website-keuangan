@@ -357,6 +357,55 @@ if (document.getElementById('tabelUsers')) {
   loadUsers();
 }
 
+// Delete semua pengajuan (admin only)
+window.deleteAllPengajuan = async function() {
+  // Konfirmasi pertama
+  const confirm1 = confirm('⚠️ PERINGATAN: Anda akan menghapus SEMUA riwayat pengajuan!\n\nIni akan menghapus semua data pengajuan yang ada di sistem.\n\nLanjutkan?');
+  if (!confirm1) return;
+
+  // Konfirmasi kedua dengan input
+  const confirm2 = prompt('Untuk mengkonfirmasi, ketik "HAPUS_SEMUA" (tanpa tanda kutip):');
+  if (confirm2 !== 'HAPUS_SEMUA') {
+    showNotif('Konfirmasi dibatalkan. Tidak ada data yang dihapus.', 'warning');
+    return;
+  }
+
+  // Konfirmasi ketiga
+  const confirm3 = confirm('⚠️ PERINGATAN AKHIR!\n\nAnda yakin ingin menghapus SEMUA riwayat pengajuan?\n\nTindakan ini TIDAK DAPAT DIBATALKAN!');
+  if (!confirm3) {
+    showNotif('Penghapusan dibatalkan.', 'info');
+    return;
+  }
+
+  try {
+    showNotif('Sedang menghapus semua pengajuan...', 'info');
+    
+    const res = await fetch(`${API_BASE}/api/anggaran`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': 'Bearer ' + token,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ confirm: 'HAPUS_SEMUA' })
+    });
+    
+    if (res.ok) {
+      const data = await res.json();
+      showNotif(`✅ ${data.message}`, 'success');
+      
+      // Refresh data
+      loadReview();
+      loadStatistik();
+    } else {
+      const errorData = await res.json();
+      showNotif(errorData.message || 'Gagal menghapus semua pengajuan', 'danger');
+    }
+  } catch (err) {
+    console.error('Error delete all pengajuan:', err);
+    showNotif('Koneksi gagal', 'danger');
+  }
+};
+
 // Update user from modal
 window.updateUserFromModal = async function() {
   const id = document.getElementById('editUserId').value;
