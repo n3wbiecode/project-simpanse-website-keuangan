@@ -2,6 +2,30 @@ const token = localStorage.getItem('token');
 const API_BASE = "https://website-keuangan.onrender.com";
 const API_STAT = `${API_BASE}/api/anggaran/statistik/dashboard`;
 const API_REKAP = `${API_BASE}/api/anggaran/laporan/rekap`;
+const API_USER = `${API_BASE}/api/user/profile`;
+
+// Load user profile untuk sidebar
+async function loadUserProfile() {
+  try {
+    const res = await fetch(API_USER, { 
+      headers: { 'Authorization': 'Bearer ' + token } 
+    });
+    if (res.ok) {
+      const user = await res.json();
+      const userNameElement = document.querySelector('.sidebar-user-name');
+      const userRoleElement = document.querySelector('.sidebar-user-role');
+      
+      if (userNameElement) userNameElement.textContent = user.nama || 'User';
+      if (userRoleElement) {
+        const roleText = user.role === 'admin' ? 'Administrator' : 
+                        user.role === 'bendahara' ? 'Keuangan' : 'Pengguna';
+        userRoleElement.textContent = roleText;
+      }
+    }
+  } catch (err) {
+    console.error('Error loading user profile:', err);
+  }
+}
 
 async function loadDashboard() {
   try {
@@ -61,4 +85,6 @@ function showNotif(msg, type) {
   setTimeout(() => notif.classList.add('d-none'), 4000);
 }
 
-loadDashboard(); 
+// Initialize dashboard
+loadDashboard();
+loadUserProfile(); 

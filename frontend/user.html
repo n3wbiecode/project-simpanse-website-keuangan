@@ -1,1 +1,261 @@
- 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profil User - Arsip Keuangan</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link href="css/sidebar.css" rel="stylesheet">
+  <style>
+    body {
+      background: #f8f9fa;
+    }
+    .main-container {
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: 2rem;
+    }
+    .card {
+      border: none;
+      border-radius: 15px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+    }
+    .card-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      border: none;
+      padding: 1.25rem 1.5rem;
+      font-weight: 600;
+    }
+    .profile-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      font-size: 3rem;
+      color: #fff;
+      font-weight: 600;
+    }
+    .form-control, .form-select {
+      border-radius: 8px;
+      border: 1px solid #e0e0e0;
+      padding: 0.75rem;
+      transition: all 0.3s ease;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      border-radius: 8px;
+      padding: 0.75rem 1.5rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+    .btn-secondary {
+      background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+      border: none;
+      border-radius: 8px;
+      padding: 0.75rem 1.5rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+    .btn-secondary:hover {
+      background: linear-gradient(135deg, #5a6268 0%, #495057 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+    }
+    .user-stats {
+      display: flex;
+      justify-content: space-around;
+      margin: 1.5rem 0;
+      text-align: center;
+    }
+    .stat-item {
+      flex: 1;
+      padding: 1rem;
+    }
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #667eea;
+      display: block;
+    }
+    .stat-label {
+      font-size: 0.875rem;
+      color: #6c757d;
+      margin-top: 0.5rem;
+    }
+    @media (max-width: 768px) {
+      .main-container {
+        padding: 1rem;
+      }
+      .user-stats {
+        flex-direction: column;
+        gap: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <a href="#" class="sidebar-brand">Arsip Keuangan</a>
+      <p class="sidebar-subtitle">Sistem Informasi Pendapatan Sederhana</p>
+      <p class="sidebar-tagline">Mudahkan Akses, Tingkatkan Transparansi</p>
+    </div>
+    
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" class="sidebar-nav-item">
+        <i class="fas fa-tachometer-alt"></i>
+        Dashboard
+      </a>
+      <a href="pengajuan.html" class="sidebar-nav-item">
+        <i class="fas fa-file-alt"></i>
+        Pengajuan
+      </a>
+      <a href="riwayat.html" class="sidebar-nav-item">
+        <i class="fas fa-history"></i>
+        Riwayat
+      </a>
+      <a href="user.html" class="sidebar-nav-item active">
+        <i class="fas fa-user"></i>
+        Profil
+      </a>
+    </nav>
+    
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar">
+          <i class="fas fa-user"></i>
+        </div>
+        <div class="sidebar-user-info">
+          <p class="sidebar-user-name">User</p>
+          <p class="sidebar-user-role">Pengguna</p>
+        </div>
+      </div>
+      <button class="sidebar-logout" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i>
+        Logout
+      </button>
+    </div>
+  </div>
+  
+  <div class="main-content">
+    <div class="main-container">
+      <div class="row">
+        <div class="col-md-4">
+          <div class="card mb-4">
+            <div class="card-body text-center">
+              <div class="profile-avatar">
+                <i class="fas fa-user"></i>
+              </div>
+              <h4 id="userName">Nama User</h4>
+              <p class="text-muted" id="userRole">Role</p>
+              <p class="text-muted" id="userNip">NIP: -</p>
+              
+              <div class="user-stats">
+                <div class="stat-item">
+                  <span class="stat-number" id="totalPengajuan">0</span>
+                  <span class="stat-label">Total Pengajuan</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-number" id="disetujui">0</span>
+                  <span class="stat-label">Disetujui</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-8">
+          <div class="card">
+            <div class="card-header">Edit Profil</div>
+            <div class="card-body">
+              <form id="profileForm">
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="mb-3">
+                      <label for="nama" class="form-label">Nama Lengkap</label>
+                      <input type="text" class="form-control" id="nama" required>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="mb-3">
+                      <label for="ttl" class="form-label">Tempat, Tanggal Lahir</label>
+                      <input type="text" class="form-control" id="ttl">
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="mb-3">
+                      <label for="nip" class="form-label">NIP</label>
+                      <input type="text" class="form-control" id="nip">
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="mb-3">
+                      <label for="username" class="form-label">Username</label>
+                      <input type="text" class="form-control" id="username" required>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="mb-3">
+                      <label for="password" class="form-label">Password Baru (kosongkan jika tidak ingin mengubah)</label>
+                      <input type="password" class="form-control" id="password">
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="mb-3">
+                      <label for="confirmPassword" class="form-label">Konfirmasi Password</label>
+                      <input type="password" class="form-control" id="confirmPassword">
+                    </div>
+                  </div>
+                </div>
+                <div class="d-flex gap-2">
+                  <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i>
+                    Simpan Perubahan
+                  </button>
+                  <button type="button" class="btn btn-secondary" onclick="loadUserProfile()">
+                    <i class="fas fa-refresh"></i>
+                    Reset
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="notif" class="alert d-none mt-3" role="alert"></div>
+    </div>
+  </div>
+
+  <script src="js/user.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    function logout() {
+      localStorage.clear();
+      window.location.href = 'index.html';
+    }
+  </script>
+</body>
+</html> 

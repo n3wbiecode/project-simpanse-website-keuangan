@@ -3,275 +3,290 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Riwayat Pengajuan Anggaran</title>
+  <title>Riwayat Pengajuan - Arsip Keuangan</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link href="css/sidebar.css" rel="stylesheet">
   <style>
     body {
-      background: #f5f6fa;
+      background: #f8f9fa;
     }
-    .sidebar {
-      min-height: 100vh;
-      background: #388e3c;
-      color: #fff;
-      width: 220px;
-      position: fixed;
-      top: 0;
-      left: 0;
-      z-index: 1000;
-      display: flex;
-      flex-direction: column;
-      align-items: start;
-      padding-top: 32px;
-    }
-    .sidebar .logo {
-      font-size: 1.3rem;
-      font-weight: bold;
-      margin-bottom: 2rem;
-      width: 100%;
-      text-align: center;
-      color: #fff;
-      letter-spacing: 1px;
-    }
-    .sidebar .nav-link {
-      color: #fff;
-      font-weight: 500;
-      width: 100%;
-      border-radius: 0 20px 20px 0;
-      margin-bottom: 8px;
-      padding-left: 32px;
-    }
-    .sidebar .nav-link.active, .sidebar .nav-link:hover {
-      background: #bdbdbd;
-      color: #388e3c;
-    }
-    .main-content {
-      margin-left: 220px;
-      padding: 32px 24px 24px 24px;
-      width: 100%;
-    }
-    .table-container {
+    .main-container {
       width: 100%;
       max-width: none;
       margin: 0;
-      padding: 0;
-    }
-    .card-header {
-      background: #388e3c;
-      color: #fff;
-      border-bottom: 1px solid #bdbdbd;
+      padding: 2rem;
     }
     .card {
-      border: 1px solid #bdbdbd;
-      box-shadow: 0 2px 8px #bdbdbd33;
+      border: none;
+      border-radius: 15px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+    }
+    .card-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      border: none;
+      padding: 1.25rem 1.5rem;
+      font-weight: 600;
     }
     .table-striped>tbody>tr:nth-of-type(odd)>* {
-      --bs-table-bg-type: #f0f4f0;
+      --bs-table-bg-type: #f8f9fa;
     }
-    .pagination .page-link {
-      color: #388e3c;
+    .btn-aksi {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      margin: 0.25rem;
+      font-size: 0.875rem;
     }
-    .pagination .page-item.active .page-link {
-      background: #388e3c;
-      border-color: #388e3c;
+    .btn-aksi:hover {
+      background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+      color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+    .btn-edit {
+      background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
+      color: #000;
+    }
+    .btn-edit:hover {
+      background: linear-gradient(135deg, #e0a800 0%, #c69500 100%);
+      color: #000;
+    }
+    .btn-delete {
+      background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
       color: #fff;
     }
+    .btn-delete:hover {
+      background: linear-gradient(135deg, #c82333 0%, #a71e2a 100%);
+      color: #fff;
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+      border: none;
+      border-radius: 8px;
+      padding: 0.75rem 1.5rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+    .btn-danger:hover {
+      background: linear-gradient(135deg, #c82333 0%, #a71e2a 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+    }
+    .filter-section {
+      background: #fff;
+      border-radius: 15px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+    .form-control, .form-select {
+      border-radius: 8px;
+      border: 1px solid #e0e0e0;
+      padding: 0.75rem;
+      transition: all 0.3s ease;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
     @media (max-width: 768px) {
-      .sidebar {
-        position: relative;
-        width: 100%;
-        min-height: auto;
-        flex-direction: row;
-        padding-top: 0;
-        justify-content: space-between;
-      }
-      .sidebar .logo {
-        margin-bottom: 0;
-        font-size: 1rem;
-      }
-      .main-content {
-        margin-left: 0;
-        padding: 16px 8px;
-        width: 100%;
-      }
-      .table-container {
-        width: 100%;
-        padding: 0;
+      .main-container {
+        padding: 1rem;
       }
     }
   </style>
 </head>
 <body>
   <div class="sidebar">
-    <div class="logo">Arsip Keuangan</div>
-    <a href="#" class="nav-link" id="dashboardLink">Dashboard</a>
-    <a href="pengajuan.html" class="nav-link" id="pengajuanLink">Pengajuan</a>
-    <a href="riwayat.html" class="nav-link active">Riwayat</a>
-    <a href="user.html" class="nav-link" id="userLink" style="display: none;">User</a>
-    <a href="#" class="nav-link" onclick="logout()">Logout</a>
+    <div class="sidebar-header">
+      <a href="#" class="sidebar-brand">Arsip Keuangan</a>
+      <p class="sidebar-subtitle">Sistem Informasi Pendapatan Sederhana</p>
+      <p class="sidebar-tagline">Mudahkan Akses, Tingkatkan Transparansi</p>
+    </div>
+    
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" class="sidebar-nav-item">
+        <i class="fas fa-tachometer-alt"></i>
+        Dashboard
+      </a>
+      <a href="pengajuan.html" class="sidebar-nav-item">
+        <i class="fas fa-file-alt"></i>
+        Pengajuan
+      </a>
+      <a href="riwayat.html" class="sidebar-nav-item active">
+        <i class="fas fa-history"></i>
+        Riwayat
+      </a>
+      <a href="user.html" class="sidebar-nav-item">
+        <i class="fas fa-user"></i>
+        Profil
+      </a>
+    </nav>
+    
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar">
+          <i class="fas fa-user"></i>
+        </div>
+        <div class="sidebar-user-info">
+          <p class="sidebar-user-name">User</p>
+          <p class="sidebar-user-role">Pengguna</p>
+        </div>
+      </div>
+      <button class="sidebar-logout" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i>
+        Logout
+      </button>
+    </div>
   </div>
+  
   <div class="main-content">
-    <div class="container-fluid table-container">
-      <div class="row mb-3">
-        <div class="col-12 col-md-3 mb-2">
-          <select id="filterKategori" class="form-select">
-            <option value="">Semua Kategori</option>
-          </select>
-        </div>
-        <div class="col-12 col-md-3 mb-2">
-          <select id="filterStatus" class="form-select">
-            <option value="">Semua Status</option>
-            <option value="Menunggu Review Admin">Menunggu Review Admin</option>
-            <option value="Diteruskan ke Bendahara">Diteruskan ke Bendahara</option>
-            <option value="Disetujui">Disetujui</option>
-            <option value="Ditolak">Ditolak</option>
-          </select>
-        </div>
-        <div class="col-12 col-md-4 mb-2">
-          <input type="text" id="searchBox" class="form-control" placeholder="Cari judul/nama...">
-        </div>
-      </div>
-      <div class="row">
-        <div class="col-12">
-          <div class="card shadow-sm">
-            <div class="card-header d-flex justify-content-between align-items-center">
-              <h5 class="mb-0">Daftar Pengajuan Anggaran</h5>
-              <div id="adminActions" style="display: none;">
-                <button class="btn btn-danger btn-sm" onclick="deleteAllPengajuan()">
-                  <i class="fas fa-trash"></i> Hapus Semua Riwayat
-                </button>
-              </div>
-            </div>
-            <div class="card-body p-0">
-              <div class="table-responsive">
-                <table class="table table-striped mb-0" id="tabelPengajuan">
-                  <thead>
-                    <tr>
-                      <th>Tanggal</th>
-                      <th>Kategori</th>
-                      <th>Judul/Nama</th>
-                      <th>Jumlah (Rp)</th>
-                      <th>Status</th>
-                      <th>Aksi</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <!-- Data akan diisi via JS -->
-                  </tbody>
-                </table>
-              </div>
-              <nav class="mt-3">
-                <ul class="pagination justify-content-center" id="pagination">
-                  <!-- Pagination diisi via JS -->
-                </ul>
-              </nav>
+    <div class="main-container">
+      <div class="filter-section">
+        <div class="row">
+          <div class="col-md-3">
+            <div class="mb-3">
+              <label for="filterStatus" class="form-label">Filter Status</label>
+              <select class="form-select" id="filterStatus">
+                <option value="">Semua Status</option>
+                <option value="Menunggu">Menunggu</option>
+                <option value="Diteruskan">Diteruskan</option>
+                <option value="Disetujui">Disetujui</option>
+                <option value="Ditolak">Ditolak</option>
+              </select>
             </div>
           </div>
-          <div id="notif" class="alert d-none mt-3" role="alert"></div>
-        </div>
-      </div>
-      <!-- Modal detail pengajuan -->
-      <div class="modal fade" id="modalDetail" tabindex="-1" aria-labelledby="modalDetailLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg">
-          <div class="modal-content">
-            <div class="modal-header">
-              <h5 class="modal-title" id="modalDetailLabel">Detail Pengajuan</h5>
-              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body" id="detailBody">
-              <!-- Detail diisi via JS -->
+          <div class="col-md-3">
+            <div class="mb-3">
+              <label for="filterKategori" class="form-label">Filter Kategori</label>
+              <select class="form-select" id="filterKategori">
+                <option value="">Semua Kategori</option>
+                <option value="Kegiatan">Kegiatan/Acara</option>
+                <option value="Pembelian">Pembelian Barang/Jasa</option>
+                <option value="Perjalanan Dinas">Perjalanan Dinas</option>
+                <option value="Operasional">Operasional Kantor</option>
+                <option value="Gaji">Gaji Karyawan</option>
+              </select>
             </div>
           </div>
+          <div class="col-md-3">
+            <div class="mb-3">
+              <label for="filterTanggal" class="form-label">Filter Tanggal</label>
+              <input type="date" class="form-control" id="filterTanggal">
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="mb-3">
+              <label class="form-label">&nbsp;</label>
+              <button class="btn btn-primary w-100" onclick="applyFilters()">
+                <i class="fas fa-filter"></i>
+                Terapkan Filter
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span>Riwayat Pengajuan</span>
+          <button class="btn btn-danger" id="deleteAllBtn" style="display: none;" onclick="deleteAllHistory()">
+            <i class="fas fa-trash-alt"></i>
+            Hapus Semua Riwayat
+          </button>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-striped mb-0" id="tabelRiwayat">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Kategori</th>
+                  <th>Judul/Nama</th>
+                  <th>Jumlah (Rp)</th>
+                  <th>Status</th>
+                  <th>Pengaju</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Data akan diisi via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="notif" class="alert d-none mt-3" role="alert"></div>
+    </div>
+  </div>
+
+  <!-- Modal Edit Pengajuan -->
+  <div class="modal fade" id="editPengajuanModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Edit Pengajuan</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="editPengajuanForm">
+            <input type="hidden" id="editPengajuanId">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="editPengajuanKategori" class="form-label">Kategori</label>
+                  <select class="form-select" id="editPengajuanKategori" required>
+                    <option value="Kegiatan">Kegiatan/Acara</option>
+                    <option value="Pembelian">Pembelian Barang/Jasa</option>
+                    <option value="Perjalanan Dinas">Perjalanan Dinas</option>
+                    <option value="Operasional">Operasional Kantor</option>
+                    <option value="Gaji">Gaji Karyawan</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="editPengajuanJumlah" class="form-label">Jumlah (Rp)</label>
+                  <input type="number" class="form-control" id="editPengajuanJumlah" required>
+                </div>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="editPengajuanJudul" class="form-label">Judul/Nama</label>
+              <input type="text" class="form-control" id="editPengajuanJudul" required>
+            </div>
+            <div class="mb-3">
+              <label for="editPengajuanRincian" class="form-label">Rincian</label>
+              <textarea class="form-control" id="editPengajuanRincian" rows="3"></textarea>
+            </div>
+            <div class="mb-3">
+              <label for="editPengajuanDetailKategori" class="form-label">Detail Kategori</label>
+              <input type="text" class="form-control" id="editPengajuanDetailKategori">
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="button" class="btn btn-primary" onclick="updatePengajuan()">Update</button>
         </div>
       </div>
     </div>
   </div>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
   <script src="js/riwayat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     function logout() {
       localStorage.clear();
       window.location.href = 'index.html';
-    }
-  </script>
-  <script>
-    const role = localStorage.getItem('role');
-    
-    // Set dashboard link berdasarkan role
-    const dashboardLink = document.getElementById('dashboardLink');
-    const pengajuanLink = document.getElementById('pengajuanLink');
-    
-    if (role === 'admin') {
-      dashboardLink.href = 'admin-dashboard.html';
-      document.getElementById('userLink').style.display = 'block';
-      document.getElementById('adminActions').style.display = 'block';
-    } else if (role === 'bendahara') {
-      dashboardLink.href = 'bendahara-dashboard.html';
-      pengajuanLink.style.display = 'none'; // Bendahara tidak bisa membuat pengajuan
-    } else {
-      dashboardLink.href = 'dashboard.html';
-    }
-  </script>
-  <script>
-    // Delete semua pengajuan (admin only)
-    window.deleteAllPengajuan = async function() {
-      // Konfirmasi pertama
-      const confirm1 = confirm('⚠️ PERINGATAN: Anda akan menghapus SEMUA riwayat pengajuan!\n\nIni akan menghapus semua data pengajuan yang ada di sistem.\n\nLanjutkan?');
-      if (!confirm1) return;
-
-      // Konfirmasi kedua dengan input
-      const confirm2 = prompt('Untuk mengkonfirmasi, ketik "HAPUS_SEMUA" (tanpa tanda kutip):');
-      if (confirm2 !== 'HAPUS_SEMUA') {
-        showNotif('Konfirmasi dibatalkan. Tidak ada data yang dihapus.', 'warning');
-        return;
-      }
-
-      // Konfirmasi ketiga
-      const confirm3 = confirm('⚠️ PERINGATAN AKHIR!\n\nAnda yakin ingin menghapus SEMUA riwayat pengajuan?\n\nTindakan ini TIDAK DAPAT DIBATALKAN!');
-      if (!confirm3) {
-        showNotif('Penghapusan dibatalkan.', 'info');
-        return;
-      }
-
-      try {
-        showNotif('Sedang menghapus semua pengajuan...', 'info');
-        
-        const API_BASE = "https://website-keuangan.onrender.com";
-        const token = localStorage.getItem('token');
-        
-        const res = await fetch(`${API_BASE}/api/anggaran`, {
-          method: 'DELETE',
-          headers: {
-            'Authorization': 'Bearer ' + token,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ confirm: 'HAPUS_SEMUA' })
-        });
-        
-        if (res.ok) {
-          const data = await res.json();
-          showNotif(`✅ ${data.message}`, 'success');
-          
-          // Refresh data
-          setTimeout(() => {
-            window.location.reload();
-          }, 2000);
-        } else {
-          const errorData = await res.json();
-          showNotif(errorData.message || 'Gagal menghapus semua pengajuan', 'danger');
-        }
-      } catch (err) {
-        console.error('Error delete all pengajuan:', err);
-        showNotif('Koneksi gagal', 'danger');
-      }
-    };
-
-    function showNotif(msg, type) {
-      const notif = document.getElementById('notif');
-      notif.className = `alert alert-${type}`;
-      notif.textContent = msg;
-      notif.classList.remove('d-none');
-      setTimeout(() => notif.classList.add('d-none'), 4000);
     }
   </script>
 </body>
