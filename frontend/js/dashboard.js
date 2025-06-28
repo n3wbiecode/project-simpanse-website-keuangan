@@ -1,8 +1,9 @@
 const token = localStorage.getItem('token');
+const userRole = localStorage.getItem('role') || 'user';
 const API_BASE = "https://website-keuangan.onrender.com";
 const API_STAT = `${API_BASE}/api/anggaran/statistik/dashboard`;
 const API_REKAP = `${API_BASE}/api/anggaran/laporan/rekap`;
-const API_USER = `${API_BASE}/api/user/profile`;
+const API_USER = `${API_BASE}/api/user/me`;
 
 // Load user profile untuk sidebar
 async function loadUserProfile() {
@@ -33,12 +34,14 @@ async function loadDashboard() {
     const resStat = await fetch(API_STAT, { headers: { 'Authorization': 'Bearer ' + token } });
     const stat = await resStat.json();
     if (!resStat.ok) throw new Error(stat.message || 'Gagal fetch statistik');
+    
     document.getElementById('totalPengajuan').textContent = stat.total;
     document.getElementById('totalNominal').textContent = 'Rp ' + (stat.totalNominal || 0).toLocaleString('id-ID');
     document.getElementById('menunggu').textContent = stat.menunggu || 0;
     document.getElementById('diteruskan').textContent = stat.diteruskan || 0;
     document.getElementById('disetujui').textContent = stat.disetujui || 0;
     document.getElementById('ditolak').textContent = stat.ditolak || 0;
+    
     // Pie status
     new Chart(document.getElementById('pieStatus'), {
       type: 'pie',
@@ -51,27 +54,69 @@ async function loadDashboard() {
       },
       options: { plugins: { legend: { position: 'bottom' } } }
     });
-    // Rekap kategori
-    const resRekap = await fetch(API_REKAP, { headers: { 'Authorization': 'Bearer ' + token } });
-    const rekap = await resRekap.json();
-    if (!resRekap.ok) throw new Error(rekap.message || 'Gagal fetch rekap');
-    const labels = rekap.perKategori.map(k => k._id);
-    const dataBar = rekap.perKategori.map(k => k.jumlah);
-    new Chart(document.getElementById('barKategori'), {
-      type: 'bar',
-      data: {
-        labels,
-        datasets: [{
-          label: 'Jumlah Pengajuan',
-          data: dataBar,
-          backgroundColor: '#0d6efd'
-        }]
-      },
-      options: {
-        plugins: { legend: { display: false } },
-        scales: { y: { beginAtZero: true } }
+    
+    // Rekap kategori - hanya untuk admin
+    if (userRole === 'admin') {
+      try {
+        const resRekap = await fetch(API_REKAP, { headers: { 'Authorization': 'Bearer ' + token } });
+        const rekap = await resRekap.json();
+        if (!resRekap.ok) throw new Error(rekap.message || 'Gagal fetch rekap');
+        
+        const labels = rekap.perKategori.map(k => k._id);
+        const dataBar = rekap.perKategori.map(k => k.jumlah);
+        
+        new Chart(document.getElementById('barKategori'), {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Jumlah Pengajuan',
+              data: dataBar,
+              backgroundColor: '#0d6efd'
+            }]
+          },
+          options: {
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+      } catch (err) {
+        console.error('Error loading rekap data:', err);
+        // Show empty chart for non-admin users
+        new Chart(document.getElementById('barKategori'), {
+          type: 'bar',
+          data: {
+            labels: ['Tidak ada data'],
+            datasets: [{
+              label: 'Jumlah Pengajuan',
+              data: [0],
+              backgroundColor: '#6c757d'
+            }]
+          },
+          options: {
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+          }
+        });
       }
-    });
+    } else {
+      // Show empty chart for non-admin users
+      new Chart(document.getElementById('barKategori'), {
+        type: 'bar',
+        data: {
+          labels: ['Tidak ada data'],
+          datasets: [{
+            label: 'Jumlah Pengajuan',
+            data: [0],
+            backgroundColor: '#6c757d'
+          }]
+        },
+        options: {
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+    }
   } catch (err) {
     showNotif(err.message, 'danger');
   }

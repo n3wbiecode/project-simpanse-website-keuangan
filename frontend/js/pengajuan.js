@@ -5,19 +5,23 @@ const userRole = localStorage.getItem('role') || 'user';
 const userId = localStorage.getItem('userId');
 const username = localStorage.getItem('username');
 const nama = localStorage.getItem('nama');
+const token = localStorage.getItem('token');
 
 // Check if user is logged in
-if (!userId) {
+if (!userId || !token) {
+  console.log('User not logged in, redirecting to login page');
   window.location.href = 'index.html';
 }
 
 // Check if user is bendahara (redirect to bendahara dashboard)
 if (userRole === 'bendahara') {
+  console.log('Bendahara detected, redirecting to bendahara dashboard');
   window.location.href = 'bendahara-dashboard.html';
 }
 
 // Update sidebar user info and load data when DOM is ready
 document.addEventListener('DOMContentLoaded', function() {
+  console.log('DOM loaded, initializing pengajuan page');
   updateSidebarInfo();
   loadPengajuan();
 });
@@ -56,7 +60,7 @@ function updateSidebarInfo() {
 // Load pengajuan data
 async function loadPengajuan() {
   try {
-    const token = localStorage.getItem('token');
+    console.log('Loading pengajuan data...');
     const response = await fetch(`${API_BASE}/api/anggaran`, {
       headers: {
         'Authorization': `Bearer ${token}`
@@ -65,7 +69,12 @@ async function loadPengajuan() {
 
     if (response.ok) {
       const data = await response.json();
+      console.log('Pengajuan data loaded:', data);
       displayPengajuan(data);
+    } else if (response.status === 401) {
+      console.log('Unauthorized, redirecting to login');
+      localStorage.clear();
+      window.location.href = 'index.html';
     } else {
       showMessage('Gagal memuat data pengajuan', 'error');
     }
@@ -78,7 +87,10 @@ async function loadPengajuan() {
 // Display pengajuan in table
 function displayPengajuan(pengajuanList) {
   const tbody = document.querySelector('#tabelPengajuan tbody');
-  if (!tbody) return;
+  if (!tbody) {
+    console.error('Table body not found');
+    return;
+  }
 
   tbody.innerHTML = '';
 
@@ -204,7 +216,6 @@ async function tambahPengajuan() {
   }
 
   try {
-    const token = localStorage.getItem('token');
     const response = await fetch(`${API_BASE}/api/anggaran`, {
       method: 'POST',
       headers: {
@@ -239,7 +250,6 @@ async function tambahPengajuan() {
 // Edit pengajuan
 async function editPengajuan(id) {
   try {
-    const token = localStorage.getItem('token');
     const response = await fetch(`${API_BASE}/api/anggaran/${id}`, {
       headers: {
         'Authorization': `Bearer ${token}`
@@ -285,7 +295,6 @@ async function updatePengajuan() {
   }
 
   try {
-    const token = localStorage.getItem('token');
     const response = await fetch(`${API_BASE}/api/anggaran/${id}`, {
       method: 'PUT',
       headers: {
@@ -330,7 +339,6 @@ async function deletePengajuan(id) {
   }
 
   try {
-    const token = localStorage.getItem('token');
     const response = await fetch(`${API_BASE}/api/anggaran/${id}`, {
       method: 'DELETE',
       headers: {
