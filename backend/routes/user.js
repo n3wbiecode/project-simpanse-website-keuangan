@@ -46,6 +46,26 @@ router.get("/", auth, authorizeRoles("admin"), async (req, res) => {
   }
 });
 
+// Get user by ID (for profile management)
+router.get("/:id", auth, async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id).select("-password");
+    
+    if (!user) {
+      return res.status(404).json({ message: "User tidak ditemukan." });
+    }
+
+    // Authorization check: user hanya bisa lihat profilnya sendiri, admin bisa lihat semua
+    if (req.user.role !== "admin" && req.user.id !== req.params.id) {
+      return res.status(403).json({ message: "Anda tidak memiliki akses untuk melihat user ini." });
+    }
+
+    res.json(user);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 // Contoh endpoint khusus bendahara
 router.get("/bendahara-only", auth, authorizeRoles("bendahara"), (req, res) => {
   res.json({ message: "Halo Bendahara!" });
@@ -54,6 +74,61 @@ router.get("/bendahara-only", auth, authorizeRoles("bendahara"), (req, res) => {
 // Contoh endpoint khusus user
 router.get("/user-only", auth, authorizeRoles("user"), (req, res) => {
   res.json({ message: "Halo User!" });
+});
+
+// Update user (PUT) - user hanya bisa update profilnya sendiri, admin bisa update semua
+router.put("/:id", auth, async (req, res) => {
+  try {
+    const { nama, ttl, nip, username, password } = req.body;
+    const user = await User.findById(req.params.id);
+    
+    if (!user) {
+      return res.status(404).json({ message: "User tidak ditemukan." });
+    }
+
+    // Authorization check: user hanya bisa update profilnya sendiri, admin bisa update semua
+    if (req.user.role !== "admin" && req.user.id !== req.params.id) {
+      return res.status(403).json({ message: "Anda tidak memiliki akses untuk mengubah user ini." });
+    }
+
+    // Update fields
+    if (nama) user.nama = nama;
+    if (ttl) user.ttl = ttl;
+    if (nip) user.nip = nip;
+    if (username) user.username = username;
+    if (password) user.password = password; // Note: should be hashed in production
+
+    await user.save();
+    res.json({ message: "User berhasil diupdate.", user: { id: user._id, nama: user.nama, nip: user.nip, role: user.role } });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// Delete user (DELETE) - hanya admin yang bisa delete user
+router.delete("/:id", auth, authorizeRoles("admin"), async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id);
+    
+    if (!user) {
+      return res.status(404).json({ message: "User tidak ditemukan." });
+    }
+
+    // Prevent admin from deleting themselves
+    if (req.user.id === req.params.id) {
+      return res.status(400).json({ message: "Admin tidak dapat menghapus akunnya sendiri." });
+    }
+
+    // Prevent deleting other admins
+    if (user.role === "admin") {
+      return res.status(400).json({ message: "Tidak dapat menghapus user dengan role admin." });
+    }
+
+    await User.findByIdAndDelete(req.params.id);
+    res.json({ message: "User berhasil dihapus." });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
 });
 
 module.exports = router;

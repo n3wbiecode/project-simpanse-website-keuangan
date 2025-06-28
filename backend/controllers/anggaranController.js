@@ -281,4 +281,72 @@ exports.tolakAnggaranOlehAdmin = async (req, res) => {
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
+};
+
+// Update pengajuan anggaran
+exports.updateAnggaran = async (req, res) => {
+  try {
+    const { kategori, judul, rincian, jumlah, detailKategori } = req.body;
+    const anggaran = await Anggaran.findById(req.params.id);
+    
+    if (!anggaran) {
+      return res.status(404).json({ message: 'Pengajuan tidak ditemukan.' });
+    }
+
+    // Authorization check: user hanya bisa update miliknya sendiri, admin bisa update semua
+    if (req.user.role !== 'admin' && anggaran.pengaju.toString() !== req.user.id) {
+      return res.status(403).json({ message: 'Anda tidak memiliki akses untuk mengubah pengajuan ini.' });
+    }
+
+    // Hanya bisa update jika status masih 'Menunggu Review Admin' atau 'Diteruskan ke Bendahara'
+    if (anggaran.status !== 'Menunggu Review Admin' && anggaran.status !== 'Diteruskan ke Bendahara') {
+      return res.status(400).json({ message: 'Pengajuan sudah diproses dan tidak dapat diubah.' });
+    }
+
+    // Update fields
+    if (kategori) anggaran.kategori = kategori;
+    if (judul) anggaran.judul = judul;
+    if (rincian) anggaran.rincian = rincian;
+    if (jumlah) anggaran.jumlah = jumlah;
+    if (detailKategori) anggaran.detailKategori = detailKategori;
+
+    // Add to audit trail
+    anggaran.auditTrail.push({
+      aksi: 'Diupdate',
+      user: req.user.id,
+      keterangan: 'Pengajuan diperbarui',
+      tanggal: new Date(),
+    });
+
+    await anggaran.save();
+    res.json(anggaran);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// Delete pengajuan anggaran
+exports.deleteAnggaran = async (req, res) => {
+  try {
+    const anggaran = await Anggaran.findById(req.params.id);
+    
+    if (!anggaran) {
+      return res.status(404).json({ message: 'Pengajuan tidak ditemukan.' });
+    }
+
+    // Authorization check: user hanya bisa delete miliknya sendiri, admin bisa delete semua
+    if (req.user.role !== 'admin' && anggaran.pengaju.toString() !== req.user.id) {
+      return res.status(403).json({ message: 'Anda tidak memiliki akses untuk menghapus pengajuan ini.' });
+    }
+
+    // Hanya bisa delete jika status masih 'Menunggu Review Admin'
+    if (anggaran.status !== 'Menunggu Review Admin') {
+      return res.status(400).json({ message: 'Pengajuan sudah diproses dan tidak dapat dihapus.' });
+    }
+
+    await Anggaran.findByIdAndDelete(req.params.id);
+    res.json({ message: 'Pengajuan berhasil dihapus.' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
 }; 

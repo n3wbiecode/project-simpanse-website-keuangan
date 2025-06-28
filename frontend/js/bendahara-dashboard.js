@@ -38,7 +38,7 @@ function renderTabelValidasi(list) {
   const tbody = document.querySelector('#tabelValidasi tbody');
   tbody.innerHTML = '';
   if (!list.length) {
-    tbody.innerHTML = '<tr><td colspan="7" class="text-center">Tidak ada pengajuan menunggu validasi</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="8" class="text-center">Tidak ada pengajuan menunggu validasi</td></tr>';
     return;
   }
   list.forEach(item => {
@@ -54,6 +54,7 @@ function renderTabelValidasi(list) {
         <button class="btn-aksi me-1" onclick="setujuiPengajuan('${item._id}')">Setujui</button>
         <button class="btn-aksi btn-danger" onclick="tolakPengajuan('${item._id}')">Tolak</button>
         <button class="btn-aksi btn-info" onclick="lihatDetail('${item._id}')">Detail</button>
+        <button class="btn-aksi btn-edit" onclick="editPengajuan('${item._id}')">Edit</button>
       </td>
     `;
     tbody.appendChild(tr);
@@ -175,4 +176,82 @@ function showNotif(msg, type) {
 
 // Inisialisasi
 loadStatistik();
-loadValidasi(); 
+loadValidasi();
+
+// Edit pengajuan (bendahara can edit proposals under their review)
+window.editPengajuan = async function(id) {
+  try {
+    const res = await fetch(`${API_ANGGARAN}/${id}`, {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    
+    if (res.ok) {
+      const pengajuan = await res.json();
+      
+      // Check if proposal is under bendahara review
+      if (pengajuan.status !== 'Diteruskan ke Bendahara') {
+        showNotif('Pengajuan ini tidak dapat diedit', 'warning');
+        return;
+      }
+      
+      // Populate modal
+      if (document.getElementById('editPengajuanId')) {
+        document.getElementById('editPengajuanId').value = pengajuan._id;
+        document.getElementById('editPengajuanKategori').value = pengajuan.kategori;
+        document.getElementById('editPengajuanJudul').value = pengajuan.judul;
+        document.getElementById('editPengajuanRincian').value = pengajuan.rincian || '';
+        document.getElementById('editPengajuanJumlah').value = pengajuan.jumlah;
+        document.getElementById('editPengajuanDetailKategori').value = pengajuan.detailKategori || '';
+        
+        // Show modal
+        const modal = new bootstrap.Modal(document.getElementById('editPengajuanModal'));
+        modal.show();
+      } else {
+        // Fallback to prompt
+        const kategori = prompt('Kategori:', pengajuan.kategori || '');
+        const judul = prompt('Judul:', pengajuan.judul || '');
+        const rincian = prompt('Rincian:', pengajuan.rincian || '');
+        const jumlah = prompt('Jumlah:', pengajuan.jumlah || '');
+        const detailKategori = prompt('Detail Kategori:', pengajuan.detailKategori || '');
+        
+        if (kategori !== null) {
+          await updatePengajuan(id, { kategori, judul, rincian, jumlah: parseInt(jumlah), detailKategori });
+        }
+      }
+    } else {
+      showNotif('Gagal memuat data pengajuan', 'danger');
+    }
+  } catch (err) {
+    showNotif('Koneksi gagal', 'danger');
+  }
+};
+
+// Update pengajuan
+window.updatePengajuan = async function(id, formData) {
+  try {
+    const res = await fetch(`${API_ANGGARAN}/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Authorization': 'Bearer ' + token,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(formData)
+    });
+    
+    if (res.ok) {
+      showNotif('Pengajuan berhasil diupdate', 'success');
+      
+      // Hide modal if exists
+      const modal = bootstrap.Modal.getInstance(document.getElementById('editPengajuanModal'));
+      if (modal) modal.hide();
+      
+      loadValidasi();
+      loadStatistik();
+    } else {
+      const data = await res.json();
+      showNotif(data.message || 'Gagal update pengajuan', 'danger');
+    }
+  } catch (err) {
+    showNotif('Koneksi gagal', 'danger');
+  }
+}; 

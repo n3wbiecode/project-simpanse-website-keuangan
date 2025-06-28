@@ -31,4 +31,10 @@ router.get('/statistik/dashboard', auth, anggaranController.statistikDashboard);
 // Admin menolak pengajuan
 router.patch('/:id/tolak', auth, isAdmin, anggaranController.tolakAnggaranOlehAdmin);
 
+// Update pengajuan anggaran (PUT) - user hanya bisa update miliknya sendiri, admin bisa update semua
+router.put('/:id', auth, anggaranController.updateAnggaran);
+
+// Delete pengajuan anggaran (DELETE) - user hanya bisa delete miliknya sendiri, admin bisa delete semua
+router.delete('/:id', auth, anggaranController.deleteAnggaran);
+
 module.exports = router; 

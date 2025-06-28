@@ -52,4 +52,7 @@ router.get("/files/:filename", pdfController.downloadPDF);
 // ✅ Ambil user untuk dropdown upload
 router.get("/users", auth, isAdmin, pdfController.getRegisteredUsers);
 
+// Update PDF (PUT) - hanya admin yang bisa update
+router.put("/:id", auth, isAdmin, upload.single('file'), pdfController.updatePDF);
+
 module.exports = router;

@@ -38,7 +38,7 @@ function renderTabelReview(list) {
   const tbody = document.querySelector('#tabelReview tbody');
   tbody.innerHTML = '';
   if (!list.length) {
-    tbody.innerHTML = '<tr><td colspan="6" class="text-center">Tidak ada pengajuan menunggu review</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" class="text-center">Tidak ada pengajuan menunggu review</td></tr>';
     return;
   }
   list.forEach(item => {
@@ -52,6 +52,8 @@ function renderTabelReview(list) {
       <td>
         <button class="btn-aksi me-1" onclick="teruskanPengajuan('${item._id}')">Teruskan</button>
         <button class="btn-aksi btn-danger" onclick="tolakPengajuan('${item._id}')">Tolak</button>
+        <button class="btn-aksi btn-edit" onclick="editPengajuan('${item._id}')">Edit</button>
+        <button class="btn-aksi btn-delete" onclick="deletePengajuan('${item._id}')">Hapus</button>
       </td>
     `;
     tbody.appendChild(tr);
@@ -118,4 +120,252 @@ function showNotif(msg, type) {
 
 // Inisialisasi
 loadStatistik();
-loadReview(); 
+loadReview();
+
+// Load all users for admin management
+async function loadUsers() {
+  try {
+    const res = await fetch(`${API_BASE}/api/users`, {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    
+    if (res.ok) {
+      const users = await res.json();
+      renderTabelUsers(users);
+    } else {
+      renderTabelUsers([]);
+      showNotif('Gagal memuat data user', 'danger');
+    }
+  } catch (err) {
+    renderTabelUsers([]);
+    showNotif('Koneksi gagal', 'danger');
+  }
+}
+
+function renderTabelUsers(list) {
+  const tbody = document.querySelector('#tabelUsers tbody');
+  if (!tbody) return;
+  
+  tbody.innerHTML = '';
+  
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="5" class="text-center">Tidak ada data user</td></tr>';
+    return;
+  }
+  
+  list.forEach(user => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${user.nama || '-'}</td>
+      <td>${user.nip || '-'}</td>
+      <td><span class="badge bg-primary">${user.role}</span></td>
+      <td>
+        <button class="btn-aksi btn-edit" onclick="editUser('${user._id}')">Edit</button>
+        ${user.role !== 'admin' ? `<button class="btn-aksi btn-delete" onclick="deleteUser('${user._id}')">Hapus</button>` : ''}
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// Edit user
+window.editUser = async function(id) {
+  try {
+    const res = await fetch(`${API_BASE}/api/users/${id}`, {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    
+    if (res.ok) {
+      const user = await res.json();
+      
+      // Populate modal (assuming you have a user edit modal)
+      if (document.getElementById('editUserId')) {
+        document.getElementById('editUserId').value = user._id;
+        document.getElementById('editUserNama').value = user.nama || '';
+        document.getElementById('editUserTtl').value = user.ttl || '';
+        document.getElementById('editUserNip').value = user.nip || '';
+        document.getElementById('editUserUsername').value = user.username || '';
+        
+        // Show modal
+        const modal = new bootstrap.Modal(document.getElementById('editUserModal'));
+        modal.show();
+      } else {
+        // Fallback to prompt
+        const nama = prompt('Nama:', user.nama || '');
+        const ttl = prompt('Tempat, Tanggal Lahir:', user.ttl || '');
+        const nip = prompt('NIP:', user.nip || '');
+        const username = prompt('Username:', user.username || '');
+        
+        if (nama !== null) {
+          await updateUser(id, { nama, ttl, nip, username });
+        }
+      }
+    } else {
+      showNotif('Gagal memuat data user', 'danger');
+    }
+  } catch (err) {
+    showNotif('Koneksi gagal', 'danger');
+  }
+};
+
+// Update user
+window.updateUser = async function(id, formData) {
+  try {
+    const res = await fetch(`${API_BASE}/api/users/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Authorization': 'Bearer ' + token,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(formData)
+    });
+    
+    if (res.ok) {
+      showNotif('User berhasil diupdate', 'success');
+      loadUsers();
+      
+      // Hide modal if exists
+      const modal = bootstrap.Modal.getInstance(document.getElementById('editUserModal'));
+      if (modal) modal.hide();
+    } else {
+      const data = await res.json();
+      showNotif(data.message || 'Gagal update user', 'danger');
+    }
+  } catch (err) {
+    showNotif('Koneksi gagal', 'danger');
+  }
+};
+
+// Delete user
+window.deleteUser = async function(id) {
+  if (!confirm('Apakah Anda yakin ingin menghapus user ini?')) {
+    return;
+  }
+  
+  try {
+    const res = await fetch(`${API_BASE}/api/users/${id}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    
+    if (res.ok) {
+      showNotif('User berhasil dihapus', 'success');
+      loadUsers();
+    } else {
+      const data = await res.json();
+      showNotif(data.message || 'Gagal hapus user', 'danger');
+    }
+  } catch (err) {
+    showNotif('Koneksi gagal', 'danger');
+  }
+};
+
+// Edit pengajuan (admin can edit any proposal)
+window.editPengajuan = async function(id) {
+  try {
+    const res = await fetch(`${API_BASE}/api/anggaran/${id}`, {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    
+    if (res.ok) {
+      const pengajuan = await res.json();
+      
+      // Populate modal
+      if (document.getElementById('editPengajuanId')) {
+        document.getElementById('editPengajuanId').value = pengajuan._id;
+        document.getElementById('editPengajuanKategori').value = pengajuan.kategori;
+        document.getElementById('editPengajuanJudul').value = pengajuan.judul;
+        document.getElementById('editPengajuanRincian').value = pengajuan.rincian || '';
+        document.getElementById('editPengajuanJumlah').value = pengajuan.jumlah;
+        document.getElementById('editPengajuanDetailKategori').value = pengajuan.detailKategori || '';
+        
+        // Show modal
+        const modal = new bootstrap.Modal(document.getElementById('editPengajuanModal'));
+        modal.show();
+      }
+    } else {
+      showNotif('Gagal memuat data pengajuan', 'danger');
+    }
+  } catch (err) {
+    showNotif('Koneksi gagal', 'danger');
+  }
+};
+
+// Update pengajuan
+window.updatePengajuan = async function() {
+  const id = document.getElementById('editPengajuanId').value;
+  const formData = {
+    kategori: document.getElementById('editPengajuanKategori').value,
+    judul: document.getElementById('editPengajuanJudul').value,
+    rincian: document.getElementById('editPengajuanRincian').value,
+    jumlah: parseInt(document.getElementById('editPengajuanJumlah').value),
+    detailKategori: document.getElementById('editPengajuanDetailKategori').value
+  };
+  
+  try {
+    const res = await fetch(`${API_BASE}/api/anggaran/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Authorization': 'Bearer ' + token,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(formData)
+    });
+    
+    if (res.ok) {
+      showNotif('Pengajuan berhasil diupdate', 'success');
+      const modal = bootstrap.Modal.getInstance(document.getElementById('editPengajuanModal'));
+      modal.hide();
+      loadReview();
+      loadStatistik();
+    } else {
+      const data = await res.json();
+      showNotif(data.message || 'Gagal update pengajuan', 'danger');
+    }
+  } catch (err) {
+    showNotif('Koneksi gagal', 'danger');
+  }
+};
+
+// Delete pengajuan
+window.deletePengajuan = async function(id) {
+  if (!confirm('Apakah Anda yakin ingin menghapus pengajuan ini?')) {
+    return;
+  }
+  
+  try {
+    const res = await fetch(`${API_BASE}/api/anggaran/${id}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    
+    if (res.ok) {
+      showNotif('Pengajuan berhasil dihapus', 'success');
+      loadReview();
+      loadStatistik();
+    } else {
+      const data = await res.json();
+      showNotif(data.message || 'Gagal hapus pengajuan', 'danger');
+    }
+  } catch (err) {
+    showNotif('Koneksi gagal', 'danger');
+  }
+};
+
+// Load users on page load if user management section exists
+if (document.getElementById('tabelUsers')) {
+  loadUsers();
+}
+
+// Update user from modal
+window.updateUserFromModal = async function() {
+  const id = document.getElementById('editUserId').value;
+  const formData = {
+    nama: document.getElementById('editUserNama').value,
+    ttl: document.getElementById('editUserTtl').value,
+    nip: document.getElementById('editUserNip').value,
+    username: document.getElementById('editUserUsername').value
+  };
+  
+  await updateUser(id, formData);
+}; 

@@ -110,3 +110,50 @@ exports.getRegisteredUsers = async (req, res) => {
     res.status(500).json({ message: "Gagal ambil data user", error: err.message });
   }
 };
+
+// ✅ Update PDF dan metadata
+exports.updatePDF = async (req, res) => {
+  const nativeDb = getNativeDb();
+  if (!nativeDb) return res.status(503).json({ error: "Database belum siap" });
+
+  try {
+    const { userId, tanggalUpload } = req.body;
+    const pdf = await PDF.findById(req.params.id);
+    
+    if (!pdf) {
+      return res.status(404).json({ message: "PDF tidak ditemukan." });
+    }
+
+    // Update metadata
+    if (userId) pdf.user = userId;
+    if (tanggalUpload) {
+      let day, month, year;
+      [day, month, year] = tanggalUpload.split("/");
+      pdf.bulan = `${month}/${year}`;
+      pdf.tanggalUpload = new Date(`${year}-${month}-${day}`);
+    }
+
+    // Update file if new file is uploaded
+    if (req.file) {
+      // Delete old file from GridFS
+      const bucket = new GridFSBucket(nativeDb, { bucketName: "pdfs" });
+      const oldFileDoc = await nativeDb.collection("pdfs.files").findOne({ filename: pdf.file });
+      if (oldFileDoc) {
+        try {
+          await bucket.delete(oldFileDoc._id);
+        } catch (e) {
+          console.error("Gagal hapus file lama di GridFS:", e.message);
+        }
+      }
+      
+      // Update with new file
+      pdf.file = req.file.filename;
+    }
+
+    await pdf.save();
+    res.json({ message: "PDF berhasil diupdate", pdf });
+  } catch (err) {
+    console.error("Update PDF error:", err);
+    res.status(500).json({ message: "Gagal update PDF", error: err.message });
+  }
+};
