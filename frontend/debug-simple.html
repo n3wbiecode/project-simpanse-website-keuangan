@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Debug - Sistem Keuangan</title>
+    <style>
+        body { font-family: Arial; margin: 20px; background: #f5f5f5; }
+        .card { background: white; padding: 20px; margin: 20px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .success { color: green; font-weight: bold; }
+        .error { color: red; font-weight: bold; }
+        .warning { color: orange; font-weight: bold; }
+        button { padding: 10px 15px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 5px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Simple Debug Tool</h1>
+    
+    <div class="card">
+        <h3>1. Check Authentication</h3>
+        <button onclick="checkAuth()">Check Auth</button>
+        <div id="authResult"></div>
+    </div>
+    
+    <div class="card">
+        <h3>2. Test API Endpoint</h3>
+        <button onclick="testAPI()">Test /api/user/me</button>
+        <div id="apiResult"></div>
+    </div>
+    
+    <div class="card">
+        <h3>3. Quick Actions</h3>
+        <button onclick="clearStorage()">Clear Storage</button>
+        <button onclick="goToLogin()">Go to Login</button>
+        <button onclick="testLogin()">Test Login</button>
+    </div>
+
+    <script>
+        const API_BASE = "https://website-keuangan.onrender.com";
+        
+        function log(message, type = 'info') {
+            console.log(`[${new Date().toLocaleTimeString()}] ${message}`);
+        }
+        
+        function checkAuth() {
+            const result = document.getElementById('authResult');
+            result.innerHTML = '<p>Checking...</p>';
+            
+            const token = localStorage.getItem('token');
+            const userId = localStorage.getItem('userId');
+            const role = localStorage.getItem('role');
+            
+            let html = '<h4>Authentication Status:</h4>';
+            html += `<p><strong>Token:</strong> <span class="${token ? 'success' : 'error'}">${token ? '✅ Present' : '❌ Missing'}</span></p>`;
+            html += `<p><strong>User ID:</strong> ${userId || '❌ Missing'}</p>`;
+            html += `<p><strong>Role:</strong> ${role || '❌ Missing'}</p>`;
+            
+            if (token) {
+                try {
+                    const parts = token.split('.');
+                    if (parts.length === 3) {
+                        const payload = JSON.parse(atob(parts[1]));
+                        const now = Math.floor(Date.now() / 1000);
+                        const isValid = !payload.exp || payload.exp > now;
+                        
+                        html += `<p><strong>Token Valid:</strong> <span class="${isValid ? 'success' : 'error'}">${isValid ? '✅ Yes' : '❌ Expired'}</span></p>`;
+                        html += `<p><strong>Token Payload:</strong></p><pre>${JSON.stringify(payload, null, 2)}</pre>`;
+                    } else {
+                        html += `<p><strong>Token Format:</strong> <span class="error">❌ Invalid JWT</span></p>`;
+                    }
+                } catch (error) {
+                    html += `<p><strong>Token Error:</strong> <span class="error">❌ ${error.message}</span></p>`;
+                }
+            }
+            
+            result.innerHTML = html;
+            log('Auth check completed');
+        }
+        
+        async function testAPI() {
+            const result = document.getElementById('apiResult');
+            result.innerHTML = '<p>Testing...</p>';
+            
+            const token = localStorage.getItem('token');
+            if (!token) {
+                result.innerHTML = '<p class="error">❌ No token found. Please login first.</p>';
+                return;
+            }
+            
+            try {
+                const startTime = Date.now();
+                const response = await fetch(`${API_BASE}/api/user/me`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                const time = Date.now() - startTime;
+                
+                let html = '<h4>API Test Result:</h4>';
+                html += `<p><strong>Status:</strong> ${response.status} ${response.statusText}</p>`;
+                html += `<p><strong>Time:</strong> ${time}ms</p>`;
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    html += `<p class="success">✅ API working correctly!</p>`;
+                    html += `<p><strong>Response:</strong></p><pre>${JSON.stringify(data, null, 2)}</pre>`;
+                } else {
+                    const errorText = await response.text();
+                    html += `<p class="error">❌ API Error</p>`;
+                    html += `<p><strong>Error:</strong> ${errorText}</p>`;
+                }
+                
+                result.innerHTML = html;
+                log(`API test completed: ${response.status}`);
+            } catch (error) {
+                result.innerHTML = `<p class="error">❌ Network Error: ${error.message}</p>`;
+                log(`API test failed: ${error.message}`);
+            }
+        }
+        
+        function clearStorage() {
+            localStorage.clear();
+            alert('LocalStorage cleared! Please refresh the page.');
+            log('Storage cleared');
+        }
+        
+        function goToLogin() {
+            window.location.href = 'index.html';
+        }
+        
+        async function testLogin() {
+            try {
+                const response = await fetch(`${API_BASE}/api/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: 'user',
+                        password: 'user123'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    alert('Login test successful! Check console for details.');
+                    console.log('Login response:', data);
+                } else {
+                    alert(`Login test failed: ${data.message || data.error}`);
+                }
+            } catch (error) {
+                alert(`Login test error: ${error.message}`);
+            }
+        }
+        
+        // Auto-run on page load
+        window.onload = function() {
+            log('Debug tool loaded');
+            checkAuth();
+        };
+    </script>
+</body>
+</html> 

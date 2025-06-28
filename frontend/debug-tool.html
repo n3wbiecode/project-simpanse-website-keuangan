@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Tool - Sistem Keuangan</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 20px; 
+            background: #f5f5f5;
+        }
+        .debug-section { 
+            margin: 20px 0; 
+            padding: 20px; 
+            border: 1px solid #ddd; 
+            border-radius: 8px; 
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .success { color: #28a745; font-weight: bold; }
+        .error { color: #dc3545; font-weight: bold; }
+        .warning { color: #ffc107; font-weight: bold; }
+        button { 
+            padding: 10px 15px; 
+            margin: 5px; 
+            cursor: pointer; 
+            border: none;
+            border-radius: 5px;
+            background: #007bff;
+            color: white;
+        }
+        button:hover { background: #0056b3; }
+        pre { 
+            background: #f8f9fa; 
+            padding: 15px; 
+            border-radius: 5px; 
+            border: 1px solid #e9ecef;
+            overflow-x: auto;
+        }
+        .log-entry {
+            padding: 8px;
+            margin: 5px 0;
+            border-radius: 4px;
+            border-left: 4px solid #dee2e6;
+        }
+        .log-success { background: #d4edda; border-left-color: #28a745; }
+        .log-error { background: #f8d7da; border-left-color: #dc3545; }
+        .log-warning { background: #fff3cd; border-left-color: #ffc107; }
+        .log-info { background: #d1ecf1; border-left-color: #17a2b8; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Debug Tool - Sistem Keuangan</h1>
+    
+    <div class="debug-section">
+        <h3>🔐 Authentication Check</h3>
+        <button onclick="checkAuth()">Check Authentication</button>
+        <div id="authResult"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h3>🌐 API Endpoint Test</h3>
+        <button onclick="testAPI()">Test /api/user/me</button>
+        <button onclick="testAllEndpoints()">Test All Endpoints</button>
+        <div id="apiResult"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h3>📊 LocalStorage Data</h3>
+        <button onclick="showStorage()">Show Storage</button>
+        <button onclick="clearStorage()">Clear Storage</button>
+        <div id="storageResult"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h3>🛠️ Quick Fixes</h3>
+        <button onclick="goToLogin()">Go to Login</button>
+        <button onclick="testLogin()">Test Login</button>
+        <button onclick="createTestUser()">Create Test User</button>
+    </div>
+
+    <div class="debug-section">
+        <h3>📝 Debug Logs</h3>
+        <button onclick="clearLogs()">Clear Logs</button>
+        <div id="debugLogs"></div>
+    </div>
+
+    <script>
+        const API_BASE = "https://website-keuangan.onrender.com";
+        const logs = [];
+        
+        function addLog(message, type = "info") {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = { timestamp, message, type };
+            logs.push(logEntry);
+            
+            console.log(`[${timestamp}] [${type.toUpperCase()}] ${message}`);
+            
+            const logsContainer = document.getElementById("debugLogs");
+            const logElement = document.createElement("div");
+            logElement.className = `log-entry log-${type}`;
+            logElement.innerHTML = `<strong>[${timestamp}]</strong> ${message}`;
+            logsContainer.appendChild(logElement);
+            logsContainer.scrollTop = logsContainer.scrollHeight;
+        }
+        
+        function clearLogs() {
+            document.getElementById("debugLogs").innerHTML = "";
+            logs.length = 0;
+        }
+        
+        async function checkAuth() {
+            const result = document.getElementById("authResult");
+            result.innerHTML = "<p>Checking authentication...</p>";
+            
+            const token = localStorage.getItem("token");
+            const userId = localStorage.getItem("userId");
+            const role = localStorage.getItem("role");
+            const username = localStorage.getItem("username");
+            const nama = localStorage.getItem("nama");
+            
+            let html = "<h4>Authentication Status:</h4>";
+            html += `<p><strong>Token:</strong> <span class="${token ? "success" : "error"}">${token ? "✅ Present" : "❌ Missing"}</span></p>`;
+            html += `<p><strong>User ID:</strong> ${userId || "❌ Missing"}</p>`;
+            html += `<p><strong>Username:</strong> ${username || "❌ Missing"}</p>`;
+            html += `<p><strong>Nama:</strong> ${nama || "❌ Missing"}</p>`;
+            html += `<p><strong>Role:</strong> ${role || "❌ Missing"}</p>`;
+            
+            if (token) {
+                try {
+                    const parts = token.split(".");
+                    if (parts.length === 3) {
+                        const payload = JSON.parse(atob(parts[1]));
+                        const now = Math.floor(Date.now() / 1000);
+                        const isValid = !payload.exp || payload.exp > now;
+                        
+                        html += `<p><strong>Token Valid:</strong> <span class="${isValid ? "success" : "error"}">${isValid ? "✅ Yes" : "❌ Expired"}</span></p>`;
+                        html += `<p><strong>Token Payload:</strong></p><pre>${JSON.stringify(payload, null, 2)}</pre>`;
+                        
+                        addLog("Token validation successful", "success");
+                    } else {
+                        html += `<p><strong>Token Format:</strong> <span class="error">❌ Invalid JWT</span></p>`;
+                        addLog("Token format invalid", "error");
+                    }
+                } catch (error) {
+                    html += `<p><strong>Token Error:</strong> <span class="error">❌ ${error.message}</span></p>`;
+                    addLog(`Token decode error: ${error.message}`, "error");
+                }
+            } else {
+                addLog("No token found", "warning");
+            }
+            
+            result.innerHTML = html;
+            addLog("Authentication check completed", "info");
+        }
+        
+        async function testAPI() {
+            const result = document.getElementById("apiResult");
+            result.innerHTML = "<p>Testing /api/user/me endpoint...</p>";
+            
+            const token = localStorage.getItem("token");
+            if (!token) {
+                result.innerHTML = "<p class=\"error\">❌ No token found. Please login first.</p>";
+                addLog("No token for API test", "error");
+                return;
+            }
+            
+            try {
+                const startTime = Date.now();
+                addLog("Testing /api/user/me endpoint", "info");
+                
+                const response = await fetch(`${API_BASE}/api/user/me`, {
+                    method: "GET",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    }
+                });
+                const time = Date.now() - startTime;
+                
+                let html = "<h4>API Test Result:</h4>";
+                html += `<p><strong>Status:</strong> ${response.status} ${response.statusText}</p>`;
+                html += `<p><strong>Time:</strong> ${time}ms</p>`;
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    html += `<p class=\"success\">✅ API working correctly!</p>`;
+                    html += `<p><strong>Response:</strong></p><pre>${JSON.stringify(data, null, 2)}</pre>`;
+                    addLog("API test successful", "success");
+                } else {
+                    const errorText = await response.text();
+                    html += `<p class=\"error\">❌ API Error</p>`;
+                    html += `<p><strong>Error:</strong> ${errorText}</p>`;
+                    addLog(`API test failed: ${response.status} ${response.statusText}`, "error");
+                }
+                
+                result.innerHTML = html;
+            } catch (error) {
+                result.innerHTML = `<p class=\"error\">❌ Network Error: ${error.message}</p>`;
+                addLog(`Network error: ${error.message}`, "error");
+            }
+        }
+        
+        async function testAllEndpoints() {
+            const result = document.getElementById("apiResult");
+            result.innerHTML = "<p>Testing all endpoints...</p>";
+            
+            const endpoints = [
+                { path: "/api/user/me", name: "User Profile", method: "GET" },
+                { path: "/api/user/users", name: "User List", method: "GET" },
+                { path: "/api/anggaran", name: "Anggaran List", method: "GET" },
+                { path: "/api/anggaran/statistik/dashboard", name: "Dashboard Stats", method: "GET" },
+                { path: "/api/anggaran/laporan/rekap", name: "Rekap Report", method: "GET" },
+                { path: "/api/auth/login", name: "Login", method: "POST" }
+            ];
+            
+            let html = "<h4>All Endpoints Test:</h4>";
+            
+            for (const endpoint of endpoints) {
+                const endpointResult = await testEndpoint(endpoint);
+                const statusClass = endpointResult.status === "success" ? "success" : 
+                                   endpointResult.status === "warning" ? "warning" : "error";
+                
+                html += `
+                    <div style="margin: 10px 0; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                        <strong>${endpoint.name}</strong> 
+                        <span class="${statusClass}">(${endpointResult.status.toUpperCase()})</span><br>
+                        <small>${endpoint.method} ${endpoint.path}</small><br>
+                        Status: ${endpointResult.statusCode || "N/A"} | Time: ${endpointResult.time}ms<br>
+                        ${endpointResult.message}
+                    </div>
+                `;
+            }
+            
+            result.innerHTML = html;
+            addLog("All endpoints test completed", "info");
+        }
+        
+        async function testEndpoint(endpoint) {
+            const startTime = Date.now();
+            
+            try {
+                const url = `${API_BASE}${endpoint.path}`;
+                const options = {
+                    method: endpoint.method,
+                    headers: {
+                        "Content-Type": "application/json"
+                    }
+                };
+                
+                if (endpoint.path !== "/api/auth/login") {
+                    const token = localStorage.getItem("token");
+                    if (token) {
+                        options.headers["Authorization"] = `Bearer ${token}`;
+                    } else {
+                        return {
+                            status: "warning",
+                            statusCode: "401",
+                            message: "No token provided",
+                            time: Date.now() - startTime
+                        };
+                    }
+                }
+                
+                if (endpoint.method === "POST") {
+                    options.body = JSON.stringify({ test: true });
+                }
+                
+                const response = await fetch(url, options);
+                const time = Date.now() - startTime;
+                
+                if (response.ok) {
+                    return {
+                        status: "success",
+                        statusCode: response.status,
+                        message: "OK",
+                        time
+                    };
+                } else if (response.status === 401) {
+                    return {
+                        status: "warning",
+                        statusCode: response.status,
+                        message: "Unauthorized",
+                        time
+                    };
+                } else if (response.status === 403) {
+                    return {
+                        status: "warning",
+                        statusCode: response.status,
+                        message: "Forbidden (Role access)",
+                        time
+                    };
+                } else if (response.status === 404) {
+                    return {
+                        status: "error",
+                        statusCode: response.status,
+                        message: "Not Found",
+                        time
+                    };
+                } else {
+                    return {
+                        status: "error",
+                        statusCode: response.status,
+                        message: response.statusText,
+                        time
+                    };
+                }
+            } catch (error) {
+                return {
+                    status: "error",
+                    statusCode: "NETWORK",
+                    message: error.message,
+                    time: Date.now() - startTime
+                };
+            }
+        }
+        
+        function showStorage() {
+            const result = document.getElementById("storageResult");
+            const data = {
+                token: localStorage.getItem("token"),
+                userId: localStorage.getItem("userId"),
+                username: localStorage.getItem("username"),
+                role: localStorage.getItem("role"),
+                nama: localStorage.getItem("nama")
+            };
+            
+            result.innerHTML = "<h4>LocalStorage Data:</h4><pre>" + JSON.stringify(data, null, 2) + "</pre>";
+            addLog("Storage data displayed", "info");
+        }
+        
+        function clearStorage() {
+            localStorage.clear();
+            alert("LocalStorage cleared! Please refresh the page.");
+            addLog("Storage cleared", "warning");
+        }
+        
+        function goToLogin() {
+            window.location.href = "index.html";
+        }
+        
+        async function testLogin() {
+            try {
+                addLog("Testing login with user credentials", "info");
+                
+                const response = await fetch(`${API_BASE}/api/auth/login`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        username: "user",
+                        password: "user123"
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    alert("Login test successful! Check console for details.");
+                    console.log("Login response:", data);
+                    addLog("Login test successful", "success");
+                } else {
+                    alert(`Login test failed: ${data.message || data.error}`);
+                    addLog(`Login test failed: ${data.message || data.error}`, "error");
+                }
+            } catch (error) {
+                alert(`Login test error: ${error.message}`);
+                addLog(`Login test error: ${error.message}`, "error");
+            }
+        }
+        
+        async function createTestUser() {
+            try {
+                addLog("Creating test user", "info");
+                
+                const response = await fetch(`${API_BASE}/api/auth/register`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        username: "testuser",
+                        password: "test123",
+                        nama: "Test User",
+                        role: "user"
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    alert("Test user created! Username: testuser, Password: test123");
+                    addLog("Test user created successfully", "success");
+                } else {
+                    alert(`Failed to create test user: ${data.message}`);
+                    addLog(`Failed to create test user: ${data.message}`, "error");
+                }
+            } catch (error) {
+                alert(`Error creating test user: ${error.message}`);
+                addLog(`Error creating test user: ${error.message}`, "error");
+            }
+        }
+        
+        // Auto-run on page load
+        window.onload = function() {
+            addLog("Debug tool loaded", "info");
+            checkAuth();
+        };
+    </script>
+</body>
+</html>
