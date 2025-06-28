@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Route Testing - Sistem Keuangan</title>
+    <style>
+        body { font-family: Arial; margin: 20px; background: #f5f5f5; }
+        .card { background: white; padding: 20px; margin: 20px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .success { color: green; font-weight: bold; }
+        .error { color: red; font-weight: bold; }
+        .warning { color: orange; font-weight: bold; }
+        button { padding: 10px 15px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 5px; overflow-x: auto; font-size: 12px; }
+        .route-test { margin: 10px 0; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
+        .route-success { border-color: green; background: #d4edda; }
+        .route-error { border-color: red; background: #f8d7da; }
+        .route-warning { border-color: orange; background: #fff3cd; }
+    </style>
+</head>
+<body>
+    <h1>🔧 Route Testing - Sistem Keuangan</h1>
+    
+    <div class="card">
+        <h3>1. Authentication Status</h3>
+        <button onclick="checkAuth()">Check Auth</button>
+        <div id="authResult"></div>
+    </div>
+    
+    <div class="card">
+        <h3>2. Test User Routes</h3>
+        <button onclick="testUserRoutes()">Test User Routes</button>
+        <div id="userRoutesResult"></div>
+    </div>
+    
+    <div class="card">
+        <h3>3. Test Anggaran Routes</h3>
+        <button onclick="testAnggaranRoutes()">Test Anggaran Routes</button>
+        <div id="anggaranRoutesResult"></div>
+    </div>
+    
+    <div class="card">
+        <h3>4. Test Auth Routes</h3>
+        <button onclick="testAuthRoutes()">Test Auth Routes</button>
+        <div id="authRoutesResult"></div>
+    </div>
+
+    <script>
+        const API_BASE = "https://website-keuangan.onrender.com";
+        
+        function log(message, type = 'info') {
+            console.log(`[${new Date().toLocaleTimeString()}] ${message}`);
+        }
+        
+        function checkAuth() {
+            const result = document.getElementById('authResult');
+            result.innerHTML = '<p>Checking authentication...</p>';
+            
+            const token = localStorage.getItem('token');
+            const userId = localStorage.getItem('userId');
+            const role = localStorage.getItem('role');
+            
+            let html = '<h4>Authentication Status:</h4>';
+            html += `<p><strong>Token:</strong> <span class="${token ? 'success' : 'error'}">${token ? '✅ Present' : '❌ Missing'}</span></p>`;
+            html += `<p><strong>User ID:</strong> ${userId || '❌ Missing'}</p>`;
+            html += `<p><strong>Role:</strong> ${role || '❌ Missing'}</p>`;
+            
+            if (token) {
+                try {
+                    const parts = token.split('.');
+                    if (parts.length === 3) {
+                        const payload = JSON.parse(atob(parts[1]));
+                        const now = Math.floor(Date.now() / 1000);
+                        const isValid = !payload.exp || payload.exp > now;
+                        
+                        html += `<p><strong>Token Valid:</strong> <span class="${isValid ? 'success' : 'error'}">${isValid ? '✅ Yes' : '❌ Expired'}</span></p>`;
+                        html += `<p><strong>Token Payload:</strong></p><pre>${JSON.stringify(payload, null, 2)}</pre>`;
+                    } else {
+                        html += `<p><strong>Token Format:</strong> <span class="error">❌ Invalid JWT</span></p>`;
+                    }
+                } catch (error) {
+                    html += `<p><strong>Token Error:</strong> <span class="error">❌ ${error.message}</span></p>`;
+                }
+            }
+            
+            result.innerHTML = html;
+            log('Auth check completed');
+        }
+        
+        async function testUserRoutes() {
+            const result = document.getElementById('userRoutesResult');
+            result.innerHTML = '<p>Testing user routes...</p>';
+            
+            const routes = [
+                { path: '/api/user/me', name: 'User Profile', method: 'GET', auth: true },
+                { path: '/api/user/users', name: 'User List (Admin)', method: 'GET', auth: true },
+                { path: '/api/user/all', name: 'All Users (Admin)', method: 'GET', auth: true },
+                { path: '/api/user/', name: 'Root Users (Admin)', method: 'GET', auth: true }
+            ];
+            
+            let html = '<h4>User Routes Test Results:</h4>';
+            
+            for (const route of routes) {
+                const routeResult = await testRoute(route);
+                const statusClass = routeResult.status === 'success' ? 'route-success' : 
+                                   routeResult.status === 'warning' ? 'route-warning' : 'route-error';
+                
+                html += `
+                    <div class="route-test ${statusClass}">
+                        <strong>${route.name}</strong><br>
+                        <small>${route.method} ${route.path}</small><br>
+                        <strong>Status:</strong> ${routeResult.statusCode || 'N/A'} | 
+                        <strong>Time:</strong> ${routeResult.time}ms<br>
+                        <strong>Result:</strong> ${routeResult.message}
+                    </div>
+                `;
+            }
+            
+            result.innerHTML = html;
+            log('User routes test completed');
+        }
+        
+        async function testAnggaranRoutes() {
+            const result = document.getElementById('anggaranRoutesResult');
+            result.innerHTML = '<p>Testing anggaran routes...</p>';
+            
+            const routes = [
+                { path: '/api/anggaran', name: 'Anggaran List', method: 'GET', auth: true },
+                { path: '/api/anggaran/statistik/dashboard', name: 'Dashboard Stats', method: 'GET', auth: true },
+                { path: '/api/anggaran/laporan/rekap', name: 'Rekap Report', method: 'GET', auth: true }
+            ];
+            
+            let html = '<h4>Anggaran Routes Test Results:</h4>';
+            
+            for (const route of routes) {
+                const routeResult = await testRoute(route);
+                const statusClass = routeResult.status === 'success' ? 'route-success' : 
+                                   routeResult.status === 'warning' ? 'route-warning' : 'route-error';
+                
+                html += `
+                    <div class="route-test ${statusClass}">
+                        <strong>${route.name}</strong><br>
+                        <small>${route.method} ${route.path}</small><br>
+                        <strong>Status:</strong> ${routeResult.statusCode || 'N/A'} | 
+                        <strong>Time:</strong> ${routeResult.time}ms<br>
+                        <strong>Result:</strong> ${routeResult.message}
+                    </div>
+                `;
+            }
+            
+            result.innerHTML = html;
+            log('Anggaran routes test completed');
+        }
+        
+        async function testAuthRoutes() {
+            const result = document.getElementById('authRoutesResult');
+            result.innerHTML = '<p>Testing auth routes...</p>';
+            
+            const routes = [
+                { path: '/api/auth/login', name: 'Login', method: 'POST', auth: false }
+            ];
+            
+            let html = '<h4>Auth Routes Test Results:</h4>';
+            
+            for (const route of routes) {
+                const routeResult = await testRoute(route);
+                const statusClass = routeResult.status === 'success' ? 'route-success' : 
+                                   routeResult.status === 'warning' ? 'route-warning' : 'route-error';
+                
+                html += `
+                    <div class="route-test ${statusClass}">
+                        <strong>${route.name}</strong><br>
+                        <small>${route.method} ${route.path}</small><br>
+                        <strong>Status:</strong> ${routeResult.statusCode || 'N/A'} | 
+                        <strong>Time:</strong> ${routeResult.time}ms<br>
+                        <strong>Result:</strong> ${routeResult.message}
+                    </div>
+                `;
+            }
+            
+            result.innerHTML = html;
+            log('Auth routes test completed');
+        }
+        
+        async function testRoute(route) {
+            const startTime = Date.now();
+            
+            try {
+                const url = `${API_BASE}${route.path}`;
+                const options = {
+                    method: route.method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                };
+                
+                if (route.auth) {
+                    const token = localStorage.getItem('token');
+                    if (token) {
+                        options.headers['Authorization'] = `Bearer ${token}`;
+                    } else {
+                        return {
+                            status: 'warning',
+                            statusCode: '401',
+                            message: 'No token provided',
+                            time: Date.now() - startTime
+                        };
+                    }
+                }
+                
+                if (route.method === 'POST') {
+                    options.body = JSON.stringify({
+                        username: 'test',
+                        password: 'test'
+                    });
+                }
+                
+                const response = await fetch(url, options);
+                const time = Date.now() - startTime;
+                
+                if (response.ok) {
+                    return {
+                        status: 'success',
+                        statusCode: response.status,
+                        message: 'OK',
+                        time
+                    };
+                } else if (response.status === 401) {
+                    return {
+                        status: 'warning',
+                        statusCode: response.status,
+                        message: 'Unauthorized',
+                        time
+                    };
+                } else if (response.status === 403) {
+                    return {
+                        status: 'warning',
+                        statusCode: response.status,
+                        message: 'Forbidden (Role access)',
+                        time
+                    };
+                } else if (response.status === 404) {
+                    return {
+                        status: 'error',
+                        statusCode: response.status,
+                        message: 'Not Found',
+                        time
+                    };
+                } else {
+                    return {
+                        status: 'error',
+                        statusCode: response.status,
+                        message: response.statusText,
+                        time
+                    };
+                }
+            } catch (error) {
+                return {
+                    status: 'error',
+                    statusCode: 'NETWORK',
+                    message: error.message,
+                    time: Date.now() - startTime
+                };
+            }
+        }
+        
+        // Auto-run on page load
+        window.onload = function() {
+            log('Route testing page loaded');
+            checkAuth();
+        };
+    </script>
+</body>
+</html> 
