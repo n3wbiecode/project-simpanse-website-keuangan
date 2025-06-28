@@ -13,12 +13,6 @@ if (!userId || !token) {
   window.location.href = 'index.html';
 }
 
-// Check if user is bendahara (redirect to bendahara dashboard)
-if (userRole === 'bendahara') {
-  console.log('Bendahara detected, redirecting to bendahara dashboard');
-  window.location.href = 'bendahara-dashboard.html';
-}
-
 // Update sidebar user info and load data when DOM is ready
 document.addEventListener('DOMContentLoaded', function() {
   console.log('DOM loaded, initializing pengajuan page');
@@ -68,9 +62,12 @@ async function loadPengajuan() {
     });
 
     if (response.ok) {
-      const data = await response.json();
-      console.log('Pengajuan data loaded:', data);
-      displayPengajuan(data);
+      const responseData = await response.json();
+      console.log('Pengajuan data loaded:', responseData);
+      
+      // Handle both paginated and non-paginated responses
+      const pengajuanList = responseData.data || responseData;
+      displayPengajuan(pengajuanList);
     } else if (response.status === 401) {
       console.log('Unauthorized, redirecting to login');
       localStorage.clear();
@@ -94,7 +91,7 @@ function displayPengajuan(pengajuanList) {
 
   tbody.innerHTML = '';
 
-  if (pengajuanList.length === 0) {
+  if (!pengajuanList || pengajuanList.length === 0) {
     tbody.innerHTML = '<tr><td colspan="6" class="text-center">Tidak ada data pengajuan</td></tr>';
     return;
   }
@@ -106,7 +103,7 @@ function displayPengajuan(pengajuanList) {
     const statusText = getStatusText(pengajuan.status);
     
     row.innerHTML = `
-      <td>${formatDate(pengajuan.createdAt)}</td>
+      <td>${formatDate(pengajuan.createdAt || pengajuan.tanggalPengajuan)}</td>
       <td>${pengajuan.kategori}</td>
       <td>${pengajuan.judul}</td>
       <td>Rp ${formatNumber(pengajuan.jumlah)}</td>
@@ -124,23 +121,27 @@ function displayPengajuan(pengajuanList) {
 // Check if user can edit pengajuan
 function canEdit(pengajuan) {
   if (userRole === 'admin') return true;
-  if (userRole === 'user' && pengajuan.status === 'menunggu') return true;
+  if (userRole === 'user' && (pengajuan.status === 'Menunggu Review Admin' || pengajuan.status === 'menunggu')) return true;
   return false;
 }
 
 // Check if user can delete pengajuan
 function canDelete(pengajuan) {
   if (userRole === 'admin') return true;
-  if (userRole === 'user' && pengajuan.status === 'menunggu') return true;
+  if (userRole === 'user' && (pengajuan.status === 'Menunggu Review Admin' || pengajuan.status === 'menunggu')) return true;
   return false;
 }
 
 // Get status class for styling
 function getStatusClass(status) {
   const statusClasses = {
+    'Menunggu Review Admin': 'status-menunggu',
     'menunggu': 'status-menunggu',
+    'Diteruskan ke Bendahara': 'status-diteruskan',
     'diteruskan': 'status-diteruskan',
+    'Disetujui': 'status-disetujui',
     'disetujui': 'status-disetujui',
+    'Ditolak': 'status-ditolak',
     'ditolak': 'status-ditolak'
   };
   return statusClasses[status] || 'status-menunggu';
@@ -149,9 +150,13 @@ function getStatusClass(status) {
 // Get status text
 function getStatusText(status) {
   const statusTexts = {
+    'Menunggu Review Admin': 'Menunggu',
     'menunggu': 'Menunggu',
+    'Diteruskan ke Bendahara': 'Diteruskan',
     'diteruskan': 'Diteruskan',
+    'Disetujui': 'Disetujui',
     'disetujui': 'Disetujui',
+    'Ditolak': 'Ditolak',
     'ditolak': 'Ditolak'
   };
   return statusTexts[status] || 'Menunggu';
@@ -174,7 +179,7 @@ function formatNumber(num) {
 
 // Show message
 function showMessage(message, type) {
-  const notif = document.getElementById('notif');
+const notif = document.getElementById('notif');
   if (!notif) return;
 
   notif.className = `alert alert-${type === 'error' ? 'danger' : 'success'}`;
@@ -202,9 +207,9 @@ async function tambahPengajuan() {
   // Validation
   if (!kategori || !jumlah || !judul) {
     showMessage('Mohon isi semua field yang wajib', 'error');
-    return;
-  }
-
+      return;
+    }
+    
   // Append form data
   formData.append('kategori', kategori);
   formData.append('jumlah', jumlah);

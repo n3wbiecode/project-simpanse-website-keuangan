@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Pengajuan API</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #f5f5f5;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .test-section {
+      margin-bottom: 20px;
+      padding: 15px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+    .test-section h3 {
+      margin-top: 0;
+      color: #333;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .result {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 5px;
+      white-space: pre-wrap;
+      font-family: monospace;
+      font-size: 12px;
+    }
+    .success {
+      background: #d4edda;
+      border: 1px solid #c3e6cb;
+      color: #155724;
+    }
+    .error {
+      background: #f8d7da;
+      border: 1px solid #f5c6cb;
+      color: #721c24;
+    }
+    .info {
+      background: #d1ecf1;
+      border: 1px solid #bee5eb;
+      color: #0c5460;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Test Pengajuan API</h1>
+    
+    <div class="test-section">
+      <h3>1. Check Authentication</h3>
+      <button onclick="checkAuth()">Check Auth Status</button>
+      <div id="authResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+      <h3>2. Test GET /api/anggaran</h3>
+      <button onclick="testGetAnggaran()">Get All Pengajuan</button>
+      <div id="getResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+      <h3>3. Test POST /api/anggaran</h3>
+      <button onclick="testCreateAnggaran()">Create Test Pengajuan</button>
+      <div id="createResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+      <h3>4. Test Statistik Dashboard</h3>
+      <button onclick="testStatistik()">Get Statistik</button>
+      <div id="statistikResult" class="result"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "https://website-keuangan.onrender.com";
+    
+    // Get user info from localStorage
+    const userRole = localStorage.getItem('role') || 'user';
+    const userId = localStorage.getItem('userId');
+    const username = localStorage.getItem('username');
+    const nama = localStorage.getItem('nama');
+    const token = localStorage.getItem('token');
+
+    function showResult(elementId, message, type = 'info') {
+      const element = document.getElementById(elementId);
+      element.textContent = message;
+      element.className = `result ${type}`;
+    }
+
+    async function checkAuth() {
+      const result = {
+        token: token ? 'Present' : 'Missing',
+        userId: userId || 'Missing',
+        username: username || 'Missing',
+        nama: nama || 'Missing',
+        role: userRole || 'Missing'
+      };
+      
+      showResult('authResult', JSON.stringify(result, null, 2), token ? 'success' : 'error');
+    }
+
+    async function testGetAnggaran() {
+      if (!token) {
+        showResult('getResult', 'Token tidak ditemukan. Silakan login terlebih dahulu.', 'error');
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_BASE}/api/anggaran`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        const data = await response.json();
+        
+        if (response.ok) {
+          showResult('getResult', 
+            `Status: ${response.status}\n` +
+            `Response: ${JSON.stringify(data, null, 2)}`, 
+            'success'
+          );
+        } else {
+          showResult('getResult', 
+            `Error ${response.status}: ${data.message || 'Unknown error'}`, 
+            'error'
+          );
+        }
+      } catch (error) {
+        showResult('getResult', `Network Error: ${error.message}`, 'error');
+      }
+    }
+
+    async function testCreateAnggaran() {
+      if (!token) {
+        showResult('createResult', 'Token tidak ditemukan. Silakan login terlebih dahulu.', 'error');
+        return;
+      }
+
+      try {
+        const testData = {
+          kategori: 'Kegiatan',
+          judul: 'Test Pengajuan API',
+          jumlah: 100000,
+          rincian: 'Ini adalah test pengajuan untuk memeriksa API',
+          detailKategori: 'Test'
+        };
+
+        const response = await fetch(`${API_BASE}/api/anggaran`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(testData)
+        });
+
+        const data = await response.json();
+        
+        if (response.ok) {
+          showResult('createResult', 
+            `Status: ${response.status}\n` +
+            `Pengajuan berhasil dibuat!\n` +
+            `Response: ${JSON.stringify(data, null, 2)}`, 
+            'success'
+          );
+        } else {
+          showResult('createResult', 
+            `Error ${response.status}: ${data.message || 'Unknown error'}`, 
+            'error'
+          );
+        }
+      } catch (error) {
+        showResult('createResult', `Network Error: ${error.message}`, 'error');
+      }
+    }
+
+    async function testStatistik() {
+      if (!token) {
+        showResult('statistikResult', 'Token tidak ditemukan. Silakan login terlebih dahulu.', 'error');
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_BASE}/api/anggaran/statistik/dashboard`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        const data = await response.json();
+        
+        if (response.ok) {
+          showResult('statistikResult', 
+            `Status: ${response.status}\n` +
+            `Statistik: ${JSON.stringify(data, null, 2)}`, 
+            'success'
+          );
+        } else {
+          showResult('statistikResult', 
+            `Error ${response.status}: ${data.message || 'Unknown error'}`, 
+            'error'
+          );
+        }
+      } catch (error) {
+        showResult('statistikResult', `Network Error: ${error.message}`, 'error');
+      }
+    }
+
+    // Auto-check auth on page load
+    window.onload = function() {
+      checkAuth();
+    };
+  </script>
+</body>
+</html> 
