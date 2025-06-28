@@ -52,7 +52,7 @@ app.use((req, res, next) => {
 
 // Routes
 app.use("/api/auth", authRoutes);   // ✅ login, register, dll
-app.use("/api/users", userRoutes);  // ✅ kelola user
+app.use("/api/user", userRoutes);   // ✅ kelola user
 app.use("/api/pdf", pdfRoutes);     // ✅ upload, list, hapus, download PDF
 app.use("/api/anggaran", anggaranRoutes); // ✅ pengajuan & validasi anggaran
 
