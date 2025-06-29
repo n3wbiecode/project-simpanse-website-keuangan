@@ -420,4 +420,14 @@ exports.deleteAllAnggaran = async (req, res) => {
     console.error('Error delete all anggaran:', err);
     res.status(500).json({ message: err.message });
   }
+};
+
+// Ambil semua pengajuan yang menunggu review admin
+exports.getReviewAdmin = async (req, res) => {
+  try {
+    const pengajuan = await Anggaran.find({ status: 'Menunggu Review Admin' }).sort({ tanggalPengajuan: -1 });
+    res.json(pengajuan);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
 }; 

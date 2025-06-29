@@ -40,4 +40,7 @@ router.delete('/:id', auth, anggaranController.deleteAnggaran);
 // Delete semua pengajuan (DELETE) - hanya admin yang bisa
 router.delete('/', auth, isAdmin, anggaranController.deleteAllAnggaran);
 
+// Admin: review semua pengajuan yang menunggu review
+router.get('/review/admin', auth, isAdmin, anggaranController.getReviewAdmin);
+
 module.exports = router; 
