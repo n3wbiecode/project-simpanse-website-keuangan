@@ -35,6 +35,12 @@ exports.createAnggaran = async (req, res) => {
       return res.status(400).json({ message: 'Kategori, judul, dan jumlah wajib diisi.' });
     }
 
+    // Pastikan jumlah adalah angka murni
+    const jumlahNumber = Number(jumlah);
+    if (isNaN(jumlahNumber) || jumlahNumber <= 0) {
+      return res.status(400).json({ message: 'Jumlah harus berupa angka dan lebih dari 0.' });
+    }
+
     if (!pengaju) {
       return res.status(400).json({ message: 'User tidak terautentikasi.' });
     }
@@ -43,7 +49,7 @@ exports.createAnggaran = async (req, res) => {
       kategori,
       judul,
       rincian,
-      jumlah,
+      jumlah: jumlahNumber,
       pengaju,
       dokumen: dokumen.length > 0 ? dokumen : undefined, // Hanya set jika ada dokumen
       detailKategori: detailKategori ? (typeof detailKategori === 'string' ? JSON.parse(detailKategori) : detailKategori) : undefined,

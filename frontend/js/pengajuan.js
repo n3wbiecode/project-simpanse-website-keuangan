@@ -212,7 +212,7 @@ async function tambahPengajuan() {
     
   // Append form data
   formData.append('kategori', kategori);
-  formData.append('jumlah', jumlah);
+  formData.append('jumlah', Number(jumlah));
   formData.append('judul', judul);
   formData.append('rincian', rincian);
   formData.append('detailKategori', detailKategori);
