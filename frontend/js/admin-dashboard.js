@@ -65,6 +65,11 @@ async function loadReviewData() {
           <button class="btn-aksi btn-delete" onclick="deletePengajuan('${item._id}')">
             <i class="fas fa-trash"></i> Hapus
           </button>
+          ${item.status === 'Menunggu Review Admin' ? `
+            <button class="btn-aksi btn-teruskan" onclick="teruskanPengajuan('${item._id}')">
+              <i class="fas fa-share"></i> Teruskan
+            </button>
+          ` : ''}
         </td>
       `;
       tbody.appendChild(row);
@@ -252,6 +257,26 @@ function showNotif(msg, type) {
   notif.classList.remove('d-none');
   setTimeout(() => notif.classList.add('d-none'), 4000);
 }
+
+// Tambahkan fungsi teruskanPengajuan jika belum ada
+window.teruskanPengajuan = async function(id) {
+  if (!confirm('Teruskan pengajuan ini ke bendahara?')) return;
+  try {
+    const res = await fetch(`${API_BASE}/api/anggaran/${id}/teruskan`, {
+      method: 'PATCH',
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    if (res.ok) {
+      showNotif('Pengajuan berhasil diteruskan ke bendahara', 'success');
+      loadReviewData();
+    } else {
+      const data = await res.json();
+      showNotif(data.message || 'Gagal meneruskan', 'danger');
+    }
+  } catch (err) {
+    showNotif('Koneksi gagal', 'danger');
+  }
+};
 
 // Initialize dashboard
 loadDashboard();
