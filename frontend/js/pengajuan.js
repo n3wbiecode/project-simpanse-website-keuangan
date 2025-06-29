@@ -217,7 +217,7 @@ async function tambahPengajuan() {
   formData.append('rincian', rincian);
   formData.append('detailKategori', detailKategori);
   if (file) {
-    formData.append('file', file);
+    formData.append('dokumen', file);
   }
 
   try {
