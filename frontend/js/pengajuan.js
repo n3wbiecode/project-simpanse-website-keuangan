@@ -201,14 +201,19 @@ function formatRibuan(angka) {
 const jumlahInput = document.getElementById('jumlah');
 if (jumlahInput) {
   jumlahInput.addEventListener('input', function(e) {
-    // Simpan posisi kursor
-    const start = this.selectionStart;
-    const end = this.selectionEnd;
+    // Simpan posisi kursor sebelum format
+    let value = this.value.replace(/\D/g, '');
+    let oldLength = this.value.length;
+    let oldCursor = this.selectionStart;
+
     // Format angka
-    const formatted = formatRibuan(this.value);
+    let formatted = formatRibuan(value);
     this.value = formatted;
-    // Kembalikan posisi kursor
-    this.setSelectionRange(start, end);
+
+    // Hitung posisi kursor baru
+    let newLength = formatted.length;
+    let diff = newLength - oldLength;
+    this.setSelectionRange(oldCursor + diff, oldCursor + diff);
   });
 }
 
