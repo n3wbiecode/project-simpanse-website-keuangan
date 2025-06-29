@@ -126,24 +126,6 @@ async function editPengajuan(id) {
     document.getElementById('editPengajuanDetailKategori').value = data.detailKategori || '';
     
     new bootstrap.Modal(document.getElementById('editPengajuanModal')).show();
-
-    // Pasang event listener format ribuan SETELAH modal dibuka dan value diisi
-    const editJumlahInput = document.getElementById('editPengajuanJumlah');
-    if (editJumlahInput) {
-      // Hapus event listener lama dengan clone node
-      const newInput = editJumlahInput.cloneNode(true);
-      editJumlahInput.parentNode.replaceChild(newInput, editJumlahInput);
-      newInput.addEventListener('input', function(e) {
-        let value = this.value.replace(/\D/g, '');
-        let oldLength = this.value.length;
-        let oldCursor = this.selectionStart;
-        let formatted = formatRibuan(value);
-        this.value = formatted;
-        let newLength = formatted.length;
-        let diff = newLength - oldLength;
-        this.setSelectionRange(oldCursor + diff, oldCursor + diff);
-      });
-    }
   } catch (err) {
     showNotif(err.message, 'danger');
   }
@@ -154,6 +136,19 @@ function formatRibuan(angka) {
   return angka.replace(/\D/g, '')
     .replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }
+
+// Pasang event listener satu kali saat halaman dimuat
+// (gunakan event delegation jika perlu)
+document.addEventListener('DOMContentLoaded', function() {
+  const editJumlahInput = document.getElementById('editPengajuanJumlah');
+  if (editJumlahInput) {
+    editJumlahInput.addEventListener('input', function(e) {
+      let value = this.value.replace(/\D/g, '');
+      let formatted = formatRibuan(value);
+      this.value = formatted;
+    });
+  }
+});
 
 async function updatePengajuan() {
   try {
