@@ -120,12 +120,27 @@ async function editPengajuan(id) {
     
     document.getElementById('editPengajuanId').value = data._id;
     document.getElementById('editPengajuanKategori').value = data.kategori;
-    document.getElementById('editPengajuanJumlah').value = data.jumlah;
+    document.getElementById('editPengajuanJumlah').value = formatRibuan(String(data.jumlah));
     document.getElementById('editPengajuanJudul').value = data.judul;
     document.getElementById('editPengajuanRincian').value = data.rincian || '';
     document.getElementById('editPengajuanDetailKategori').value = data.detailKategori || '';
     
     new bootstrap.Modal(document.getElementById('editPengajuanModal')).show();
+
+    // Pasang event listener format ribuan SETELAH modal dibuka dan value diisi
+    const editJumlahInput = document.getElementById('editPengajuanJumlah');
+    if (editJumlahInput) {
+      editJumlahInput.addEventListener('input', function(e) {
+        let value = this.value.replace(/\D/g, '');
+        let oldLength = this.value.length;
+        let oldCursor = this.selectionStart;
+        let formatted = formatRibuan(value);
+        this.value = formatted;
+        let newLength = formatted.length;
+        let diff = newLength - oldLength;
+        this.setSelectionRange(oldCursor + diff, oldCursor + diff);
+      });
+    }
   } catch (err) {
     showNotif(err.message, 'danger');
   }
@@ -135,21 +150,6 @@ async function editPengajuan(id) {
 function formatRibuan(angka) {
   return angka.replace(/\D/g, '')
     .replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-}
-
-// Event listener untuk input jumlah di modal edit
-const editJumlahInput = document.getElementById('editPengajuanJumlah');
-if (editJumlahInput) {
-  editJumlahInput.addEventListener('input', function(e) {
-    let value = this.value.replace(/\D/g, '');
-    let oldLength = this.value.length;
-    let oldCursor = this.selectionStart;
-    let formatted = formatRibuan(value);
-    this.value = formatted;
-    let newLength = formatted.length;
-    let diff = newLength - oldLength;
-    this.setSelectionRange(oldCursor + diff, oldCursor + diff);
-  });
 }
 
 async function updatePengajuan() {
