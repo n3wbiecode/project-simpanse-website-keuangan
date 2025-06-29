@@ -74,6 +74,9 @@ exports.createAnggaran = async (req, res) => {
 // Ambil semua pengajuan (bisa difilter & pagination)
 exports.getAllAnggaran = async (req, res) => {
   try {
+    console.log('🔍 getAllAnggaran called with query:', req.query);
+    console.log('🔍 User:', req.user);
+    
     const filter = {};
     if (req.query.kategori) filter.kategori = req.query.kategori;
     if (req.query.status) filter.status = req.query.status;
@@ -89,24 +92,47 @@ exports.getAllAnggaran = async (req, res) => {
       if (req.query.nominalMin) filter.jumlah.$gte = Number(req.query.nominalMin);
       if (req.query.nominalMax) filter.jumlah.$lte = Number(req.query.nominalMax);
     }
+    
+    console.log('🔍 Applied filter:', JSON.stringify(filter, null, 2));
+    
     // Pagination
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * limit;
+    
+    console.log('🔍 Pagination - page:', page, 'limit:', limit, 'skip:', skip);
+    
     const total = await Anggaran.countDocuments(filter);
+    console.log('🔍 Total documents found:', total);
+    
     const anggaran = await Anggaran.find(filter)
       .populate('pengaju', 'nama email')
       .sort({ tanggalPengajuan: -1 })
       .skip(skip)
       .limit(limit);
-    res.json({
+    
+    console.log('🔍 Retrieved documents count:', anggaran.length);
+    
+    const response = {
       data: anggaran,
       total,
       page,
       totalPages: Math.ceil(total / limit)
-    });
+    };
+    
+    console.log('🔍 Sending response with', response.data.length, 'items');
+    res.json(response);
+    
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    console.error('❌ Error in getAllAnggaran:', err);
+    console.error('❌ Error stack:', err.stack);
+    
+    // Send a proper JSON error response
+    res.status(500).json({ 
+      message: 'Internal server error while fetching anggaran data',
+      error: process.env.NODE_ENV === 'development' ? err.message : 'Database error',
+      timestamp: new Date().toISOString()
+    });
   }
 };
 

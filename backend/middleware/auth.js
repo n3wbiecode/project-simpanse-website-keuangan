@@ -1,49 +1,122 @@
 const jwt = require("jsonwebtoken");
 
 function auth(req, res, next) {
-  console.log('Auth middleware - Headers:', req.headers);
-  const token = req.headers.authorization?.split(" ")[1];
-  console.log('Auth middleware - Token:', token ? 'Present' : 'Missing');
-  
-  if (!token) return res.status(401).json({ message: "Token missing" });
-
   try {
+    console.log('🔐 Auth middleware - Headers:', req.headers);
+    const token = req.headers.authorization?.split(" ")[1];
+    console.log('🔐 Auth middleware - Token:', token ? 'Present' : 'Missing');
+    
+    if (!token) {
+      console.log('🔐 Auth middleware - No token provided');
+      return res.status(401).json({ 
+        message: "Token missing",
+        timestamp: new Date().toISOString()
+      });
+    }
+
+    if (!process.env.JWT_SECRET) {
+      console.error('🔐 Auth middleware - JWT_SECRET not configured');
+      return res.status(500).json({ 
+        message: "Server configuration error",
+        timestamp: new Date().toISOString()
+      });
+    }
+
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    console.log('Auth middleware - Decoded user:', decoded);
+    console.log('🔐 Auth middleware - Decoded user:', decoded);
     req.user = decoded;
     next();
   } catch (err) {
-    console.error('Auth middleware - Token verification failed:', err.message);
-    res.status(403).json({ message: "Token invalid" });
+    console.error('🔐 Auth middleware - Token verification failed:', err.message);
+    res.status(403).json({ 
+      message: "Token invalid or expired",
+      timestamp: new Date().toISOString()
+    });
   }
 }
 
 function isAdmin(req, res, next) {
-  if (req.user.role !== "admin") {
-    return res.status(403).json({ message: "Admin only" });
+  try {
+    if (!req.user) {
+      return res.status(401).json({ 
+        message: "Authentication required",
+        timestamp: new Date().toISOString()
+      });
+    }
+    
+    if (req.user.role !== "admin") {
+      return res.status(403).json({ 
+        message: "Admin access required",
+        timestamp: new Date().toISOString()
+      });
+    }
+    next();
+  } catch (err) {
+    console.error('🔐 isAdmin middleware error:', err);
+    res.status(500).json({ 
+      message: "Authorization error",
+      timestamp: new Date().toISOString()
+    });
   }
-  next();
 }
 
 function isBendahara(req, res, next) {
-  if (req.user.role !== "bendahara") {
-    return res.status(403).json({ message: "Bendahara only" });
+  try {
+    if (!req.user) {
+      return res.status(401).json({ 
+        message: "Authentication required",
+        timestamp: new Date().toISOString()
+      });
+    }
+    
+    if (req.user.role !== "bendahara") {
+      return res.status(403).json({ 
+        message: "Bendahara access required",
+        timestamp: new Date().toISOString()
+      });
+    }
+    next();
+  } catch (err) {
+    console.error('🔐 isBendahara middleware error:', err);
+    res.status(500).json({ 
+      message: "Authorization error",
+      timestamp: new Date().toISOString()
+    });
   }
-  next();
 }
 
 function authorizeRoles(...allowedRoles) {
   return (req, res, next) => {
-    console.log('AuthorizeRoles middleware - User:', req.user);
-    console.log('AuthorizeRoles middleware - Allowed roles:', allowedRoles);
-    console.log('AuthorizeRoles middleware - User role:', req.user?.role);
-    
-    if (!req.user || !allowedRoles.includes(req.user.role)) {
-      console.log('AuthorizeRoles middleware - Access denied');
-      return res.status(403).json({ message: "Akses ditolak" });
+    try {
+      console.log('🔐 AuthorizeRoles middleware - User:', req.user);
+      console.log('🔐 AuthorizeRoles middleware - Allowed roles:', allowedRoles);
+      console.log('🔐 AuthorizeRoles middleware - User role:', req.user?.role);
+      
+      if (!req.user) {
+        console.log('🔐 AuthorizeRoles middleware - No user found');
+        return res.status(401).json({ 
+          message: "Authentication required",
+          timestamp: new Date().toISOString()
+        });
+      }
+      
+      if (!allowedRoles.includes(req.user.role)) {
+        console.log('🔐 AuthorizeRoles middleware - Access denied for role:', req.user.role);
+        return res.status(403).json({ 
+          message: "Access denied for your role",
+          timestamp: new Date().toISOString()
+        });
+      }
+      
+      console.log('🔐 AuthorizeRoles middleware - Access granted');
+      next();
+    } catch (err) {
+      console.error('🔐 AuthorizeRoles middleware error:', err);
+      res.status(500).json({ 
+        message: "Authorization error",
+        timestamp: new Date().toISOString()
+      });
     }
-    console.log('AuthorizeRoles middleware - Access granted');
-    next();
   };
 }
 
