@@ -203,6 +203,7 @@ async function tambahPengajuan() {
   const rincian = document.getElementById('rincian').value;
   const detailKategori = document.getElementById('detailKategori').value;
   const file = document.getElementById('file').files[0];
+  const tanggalPengajuan = document.getElementById('tanggalPengajuan').value;
 
   // Validation
   if (!kategori || !jumlah || !judul) {
@@ -219,6 +220,7 @@ async function tambahPengajuan() {
   if (file) {
     formData.append('dokumen', file);
   }
+  formData.append('tanggalPengajuan', tanggalPengajuan);
 
   try {
     const response = await fetch(`${API_BASE}/api/anggaran`, {

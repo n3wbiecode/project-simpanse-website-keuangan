@@ -4,7 +4,7 @@ const User = require('../models/User');
 // Buat pengajuan anggaran baru
 exports.createAnggaran = async (req, res) => {
   try {
-    const { kategori, judul, rincian, jumlah, detailKategori, selectedUserId } = req.body;
+    const { kategori, judul, rincian, jumlah, detailKategori, selectedUserId, tanggalPengajuan } = req.body;
     let dokumen = [];
     if (req.files && req.files.length > 0) {
       dokumen = req.files.map(file => file.path);
@@ -64,6 +64,7 @@ exports.createAnggaran = async (req, res) => {
       pengaju,
       dokumen: dokumen.length > 0 ? dokumen : undefined, // Hanya set jika ada dokumen
       detailKategori: parsedDetailKategori || undefined,
+      tanggalPengajuan: tanggalPengajuan ? new Date(tanggalPengajuan) : new Date(),
       // Jika admin membuat pengajuan gaji, langsung ke bendahara
       status: (kategori === 'Gaji' && req.user.role === 'admin') ? 'Diteruskan ke Bendahara' : 'Menunggu Review Admin'
     });
