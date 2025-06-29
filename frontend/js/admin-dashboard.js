@@ -59,17 +59,19 @@ async function loadReviewData() {
         <td>Rp ${item.jumlah.toLocaleString('id-ID')}</td>
         <td><span class="badge bg-warning">${item.status}</span></td>
         <td>
-          <button class="btn-aksi btn-edit" onclick="editPengajuan('${item._id}')">
-            <i class="fas fa-edit"></i> Edit
-          </button>
-          <button class="btn-aksi btn-delete" onclick="deletePengajuan('${item._id}')">
-            <i class="fas fa-trash"></i> Hapus
-          </button>
-          ${item.status === 'Menunggu Review Admin' ? `
-            <button class="btn-aksi btn-teruskan" onclick="teruskanPengajuan('${item._id}')">
-              <i class="fas fa-share"></i> Teruskan
+          <div class="aksi-horizontal">
+            <button class="btn-aksi btn-edit" onclick="editPengajuan('${item._id}')">
+              <i class="fas fa-edit"></i> Edit
             </button>
-          ` : ''}
+            <button class="btn-aksi btn-delete" onclick="deletePengajuan('${item._id}')">
+              <i class="fas fa-trash"></i> Hapus
+            </button>
+            ${item.status === 'Menunggu Review Admin' ? `
+              <button class="btn-aksi btn-info" onclick="teruskanPengajuan('${item._id}')">
+                <i class="fas fa-share"></i> Teruskan
+              </button>
+            ` : ''}
+          </div>
         </td>
       `;
       tbody.appendChild(row);

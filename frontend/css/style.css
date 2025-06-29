@@ -206,3 +206,11 @@ input[type="month"] {
   background: #c82333;
   color: #fff;
 }
+
+/* Tombol aksi horizontal sejajar */
+.aksi-horizontal {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
