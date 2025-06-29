@@ -3,7 +3,7 @@ const API_BASE = "https://website-keuangan.onrender.com";
 const API_STAT = `${API_BASE}/api/anggaran/statistik/dashboard`;
 const API_REVIEW = `${API_BASE}/api/anggaran/review/admin`;
 const API_USERS = `${API_BASE}/api/user`;
-const API_USER = `${API_BASE}/api/user/profile`;
+const API_USER = `${API_BASE}/api/user/me`;
 
 // Load user profile untuk sidebar
 async function loadUserProfile() {
