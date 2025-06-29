@@ -131,12 +131,33 @@ async function editPengajuan(id) {
   }
 }
 
+// Format angka ribuan
+function formatRibuan(angka) {
+  return angka.replace(/\D/g, '')
+    .replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+// Event listener untuk input jumlah di modal edit
+const editJumlahInput = document.getElementById('editPengajuanJumlah');
+if (editJumlahInput) {
+  editJumlahInput.addEventListener('input', function(e) {
+    let value = this.value.replace(/\D/g, '');
+    let oldLength = this.value.length;
+    let oldCursor = this.selectionStart;
+    let formatted = formatRibuan(value);
+    this.value = formatted;
+    let newLength = formatted.length;
+    let diff = newLength - oldLength;
+    this.setSelectionRange(oldCursor + diff, oldCursor + diff);
+  });
+}
+
 async function updatePengajuan() {
   try {
     const id = document.getElementById('editPengajuanId').value;
     const formData = {
       kategori: document.getElementById('editPengajuanKategori').value,
-      jumlah: parseInt(document.getElementById('editPengajuanJumlah').value),
+      jumlah: parseInt(document.getElementById('editPengajuanJumlah').value.replace(/\./g, '')),
       judul: document.getElementById('editPengajuanJudul').value,
       rincian: document.getElementById('editPengajuanRincian').value,
       detailKategori: document.getElementById('editPengajuanDetailKategori').value
