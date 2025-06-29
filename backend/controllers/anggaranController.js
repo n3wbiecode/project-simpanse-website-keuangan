@@ -45,6 +45,17 @@ exports.createAnggaran = async (req, res) => {
       return res.status(400).json({ message: 'User tidak terautentikasi.' });
     }
 
+    // Parsing detailKategori dengan aman
+    let parsedDetailKategori = detailKategori;
+    if (typeof detailKategori === 'string') {
+      try {
+        parsedDetailKategori = JSON.parse(detailKategori);
+      } catch (e) {
+        // Jika gagal parse, gunakan string as is
+        parsedDetailKategori = detailKategori;
+      }
+    }
+
     const anggaran = new Anggaran({
       kategori,
       judul,
@@ -52,7 +63,7 @@ exports.createAnggaran = async (req, res) => {
       jumlah: jumlahNumber,
       pengaju,
       dokumen: dokumen.length > 0 ? dokumen : undefined, // Hanya set jika ada dokumen
-      detailKategori: detailKategori ? (typeof detailKategori === 'string' ? JSON.parse(detailKategori) : detailKategori) : undefined,
+      detailKategori: parsedDetailKategori || undefined,
       // Jika admin membuat pengajuan gaji, langsung ke bendahara
       status: (kategori === 'Gaji' && req.user.role === 'admin') ? 'Diteruskan ke Bendahara' : 'Menunggu Review Admin'
     });
