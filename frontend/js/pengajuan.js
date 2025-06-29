@@ -191,6 +191,27 @@ const notif = document.getElementById('notif');
   }, 5000);
 }
 
+// Format angka ribuan
+function formatRibuan(angka) {
+  return angka.replace(/\D/g, '')
+    .replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+// Event listener untuk input jumlah
+const jumlahInput = document.getElementById('jumlah');
+if (jumlahInput) {
+  jumlahInput.addEventListener('input', function(e) {
+    // Simpan posisi kursor
+    const start = this.selectionStart;
+    const end = this.selectionEnd;
+    // Format angka
+    const formatted = formatRibuan(this.value);
+    this.value = formatted;
+    // Kembalikan posisi kursor
+    this.setSelectionRange(start, end);
+  });
+}
+
 // Add new pengajuan
 async function tambahPengajuan() {
   const form = document.getElementById('tambahPengajuanForm');
@@ -198,7 +219,7 @@ async function tambahPengajuan() {
 
   // Get form values
   const kategori = document.getElementById('kategori').value;
-  const jumlah = document.getElementById('jumlah').value;
+  const jumlah = document.getElementById('jumlah').value.replace(/\./g, '');
   const judul = document.getElementById('judul').value;
   const rincian = document.getElementById('rincian').value;
   const detailKategori = document.getElementById('detailKategori').value;
