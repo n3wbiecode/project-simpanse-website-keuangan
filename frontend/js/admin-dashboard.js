@@ -130,7 +130,10 @@ async function editPengajuan(id) {
     // Pasang event listener format ribuan SETELAH modal dibuka dan value diisi
     const editJumlahInput = document.getElementById('editPengajuanJumlah');
     if (editJumlahInput) {
-      editJumlahInput.addEventListener('input', function(e) {
+      // Hapus event listener lama dengan clone node
+      const newInput = editJumlahInput.cloneNode(true);
+      editJumlahInput.parentNode.replaceChild(newInput, editJumlahInput);
+      newInput.addEventListener('input', function(e) {
         let value = this.value.replace(/\D/g, '');
         let oldLength = this.value.length;
         let oldCursor = this.selectionStart;
