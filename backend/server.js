@@ -118,13 +118,13 @@ mongoose.connect(mongoUri, {
 
 // Global error handler
 app.use((err, req, res, next) => {
+  res.header("Access-Control-Allow-Origin", req.headers.origin || "*");
+  res.header("Access-Control-Allow-Credentials", "true");
   console.error('🔥 GLOBAL ERROR HANDLER:', err);
-  
   // Don't expose internal errors in production
   const errorMessage = process.env.NODE_ENV === 'production' 
     ? 'Internal Server Error' 
     : err.message;
-    
   res.status(500).json({ 
     message: errorMessage,
     timestamp: new Date().toISOString(),
