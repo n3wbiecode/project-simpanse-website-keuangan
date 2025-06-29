@@ -5,15 +5,15 @@ const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 const { auth } = require("../middleware/auth");
 
-router.post("/register", async (req, res) => {
-  const { nama, ttl, nip, username, password } = req.body;
-  const exists = await User.findOne({ username });
-  if (exists) return res.status(400).json({ message: "Username exists" });
+// router.post("/register", async (req, res) => {
+//   const { nama, ttl, nip, username, password } = req.body;
+//   const exists = await User.findOne({ username });
+//   if (exists) return res.status(400).json({ message: "Username exists" });
 
-  const hashed = await bcrypt.hash(password, 10);
-  const user = await User.create({ nama, ttl, nip, username, password: hashed });
-  res.json({ message: "Registered successfully", user });
-});
+//   const hashed = await bcrypt.hash(password, 10);
+//   const user = await User.create({ nama, ttl, nip, username, password: hashed });
+//   res.json({ message: "Registered successfully", user });
+// });
 
 router.post("/login", async (req, res) => {
   const { username, password } = req.body;

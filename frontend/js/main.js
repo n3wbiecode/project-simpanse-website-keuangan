@@ -15,7 +15,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   if (loginForm) loginForm.addEventListener("submit", handleLogin);
-  if (registerForm) registerForm.addEventListener("submit", handleRegister);
   if (logoutBtn) logoutBtn.addEventListener("click", handleLogout);
   if (editForm) {
     fetchUserData();
@@ -84,31 +83,6 @@ async function handleLogin(event) {
     }
   } catch (err) {
     alert('Login gagal: ' + err.message);
-  }
-}
-
-async function handleRegister(e) {
-  e.preventDefault();
-  const payload = {
-    nama: document.getElementById("nama").value,
-    ttl: document.getElementById("ttl").value,
-    nip: document.getElementById("nip").value,
-    username: document.getElementById("username").value,
-    password: document.getElementById("password").value
-  };
-
-  const res = await fetch(`${API_BASE}/api/auth/register`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  });
-
-  const data = await res.json();
-  if (res.ok) {
-    alert("Registrasi berhasil, silakan login.");
-    window.location.href = "index.html";
-  } else {
-    alert(data.message || "Registrasi gagal");
   }
 }
 
