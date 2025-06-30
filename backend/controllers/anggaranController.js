@@ -1,38 +1,36 @@
-const Anggaran = require('../models/anggaran');
+const Pengajuan = require('../models/anggaran');
 const User = require('../models/User');
 
-// Buat pengajuan anggaran baru
-exports.createAnggaran = async (req, res) => {
+// PPABP membuat pengajuan atas nama user
+exports.createPengajuan = async (req, res) => {
   try {
-    const { kategori, judul, rincian, jumlah, detailKategori, selectedUserId, tanggalPengajuan } = req.body;
+    const { judul, rincian, jumlah, noGaji, jenisGaji, userDiajukanId, tanggalPengajuan } = req.body;
     let dokumen = [];
     if (req.files && req.files.length > 0) {
       dokumen = req.files.map(file => file.path);
     }
     
-    let pengaju = req.user ? req.user.id : null; // pastikan middleware auth
-    
-    // Jika admin membuat pengajuan gaji untuk user lain
-    if (kategori === 'Gaji' && req.user.role === 'admin' && selectedUserId) {
-      // Validasi user yang dipilih
-      const selectedUser = await User.findById(selectedUserId);
-      if (!selectedUser) {
-        return res.status(400).json({ message: 'User yang dipilih tidak ditemukan.' });
-      }
-      if (selectedUser.role !== 'user') {
-        return res.status(400).json({ message: 'Hanya bisa membuat pengajuan gaji untuk user biasa.' });
-      }
-      // Pengaju tetap admin, tapi untuk user yang dipilih
-      pengaju = req.user.id;
+    // Validasi role PPABP
+    if (req.user.role !== 'ppabp') {
+      return res.status(403).json({ message: 'Hanya PPABP yang dapat membuat pengajuan.' });
     }
 
-    console.log('Create anggaran - req.user:', req.user);
-    console.log('Create anggaran - pengaju:', pengaju);
-    console.log('Create anggaran - kategori:', kategori);
-    console.log('Create anggaran - selectedUserId:', selectedUserId);
+    // Validasi user yang diajukan
+    if (!userDiajukanId) {
+      return res.status(400).json({ message: 'User yang diajukan wajib dipilih.' });
+    }
+    
+    const userDiajukan = await User.findById(userDiajukanId);
+    if (!userDiajukan) {
+      return res.status(400).json({ message: 'User yang diajukan tidak ditemukan.' });
+    }
+    
+    if (userDiajukan.role !== 'user') {
+      return res.status(400).json({ message: 'Hanya bisa membuat pengajuan untuk user/karyawan.' });
+    }
 
-    if (!kategori || !judul || !jumlah) {
-      return res.status(400).json({ message: 'Kategori, judul, dan jumlah wajib diisi.' });
+    if (!judul || !jumlah) {
+      return res.status(400).json({ message: 'Judul dan jumlah wajib diisi.' });
     }
 
     // Pastikan jumlah adalah angka murni
@@ -41,64 +39,78 @@ exports.createAnggaran = async (req, res) => {
       return res.status(400).json({ message: 'Jumlah harus berupa angka dan lebih dari 0.' });
     }
 
-    if (!pengaju) {
-      return res.status(400).json({ message: 'User tidak terautentikasi.' });
-    }
-
-    // Parsing detailKategori dengan aman
-    let parsedDetailKategori = detailKategori;
-    if (typeof detailKategori === 'string') {
-      try {
-        parsedDetailKategori = JSON.parse(detailKategori);
-      } catch (e) {
-        // Jika gagal parse, gunakan string as is
-        parsedDetailKategori = detailKategori;
-      }
-    }
-
-    const anggaran = new Anggaran({
-      kategori,
+    const pengajuan = new Pengajuan({
       judul,
       rincian,
       jumlah: jumlahNumber,
-      pengaju,
-      dokumen: dokumen.length > 0 ? dokumen : undefined, // Hanya set jika ada dokumen
-      detailKategori: parsedDetailKategori || undefined,
+      noGaji,
+      jenisGaji,
+      pengaju: req.user.id, // PPABP yang membuat
+      ppabp: req.user.id, // PPABP yang membuat
+      userDiajukan: userDiajukanId, // User yang diajukan
+      dokumen: dokumen.length > 0 ? dokumen : undefined,
       tanggalPengajuan: tanggalPengajuan ? new Date(tanggalPengajuan) : new Date(),
-      // Jika admin membuat pengajuan gaji, langsung ke bendahara
-      status: (kategori === 'Gaji' && req.user.role === 'admin') ? 'Diteruskan ke Bendahara' : 'Menunggu Review Admin'
+      status: 'Menunggu Validasi PPABP',
+      currentLevel: 'PPABP',
+      statusApproval: {
+        ppabp: 'Menunggu',
+        bendahara: 'Menunggu',
+        ppk: 'Menunggu',
+        ppspm: 'Menunggu'
+      },
+      timestamps: {
+        ppabp: new Date()
+      }
     });
     
     // Audit trail: log pengajuan dibuat
-    anggaran.auditTrail.push({
+    pengajuan.auditTrail.push({
       aksi: 'Pengajuan dibuat',
-      user: pengaju,
-      keterangan: kategori === 'Gaji' && selectedUserId ? 
-        `Pengajuan gaji dibuat oleh admin untuk user ${selectedUserId}` : 
-        (dokumen.length > 0 ? `Pengajuan dibuat dengan dokumen: ${dokumen.join(', ')}` : `Pengajuan dibuat oleh user`),
+      user: req.user.id,
+      keterangan: `Pengajuan dibuat oleh PPABP untuk user ${userDiajukan.nama}`,
       tanggal: new Date(),
+      level: 'PPABP'
     });
     
-    await anggaran.save();
-    // Notifikasi dummy
-    console.log(`[NOTIFIKASI] Pengajuan baru dibuat oleh user ${pengaju} (ID: ${anggaran._id})`);
-    res.status(201).json(anggaran);
+    await pengajuan.save();
+    console.log(`[NOTIFIKASI] Pengajuan baru dibuat oleh PPABP ${req.user.id} untuk user ${userDiajukanId}`);
+    res.status(201).json(pengajuan);
   } catch (err) {
-    console.error('Error creating anggaran:', err);
+    console.error('Error creating pengajuan:', err);
     res.status(500).json({ message: err.message });
   }
 };
 
-// Ambil semua pengajuan (bisa difilter & pagination)
-exports.getAllAnggaran = async (req, res) => {
+// Ambil semua pengajuan berdasarkan role
+exports.getAllPengajuan = async (req, res) => {
   try {
-    console.log('🔍 getAllAnggaran called with query:', req.query);
+    console.log('🔍 getAllPengajuan called with query:', req.query);
     console.log('🔍 User:', req.user);
     
     const filter = {};
-    if (req.query.kategori) filter.kategori = req.query.kategori;
+    
+    // Filter berdasarkan role
+    if (req.user.role === 'user') {
+      // User hanya bisa lihat pengajuan atas namanya
+      filter.userDiajukan = req.user.id;
+    } else if (req.user.role === 'ppabp') {
+      // PPABP bisa lihat semua pengajuan yang dia buat
+      filter.ppabp = req.user.id;
+    } else if (req.user.role === 'bendahara') {
+      // Bendahara bisa lihat pengajuan yang sudah divalidasi PPABP
+      filter.status = { $in: ['Diteruskan ke Bendahara', 'Perlu Revisi'] };
+    } else if (req.user.role === 'ppk') {
+      // PPK bisa lihat pengajuan yang sudah divalidasi Bendahara
+      filter.status = { $in: ['Diteruskan ke PPK', 'Revisi'] };
+    } else if (req.user.role === 'ppspm') {
+      // PPSPM bisa lihat pengajuan yang sudah divalidasi PPK
+      filter.status = { $in: ['Diteruskan ke PPSPM'] };
+    }
+    
+    // Filter tambahan
     if (req.query.status) filter.status = req.query.status;
-    if (req.query.pengaju) filter.pengaju = req.query.pengaju;
+    if (req.query.noGaji) filter.noGaji = { $regex: req.query.noGaji, $options: 'i' };
+    if (req.query.jenisGaji) filter.jenisGaji = { $regex: req.query.jenisGaji, $options: 'i' };
     if (req.query.tanggalMulai && req.query.tanggalAkhir) {
       filter.tanggalPengajuan = {
         $gte: new Date(req.query.tanggalMulai),
@@ -118,36 +130,28 @@ exports.getAllAnggaran = async (req, res) => {
     const limit = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * limit;
     
-    console.log('🔍 Pagination - page:', page, 'limit:', limit, 'skip:', skip);
-    
-    const total = await Anggaran.countDocuments(filter);
-    console.log('🔍 Total documents found:', total);
-    
-    const anggaran = await Anggaran.find(filter)
+    const total = await Pengajuan.countDocuments(filter);
+    const pengajuan = await Pengajuan.find(filter)
       .populate('pengaju', 'nama email')
+      .populate('ppabp', 'nama email')
+      .populate('userDiajukan', 'nama nip')
       .sort({ tanggalPengajuan: -1 })
       .skip(skip)
       .limit(limit);
     
-    console.log('🔍 Retrieved documents count:', anggaran.length);
-    
     const response = {
-      data: anggaran,
+      data: pengajuan,
       total,
       page,
       totalPages: Math.ceil(total / limit)
     };
     
-    console.log('🔍 Sending response with', response.data.length, 'items');
     res.json(response);
     
   } catch (err) {
-    console.error('❌ Error in getAllAnggaran:', err);
-    console.error('❌ Error stack:', err.stack);
-    
-    // Send a proper JSON error response
+    console.error('❌ Error in getAllPengajuan:', err);
     res.status(500).json({ 
-      message: 'Internal server error while fetching anggaran data',
+      message: 'Internal server error while fetching pengajuan data',
       error: process.env.NODE_ENV === 'development' ? err.message : 'Database error',
       timestamp: new Date().toISOString()
     });
@@ -155,67 +159,234 @@ exports.getAllAnggaran = async (req, res) => {
 };
 
 // Ambil detail pengajuan by ID
-exports.getAnggaranById = async (req, res) => {
+exports.getPengajuanById = async (req, res) => {
   try {
-    const anggaran = await Anggaran.findById(req.params.id).populate('pengaju', 'nama email');
-    if (!anggaran) return res.status(404).json({ message: 'Pengajuan tidak ditemukan.' });
-    res.json(anggaran);
+    const pengajuan = await Pengajuan.findById(req.params.id)
+      .populate('pengaju', 'nama email')
+      .populate('ppabp', 'nama email')
+      .populate('userDiajukan', 'nama nip');
+      
+    if (!pengajuan) {
+      return res.status(404).json({ message: 'Pengajuan tidak ditemukan.' });
+    }
+    
+    // Authorization check
+    if (req.user.role === 'user' && pengajuan.userDiajukan.toString() !== req.user.id) {
+      return res.status(403).json({ message: 'Anda tidak memiliki akses ke pengajuan ini.' });
+    }
+    
+    res.json(pengajuan);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 };
 
-// Admin meneruskan pengajuan ke bendahara
-exports.teruskanKeBendahara = async (req, res) => {
+// PPABP melakukan validasi awal
+exports.validasiPPABP = async (req, res) => {
   try {
-    const anggaran = await Anggaran.findById(req.params.id);
-    if (!anggaran) return res.status(404).json({ message: 'Pengajuan tidak ditemukan.' });
-    if (anggaran.status !== 'Menunggu Review Admin') {
-      return res.status(400).json({ message: 'Pengajuan sudah diteruskan atau sudah divalidasi.' });
+    const { status, catatan } = req.body; // status: 'Diteruskan ke Bendahara' atau 'Perlu Revisi'
+    
+    if (req.user.role !== 'ppabp') {
+      return res.status(403).json({ message: 'Hanya PPABP yang dapat melakukan validasi ini.' });
     }
-    anggaran.status = 'Diteruskan ke Bendahara';
-    anggaran.auditTrail.push({
-      aksi: 'Diteruskan ke Bendahara',
-      user: req.user ? req.user.id : null,
-      keterangan: 'Diteruskan oleh admin',
-      tanggal: new Date(),
+    
+    const pengajuan = await Pengajuan.findById(req.params.id);
+    if (!pengajuan) {
+      return res.status(404).json({ message: 'Pengajuan tidak ditemukan.' });
+    }
+    
+    if (pengajuan.status !== 'Menunggu Validasi PPABP') {
+      return res.status(400).json({ message: 'Pengajuan sudah diproses.' });
+    }
+    
+    if (pengajuan.ppabp.toString() !== req.user.id) {
+      return res.status(403).json({ message: 'Anda hanya bisa memvalidasi pengajuan yang Anda buat.' });
+    }
+    
+    pengajuan.status = status;
+    pengajuan.currentLevel = status === 'Diteruskan ke Bendahara' ? 'Bendahara' : 'PPABP';
+    pengajuan.timestamps.bendahara = status === 'Diteruskan ke Bendahara' ? new Date() : undefined;
+    
+    // Update status approval PPABP
+    pengajuan.statusApproval.ppabp = status === 'Diteruskan ke Bendahara' ? 'Disetujui' : 'Ditolak';
+    
+    // Tambah ke riwayat validasi
+    pengajuan.riwayatValidasi.push({
+      level: 'PPABP',
+      validator: req.user.id,
+      status: status === 'Diteruskan ke Bendahara' ? 'Diteruskan' : 'Revisi',
+      catatan,
+      tanggal: new Date()
     });
-    await anggaran.save();
-    // Notifikasi dummy
-    console.log(`[NOTIFIKASI] Pengajuan ${anggaran._id} diteruskan ke bendahara oleh admin ${req.user ? req.user.id : ''}`);
-    res.json(anggaran);
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-};
-
-// Validasi pengajuan oleh bendahara (setujui/tolak)
-exports.validateAnggaran = async (req, res) => {
-  try {
-    const { status, catatan } = req.body; // status: 'Disetujui'/'Ditolak'
-    const anggaran = await Anggaran.findById(req.params.id);
-    if (!anggaran) return res.status(404).json({ message: 'Pengajuan tidak ditemukan.' });
-    if (anggaran.status !== 'Diteruskan ke Bendahara') {
-      return res.status(400).json({ message: 'Pengajuan belum diteruskan oleh admin.' });
-    }
-    // Audit trail: log validasi
-    anggaran.auditTrail.push({
-      aksi: status === 'Disetujui' ? 'Disetujui' : 'Ditolak',
-      user: req.user ? req.user.id : null,
+    
+    // Audit trail
+    pengajuan.auditTrail.push({
+      aksi: status === 'Diteruskan ke Bendahara' ? 'Diteruskan ke Bendahara' : 'Perlu Revisi',
+      user: req.user.id,
       keterangan: catatan,
       tanggal: new Date(),
+      level: 'PPABP'
     });
-    // Notifikasi dummy
-    if (status === 'Disetujui') {
-      console.log(`[NOTIFIKASI] Pengajuan ${anggaran._id} disetujui oleh bendahara ${req.user ? req.user.id : ''}`);
-      anggaran.status = 'Disetujui';
-    } else if (status === 'Ditolak') {
-      console.log(`[NOTIFIKASI] Pengajuan ${anggaran._id} ditolak oleh bendahara ${req.user ? req.user.id : ''}`);
-      anggaran.status = 'Ditolak';
-      anggaran.catatanPenolakan = catatan;
+    
+    await pengajuan.save();
+    console.log(`[NOTIFIKASI] Pengajuan ${pengajuan._id} ${status} oleh PPABP ${req.user.id}`);
+    res.json(pengajuan);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// Bendahara melakukan validasi
+exports.validasiBendahara = async (req, res) => {
+  try {
+    const { status, catatan } = req.body; // status: 'Diteruskan ke PPK' atau 'Perlu Revisi'
+    
+    if (req.user.role !== 'bendahara') {
+      return res.status(403).json({ message: 'Hanya Bendahara yang dapat melakukan validasi ini.' });
     }
-    await anggaran.save();
-    res.json(anggaran);
+    
+    const pengajuan = await Pengajuan.findById(req.params.id);
+    if (!pengajuan) {
+      return res.status(404).json({ message: 'Pengajuan tidak ditemukan.' });
+    }
+    
+    if (pengajuan.status !== 'Diteruskan ke Bendahara') {
+      return res.status(400).json({ message: 'Pengajuan belum diteruskan oleh PPABP.' });
+    }
+    
+    pengajuan.status = status;
+    pengajuan.currentLevel = status === 'Diteruskan ke PPK' ? 'PPK' : 'Bendahara';
+    pengajuan.timestamps.ppk = status === 'Diteruskan ke PPK' ? new Date() : undefined;
+    
+    // Update status approval Bendahara
+    pengajuan.statusApproval.bendahara = status === 'Diteruskan ke PPK' ? 'Disetujui' : 'Ditolak';
+    
+    // Tambah ke riwayat validasi
+    pengajuan.riwayatValidasi.push({
+      level: 'Bendahara',
+      validator: req.user.id,
+      status: status === 'Diteruskan ke PPK' ? 'Diteruskan' : 'Revisi',
+      catatan,
+      tanggal: new Date()
+    });
+    
+    // Audit trail
+    pengajuan.auditTrail.push({
+      aksi: status === 'Diteruskan ke PPK' ? 'Diteruskan ke PPK' : 'Perlu Revisi',
+      user: req.user.id,
+      keterangan: catatan,
+      tanggal: new Date(),
+      level: 'Bendahara'
+    });
+    
+    await pengajuan.save();
+    console.log(`[NOTIFIKASI] Pengajuan ${pengajuan._id} ${status} oleh Bendahara ${req.user.id}`);
+    res.json(pengajuan);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// PPK melakukan validasi
+exports.validasiPPK = async (req, res) => {
+  try {
+    const { status, catatan } = req.body; // status: 'Diteruskan ke PPSPM' atau 'Revisi'
+    
+    if (req.user.role !== 'ppk') {
+      return res.status(403).json({ message: 'Hanya PPK yang dapat melakukan validasi ini.' });
+    }
+    
+    const pengajuan = await Pengajuan.findById(req.params.id);
+    if (!pengajuan) {
+      return res.status(404).json({ message: 'Pengajuan tidak ditemukan.' });
+    }
+    
+    if (pengajuan.status !== 'Diteruskan ke PPK') {
+      return res.status(400).json({ message: 'Pengajuan belum diteruskan oleh Bendahara.' });
+    }
+    
+    pengajuan.status = status;
+    pengajuan.currentLevel = status === 'Diteruskan ke PPSPM' ? 'PPSPM' : 'PPK';
+    pengajuan.timestamps.ppspm = status === 'Diteruskan ke PPSPM' ? new Date() : undefined;
+    
+    // Update status approval PPK
+    pengajuan.statusApproval.ppk = status === 'Diteruskan ke PPSPM' ? 'Disetujui' : 'Ditolak';
+    
+    // Tambah ke riwayat validasi
+    pengajuan.riwayatValidasi.push({
+      level: 'PPK',
+      validator: req.user.id,
+      status: status === 'Diteruskan ke PPSPM' ? 'Diteruskan' : 'Revisi',
+      catatan,
+      tanggal: new Date()
+    });
+    
+    // Audit trail
+    pengajuan.auditTrail.push({
+      aksi: status === 'Diteruskan ke PPSPM' ? 'Diteruskan ke PPSPM' : 'Revisi',
+      user: req.user.id,
+      keterangan: catatan,
+      tanggal: new Date(),
+      level: 'PPK'
+    });
+    
+    await pengajuan.save();
+    console.log(`[NOTIFIKASI] Pengajuan ${pengajuan._id} ${status} oleh PPK ${req.user.id}`);
+    res.json(pengajuan);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// PPSPM melakukan validasi akhir
+exports.validasiPPSPM = async (req, res) => {
+  try {
+    const { status, catatan } = req.body; // status: 'Disetujui' atau 'Ditolak'
+    
+    if (req.user.role !== 'ppspm') {
+      return res.status(403).json({ message: 'Hanya PPSPM yang dapat melakukan validasi akhir.' });
+    }
+    
+    const pengajuan = await Pengajuan.findById(req.params.id);
+    if (!pengajuan) {
+      return res.status(404).json({ message: 'Pengajuan tidak ditemukan.' });
+    }
+    
+    if (pengajuan.status !== 'Diteruskan ke PPSPM') {
+      return res.status(400).json({ message: 'Pengajuan belum diteruskan oleh PPK.' });
+    }
+    
+    pengajuan.status = status;
+    pengajuan.currentLevel = 'PPSPM';
+    
+    // Update status approval PPSPM
+    pengajuan.statusApproval.ppspm = status === 'Disetujui' ? 'Disetujui' : 'Ditolak';
+    
+    // Tambah ke riwayat validasi
+    pengajuan.riwayatValidasi.push({
+      level: 'PPSPM',
+      validator: req.user.id,
+      status: status === 'Disetujui' ? 'Disetujui' : 'Ditolak',
+      catatan,
+      tanggal: new Date()
+    });
+    
+    // Audit trail
+    pengajuan.auditTrail.push({
+      aksi: status === 'Disetujui' ? 'Disetujui' : 'Ditolak',
+      user: req.user.id,
+      keterangan: catatan,
+      tanggal: new Date(),
+      level: 'PPSPM'
+    });
+    
+    if (status === 'Ditolak') {
+      pengajuan.catatanPenolakan = catatan;
+    }
+    
+    await pengajuan.save();
+    console.log(`[NOTIFIKASI] Pengajuan ${pengajuan._id} ${status} oleh PPSPM ${req.user.id}`);
+    res.json(pengajuan);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -226,72 +397,74 @@ exports.addKomentar = async (req, res) => {
   try {
     const { isi } = req.body;
     if (!isi) return res.status(400).json({ message: 'Komentar tidak boleh kosong.' });
-    const anggaran = await Anggaran.findById(req.params.id);
-    if (!anggaran) return res.status(404).json({ message: 'Pengajuan tidak ditemukan.' });
-    anggaran.komentar.push({
-      user: req.user ? req.user.id : null,
+    
+    const pengajuan = await Pengajuan.findById(req.params.id);
+    if (!pengajuan) return res.status(404).json({ message: 'Pengajuan tidak ditemukan.' });
+    
+    // Authorization check
+    if (req.user.role === 'user' && pengajuan.userDiajukan.toString() !== req.user.id) {
+      return res.status(403).json({ message: 'Anda tidak memiliki akses ke pengajuan ini.' });
+    }
+    
+    pengajuan.komentar.push({
+      user: req.user.id,
       isi,
       tanggal: new Date(),
     });
-    // Audit trail: log komentar
-    anggaran.auditTrail.push({
+    
+    // Audit trail
+    pengajuan.auditTrail.push({
       aksi: 'Komentar',
-      user: req.user ? req.user.id : null,
+      user: req.user.id,
       keterangan: isi,
       tanggal: new Date(),
+      level: req.user.role.toUpperCase()
     });
-    await anggaran.save();
-    // Notifikasi dummy
-    console.log(`[NOTIFIKASI] Komentar baru oleh user ${req.user ? req.user.id : ''} pada pengajuan ${anggaran._id}`);
-    res.json(anggaran.komentar);
+    
+    await pengajuan.save();
+    console.log(`[NOTIFIKASI] Komentar baru oleh ${req.user.role} ${req.user.id} pada pengajuan ${pengajuan._id}`);
+    res.json(pengajuan.komentar);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 };
 
-// Rekapitulasi laporan anggaran
-exports.laporanRekap = async (req, res) => {
-  try {
-    // Total pengajuan
-    const total = await Anggaran.countDocuments();
-    // Total per kategori
-    const perKategori = await Anggaran.aggregate([
-      { $group: { _id: "$kategori", jumlah: { $sum: 1 }, totalNominal: { $sum: "$jumlah" } } }
-    ]);
-    // Total per status
-    const perStatus = await Anggaran.aggregate([
-      { $group: { _id: "$status", jumlah: { $sum: 1 }, totalNominal: { $sum: "$jumlah" } } }
-    ]);
-    // Rekap per bulan (jumlah pengajuan per bulan)
-    const perBulan = await Anggaran.aggregate([
-      { $group: {
-        _id: { $dateToString: { format: "%Y-%m", date: "$tanggalPengajuan" } },
-        jumlah: { $sum: 1 },
-        totalNominal: { $sum: "$jumlah" }
-      } },
-      { $sort: { _id: 1 } }
-    ]);
-    res.json({ total, perKategori, perStatus, perBulan });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-};
-
-// Statistik sederhana untuk dashboard
+// Statistik dashboard berdasarkan role
 exports.statistikDashboard = async (req, res) => {
   try {
-    const total = await Anggaran.countDocuments();
-    const menunggu = await Anggaran.countDocuments({ status: 'Diteruskan ke Bendahara' });
-    const disetujui = await Anggaran.countDocuments({ status: 'Disetujui' });
-    const ditolak = await Anggaran.countDocuments({ status: 'Ditolak' });
-    const totalNominal = await Anggaran.aggregate([
+    let filter = {};
+    
+    if (req.user.role === 'user') {
+      filter.userDiajukan = req.user.id;
+    } else if (req.user.role === 'ppabp') {
+      filter.ppabp = req.user.id;
+    } else if (req.user.role === 'bendahara') {
+      filter.status = { $in: ['Diteruskan ke Bendahara', 'Perlu Revisi'] };
+    } else if (req.user.role === 'ppk') {
+      filter.status = { $in: ['Diteruskan ke PPK', 'Revisi'] };
+    } else if (req.user.role === 'ppspm') {
+      filter.status = { $in: ['Diteruskan ke PPSPM'] };
+    }
+    
+    const total = await Pengajuan.countDocuments(filter);
+    const menunggu = await Pengajuan.countDocuments({ ...filter, status: 'Menunggu Validasi PPABP' });
+    const diteruskan = await Pengajuan.countDocuments({ ...filter, status: { $regex: /^Diteruskan/ } });
+    const disetujui = await Pengajuan.countDocuments({ ...filter, status: 'Disetujui' });
+    const ditolak = await Pengajuan.countDocuments({ ...filter, status: 'Ditolak' });
+    const revisi = await Pengajuan.countDocuments({ ...filter, status: { $regex: /Revisi$/ } });
+    
+    const totalNominal = await Pengajuan.aggregate([
+      { $match: filter },
       { $group: { _id: null, total: { $sum: "$jumlah" } } }
     ]);
+    
     res.json({
       total,
       menunggu,
+      diteruskan,
       disetujui,
       ditolak,
+      revisi,
       totalNominal: totalNominal[0] ? totalNominal[0].total : 0
     });
   } catch (err) {
@@ -300,133 +473,137 @@ exports.statistikDashboard = async (req, res) => {
   }
 };
 
-// Admin menolak pengajuan
-exports.tolakAnggaranOlehAdmin = async (req, res) => {
+// Rekapitulasi laporan pengajuan
+exports.laporanRekap = async (req, res) => {
   try {
-    const { catatan } = req.body;
-    const anggaran = await Anggaran.findById(req.params.id);
-    if (!anggaran) return res.status(404).json({ message: 'Pengajuan tidak ditemukan.' });
-    if (anggaran.status !== 'Menunggu Review Admin') {
-      return res.status(400).json({ message: 'Pengajuan sudah diproses.' });
+    // Hanya PPABP yang bisa akses laporan
+    if (req.user.role !== 'ppabp') {
+      return res.status(403).json({ message: 'Hanya PPABP yang dapat mengakses laporan.' });
     }
-    if (!catatan || catatan.trim() === '') {
-      return res.status(400).json({ message: 'Catatan penolakan wajib diisi.' });
-    }
-    anggaran.status = 'Ditolak';
-    anggaran.catatanPenolakan = catatan;
-    anggaran.auditTrail.push({
-      aksi: 'Ditolak oleh Admin',
-      user: req.user ? req.user.id : null,
-      keterangan: catatan,
-      tanggal: new Date(),
-    });
-    await anggaran.save();
-    res.json(anggaran);
+    
+    const filter = { ppabp: req.user.id };
+    
+    // Total pengajuan
+    const total = await Pengajuan.countDocuments(filter);
+    
+    // Total per status
+    const perStatus = await Pengajuan.aggregate([
+      { $match: filter },
+      { $group: { _id: "$status", jumlah: { $sum: 1 }, totalNominal: { $sum: "$jumlah" } } }
+    ]);
+    
+    // Rekap per bulan
+    const perBulan = await Pengajuan.aggregate([
+      { $match: filter },
+      { $group: {
+        _id: { $dateToString: { format: "%Y-%m", date: "$tanggalPengajuan" } },
+        jumlah: { $sum: 1 },
+        totalNominal: { $sum: "$jumlah" }
+      } },
+      { $sort: { _id: 1 } }
+    ]);
+    
+    res.json({ total, perStatus, perBulan });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 };
 
-// Update pengajuan anggaran
-exports.updateAnggaran = async (req, res) => {
+// Update pengajuan (hanya PPABP yang bisa update)
+exports.updatePengajuan = async (req, res) => {
   try {
-    const { kategori, judul, rincian, jumlah, detailKategori } = req.body;
-    const anggaran = await Anggaran.findById(req.params.id);
+    const { judul, rincian, jumlah, noGaji, jenisGaji } = req.body;
     
-    if (!anggaran) {
+    if (req.user.role !== 'ppabp') {
+      return res.status(403).json({ message: 'Hanya PPABP yang dapat mengubah pengajuan.' });
+    }
+    
+    const pengajuan = await Pengajuan.findById(req.params.id);
+    
+    if (!pengajuan) {
       return res.status(404).json({ message: 'Pengajuan tidak ditemukan.' });
     }
 
-    // Authorization check: user hanya bisa update miliknya sendiri, admin bisa update semua
-    if (req.user.role !== 'admin' && anggaran.pengaju.toString() !== req.user.id) {
-      return res.status(403).json({ message: 'Anda tidak memiliki akses untuk mengubah pengajuan ini.' });
+    if (pengajuan.ppabp.toString() !== req.user.id) {
+      return res.status(403).json({ message: 'Anda hanya bisa mengubah pengajuan yang Anda buat.' });
     }
 
-    // Hanya bisa update jika status masih 'Menunggu Review Admin' atau 'Diteruskan ke Bendahara'
-    if (anggaran.status !== 'Menunggu Review Admin' && anggaran.status !== 'Diteruskan ke Bendahara') {
+    // Hanya bisa update jika status masih 'Menunggu Validasi PPABP'
+    if (pengajuan.status !== 'Menunggu Validasi PPABP') {
       return res.status(400).json({ message: 'Pengajuan sudah diproses dan tidak dapat diubah.' });
     }
 
     // Update fields
-    if (kategori) anggaran.kategori = kategori;
-    if (judul) anggaran.judul = judul;
-    if (rincian) anggaran.rincian = rincian;
-    if (jumlah) anggaran.jumlah = jumlah;
-    if (detailKategori) anggaran.detailKategori = detailKategori;
+    if (judul) pengajuan.judul = judul;
+    if (rincian) pengajuan.rincian = rincian;
+    if (jumlah) pengajuan.jumlah = jumlah;
+    if (noGaji) pengajuan.noGaji = noGaji;
+    if (jenisGaji) pengajuan.jenisGaji = jenisGaji;
 
     // Add to audit trail
-    anggaran.auditTrail.push({
+    pengajuan.auditTrail.push({
       aksi: 'Diupdate',
       user: req.user.id,
-      keterangan: 'Pengajuan diperbarui',
+      keterangan: 'Pengajuan diperbarui oleh PPABP',
       tanggal: new Date(),
+      level: 'PPABP'
     });
 
-    await anggaran.save();
-    res.json(anggaran);
+    await pengajuan.save();
+    res.json(pengajuan);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 };
 
-// Delete pengajuan anggaran
-exports.deleteAnggaran = async (req, res) => {
+// Delete pengajuan (hanya PPABP yang bisa delete)
+exports.deletePengajuan = async (req, res) => {
   try {
-    const anggaran = await Anggaran.findById(req.params.id);
+    if (req.user.role !== 'ppabp') {
+      return res.status(403).json({ message: 'Hanya PPABP yang dapat menghapus pengajuan.' });
+    }
     
-    if (!anggaran) {
+    const pengajuan = await Pengajuan.findById(req.params.id);
+    
+    if (!pengajuan) {
       return res.status(404).json({ message: 'Pengajuan tidak ditemukan.' });
     }
 
-    // Authorization check: user hanya bisa delete miliknya sendiri, admin bisa delete semua
-    if (req.user.role !== 'admin' && anggaran.pengaju.toString() !== req.user.id) {
-      return res.status(403).json({ message: 'Anda tidak memiliki akses untuk menghapus pengajuan ini.' });
+    if (pengajuan.ppabp.toString() !== req.user.id) {
+      return res.status(403).json({ message: 'Anda hanya bisa menghapus pengajuan yang Anda buat.' });
     }
 
-    // Hanya bisa delete jika status masih 'Menunggu Review Admin'
-    if (anggaran.status !== 'Menunggu Review Admin') {
+    // Hanya bisa delete jika status masih 'Menunggu Validasi PPABP'
+    if (pengajuan.status !== 'Menunggu Validasi PPABP') {
       return res.status(400).json({ message: 'Pengajuan sudah diproses dan tidak dapat dihapus.' });
     }
 
-    await Anggaran.findByIdAndDelete(req.params.id);
+    await Pengajuan.findByIdAndDelete(req.params.id);
     res.json({ message: 'Pengajuan berhasil dihapus.' });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 };
 
-// Delete semua pengajuan (hanya admin)
-exports.deleteAllAnggaran = async (req, res) => {
+// Get pengajuan berdasarkan status untuk setiap role
+exports.getPengajuanByStatus = async (req, res) => {
   try {
-    const { confirm } = req.body;
+    const { status } = req.params;
+    let filter = { status };
     
-    if (!confirm || confirm !== 'HAPUS_SEMUA') {
-      return res.status(400).json({ 
-        message: 'Konfirmasi diperlukan. Kirim confirm: "HAPUS_SEMUA" untuk menghapus semua pengajuan.' 
-      });
+    // Filter berdasarkan role
+    if (req.user.role === 'user') {
+      filter.userDiajukan = req.user.id;
+    } else if (req.user.role === 'ppabp') {
+      filter.ppabp = req.user.id;
     }
-
-    // Log sebelum menghapus
-    const totalPengajuan = await Anggaran.countDocuments();
-    console.log(`[ADMIN ACTION] Admin ${req.user.id} menghapus semua pengajuan (${totalPengajuan} records)`);
-
-    // Hapus semua pengajuan
-    const result = await Anggaran.deleteMany({});
     
-    res.json({ 
-      message: `Berhasil menghapus semua pengajuan (${result.deletedCount} records)`,
-      deletedCount: result.deletedCount
-    });
-  } catch (err) {
-    console.error('Error delete all anggaran:', err);
-    res.status(500).json({ message: err.message });
-  }
-};
-
-// Ambil semua pengajuan yang menunggu review admin
-exports.getReviewAdmin = async (req, res) => {
-  try {
-    const pengajuan = await Anggaran.find({ status: 'Menunggu Review Admin' }).sort({ tanggalPengajuan: -1 });
+    const pengajuan = await Pengajuan.find(filter)
+      .populate('pengaju', 'nama email')
+      .populate('ppabp', 'nama email')
+      .populate('userDiajukan', 'nama nip')
+      .sort({ tanggalPengajuan: -1 });
+      
     res.json(pengajuan);
   } catch (err) {
     res.status(500).json({ message: err.message });

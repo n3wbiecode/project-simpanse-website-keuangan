@@ -35,7 +35,8 @@ function auth(req, res, next) {
   }
 }
 
-function isAdmin(req, res, next) {
+// Specific role middleware functions
+function isPPABP(req, res, next) {
   try {
     if (!req.user) {
       return res.status(401).json({ 
@@ -44,15 +45,15 @@ function isAdmin(req, res, next) {
       });
     }
     
-    if (req.user.role !== "admin") {
+    if (req.user.role !== "ppabp") {
       return res.status(403).json({ 
-        message: "Admin access required",
+        message: "PPABP access required",
         timestamp: new Date().toISOString()
       });
     }
     next();
   } catch (err) {
-    console.error('🔐 isAdmin middleware error:', err);
+    console.error('🔐 isPPABP middleware error:', err);
     res.status(500).json({ 
       message: "Authorization error",
       timestamp: new Date().toISOString()
@@ -78,6 +79,108 @@ function isBendahara(req, res, next) {
     next();
   } catch (err) {
     console.error('🔐 isBendahara middleware error:', err);
+    res.status(500).json({ 
+      message: "Authorization error",
+      timestamp: new Date().toISOString()
+    });
+  }
+}
+
+function isPPK(req, res, next) {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ 
+        message: "Authentication required",
+        timestamp: new Date().toISOString()
+      });
+    }
+    
+    if (req.user.role !== "ppk") {
+      return res.status(403).json({ 
+        message: "PPK access required",
+        timestamp: new Date().toISOString()
+      });
+    }
+    next();
+  } catch (err) {
+    console.error('🔐 isPPK middleware error:', err);
+    res.status(500).json({ 
+      message: "Authorization error",
+      timestamp: new Date().toISOString()
+    });
+  }
+}
+
+function isPPSPM(req, res, next) {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ 
+        message: "Authentication required",
+        timestamp: new Date().toISOString()
+      });
+    }
+    
+    if (req.user.role !== "ppspm") {
+      return res.status(403).json({ 
+        message: "PPSPM access required",
+        timestamp: new Date().toISOString()
+      });
+    }
+    next();
+  } catch (err) {
+    console.error('🔐 isPPSPM middleware error:', err);
+    res.status(500).json({ 
+      message: "Authorization error",
+      timestamp: new Date().toISOString()
+    });
+  }
+}
+
+function isUser(req, res, next) {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ 
+        message: "Authentication required",
+        timestamp: new Date().toISOString()
+      });
+    }
+    
+    if (req.user.role !== "user") {
+      return res.status(403).json({ 
+        message: "User access required",
+        timestamp: new Date().toISOString()
+      });
+    }
+    next();
+  } catch (err) {
+    console.error('🔐 isUser middleware error:', err);
+    res.status(500).json({ 
+      message: "Authorization error",
+      timestamp: new Date().toISOString()
+    });
+  }
+}
+
+// Legacy admin middleware for backward compatibility
+function isAdmin(req, res, next) {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ 
+        message: "Authentication required",
+        timestamp: new Date().toISOString()
+      });
+    }
+    
+    // Admin role is now equivalent to PPABP
+    if (req.user.role !== "ppabp") {
+      return res.status(403).json({ 
+        message: "Admin access required",
+        timestamp: new Date().toISOString()
+      });
+    }
+    next();
+  } catch (err) {
+    console.error('🔐 isAdmin middleware error:', err);
     res.status(500).json({ 
       message: "Authorization error",
       timestamp: new Date().toISOString()
@@ -120,4 +223,13 @@ function authorizeRoles(...allowedRoles) {
   };
 }
 
-module.exports = { auth, isAdmin, isBendahara, authorizeRoles };
+module.exports = { 
+  auth, 
+  isPPABP, 
+  isBendahara, 
+  isPPK, 
+  isPPSPM, 
+  isUser, 
+  isAdmin, 
+  authorizeRoles 
+};

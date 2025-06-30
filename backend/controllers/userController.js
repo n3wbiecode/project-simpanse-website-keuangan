@@ -1,12 +1,292 @@
 const User = require('../models/User');
 
+// Get user profile
 exports.getProfile = async (req, res) => {
-  const user = await User.findById(req.user.id).select('-password');
-  res.json(user);
+  try {
+    const user = await User.findById(req.user.id).select('-password');
+    if (!user) {
+      return res.status(404).json({ message: 'User tidak ditemukan.' });
+    }
+    res.json(user);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
 };
 
+// Update user profile
 exports.updateProfile = async (req, res) => {
-  const { nama, ttl, nip } = req.body;
-  const updated = await User.findByIdAndUpdate(req.user.id, { nama, ttl, nip }, { new: true });
-  res.json(updated);
+  try {
+    const { nama, ttl, nip, email, telepon, jabatan, unitKerja } = req.body;
+    const updated = await User.findByIdAndUpdate(
+      req.user.id, 
+      { 
+        nama, 
+        ttl, 
+        nip, 
+        email, 
+        telepon, 
+        jabatan, 
+        unitKerja,
+        updatedAt: new Date()
+      }, 
+      { new: true }
+    ).select('-password');
+    
+    if (!updated) {
+      return res.status(404).json({ message: 'User tidak ditemukan.' });
+    }
+    
+    res.json(updated);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// PPABP: Get all users (for creating anggaran)
+exports.getAllUsers = async (req, res) => {
+  try {
+    if (req.user.role !== 'ppabp') {
+      return res.status(403).json({ message: 'Hanya PPABP yang dapat mengakses data user.' });
+    }
+    
+    const users = await User.find({ 
+      role: 'user', 
+      isActive: true 
+    }).select('nama nip email jabatan unitKerja');
+    
+    res.json(users);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// PPABP: Pendaftaran karyawan baru (dengan field spesifik)
+exports.pendaftaranKaryawan = async (req, res) => {
+  try {
+    if (req.user.role !== 'ppabp') {
+      return res.status(403).json({ message: 'Hanya PPABP yang dapat mendaftarkan karyawan baru.' });
+    }
+    
+    const { nama, nip, ttl, username, password } = req.body;
+    
+    // Validasi required fields sesuai permintaan
+    if (!nama || !nip || !ttl || !username || !password) {
+      return res.status(400).json({ 
+        message: 'Semua field wajib diisi: nama, nip, tempat tanggal lahir, username, dan password.' 
+      });
+    }
+    
+    // Validasi format NIP (minimal 8 digit, maksimal 18 digit)
+    if (nip.length < 8 || nip.length > 18) {
+      return res.status(400).json({ 
+        message: 'NIP harus antara 8-18 digit.' 
+      });
+    }
+    
+    // Validasi password (minimal 6 karakter)
+    if (password.length < 6) {
+      return res.status(400).json({ 
+        message: 'Password minimal 6 karakter.' 
+      });
+    }
+    
+    // Validasi username (minimal 3 karakter, hanya huruf dan angka)
+    if (username.length < 3) {
+      return res.status(400).json({ 
+        message: 'Username minimal 3 karakter.' 
+      });
+    }
+    
+    if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+      return res.status(400).json({ 
+        message: 'Username hanya boleh berisi huruf, angka, dan underscore (_).' 
+      });
+    }
+    
+    // Check if username already exists
+    const existingUser = await User.findOne({ username });
+    if (existingUser) {
+      return res.status(400).json({ message: 'Username sudah digunakan.' });
+    }
+    
+    // Check if NIP already exists
+    const existingNIP = await User.findOne({ nip });
+    if (existingNIP) {
+      return res.status(400).json({ message: 'NIP sudah terdaftar.' });
+    }
+    
+    // Create new karyawan (role: user)
+    const newKaryawan = new User({
+      nama,
+      nip,
+      ttl,
+      username,
+      password, // Will be hashed by pre-save middleware
+      role: 'user',
+      isActive: true,
+      // Set default values untuk field opsional
+      email: `${username}@example.com`, // Default email
+      telepon: '-',
+      jabatan: 'Karyawan',
+      unitKerja: 'Unit Kerja'
+    });
+    
+    await newKaryawan.save();
+    
+    // Return karyawan without password
+    const karyawanResponse = newKaryawan.toObject();
+    delete karyawanResponse.password;
+    
+    console.log(`[PENDAFTARAN] Karyawan baru didaftarkan oleh PPABP ${req.user.id}: ${nama} (${username})`);
+    res.status(201).json({
+      message: 'Pendaftaran karyawan berhasil!',
+      data: karyawanResponse
+    });
+  } catch (err) {
+    console.error('Error pendaftaran karyawan:', err);
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// PPABP: Create new user/karyawan (fungsi lama untuk kompatibilitas)
+exports.createUser = async (req, res) => {
+  try {
+    if (req.user.role !== 'ppabp') {
+      return res.status(403).json({ message: 'Hanya PPABP yang dapat membuat user baru.' });
+    }
+    
+    const { nama, ttl, nip, username, password, email, telepon, jabatan, unitKerja } = req.body;
+    
+    // Validasi required fields
+    if (!nama || !username || !password) {
+      return res.status(400).json({ message: 'Nama, username, dan password wajib diisi.' });
+    }
+    
+    // Check if username already exists
+    const existingUser = await User.findOne({ username });
+    if (existingUser) {
+      return res.status(400).json({ message: 'Username sudah digunakan.' });
+    }
+    
+    // Create new user (default role: user)
+    const newUser = new User({
+      nama,
+      ttl,
+      nip,
+      username,
+      password, // Will be hashed by pre-save middleware
+      email,
+      telepon,
+      jabatan,
+      unitKerja,
+      role: 'user',
+      isActive: true
+    });
+    
+    await newUser.save();
+    
+    // Return user without password
+    const userResponse = newUser.toObject();
+    delete userResponse.password;
+    
+    console.log(`[NOTIFIKASI] User baru dibuat oleh PPABP ${req.user.id}: ${username}`);
+    res.status(201).json(userResponse);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// PPABP: Update user
+exports.updateUser = async (req, res) => {
+  try {
+    if (req.user.role !== 'ppabp') {
+      return res.status(403).json({ message: 'Hanya PPABP yang dapat mengubah data user.' });
+    }
+    
+    const { id } = req.params;
+    const { nama, ttl, nip, email, telepon, jabatan, unitKerja, isActive } = req.body;
+    
+    const user = await User.findById(id);
+    if (!user) {
+      return res.status(404).json({ message: 'User tidak ditemukan.' });
+    }
+    
+    // PPABP hanya bisa update user biasa, bukan role lain
+    if (user.role !== 'user') {
+      return res.status(403).json({ message: 'Hanya bisa mengubah data user/karyawan.' });
+    }
+    
+    const updated = await User.findByIdAndUpdate(
+      id,
+      { 
+        nama, 
+        ttl, 
+        nip, 
+        email, 
+        telepon, 
+        jabatan, 
+        unitKerja, 
+        isActive,
+        updatedAt: new Date()
+      },
+      { new: true }
+    ).select('-password');
+    
+    console.log(`[NOTIFIKASI] User ${id} diupdate oleh PPABP ${req.user.id}`);
+    res.json(updated);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// PPABP: Delete user (soft delete)
+exports.deleteUser = async (req, res) => {
+  try {
+    if (req.user.role !== 'ppabp') {
+      return res.status(403).json({ message: 'Hanya PPABP yang dapat menghapus user.' });
+    }
+    
+    const { id } = req.params;
+    
+    const user = await User.findById(id);
+    if (!user) {
+      return res.status(404).json({ message: 'User tidak ditemukan.' });
+    }
+    
+    // PPABP hanya bisa delete user biasa, bukan role lain
+    if (user.role !== 'user') {
+      return res.status(403).json({ message: 'Hanya bisa menghapus user/karyawan.' });
+    }
+    
+    // Soft delete - set isActive to false
+    await User.findByIdAndUpdate(id, { 
+      isActive: false,
+      updatedAt: new Date()
+    });
+    
+    console.log(`[NOTIFIKASI] User ${id} dihapus (soft delete) oleh PPABP ${req.user.id}`);
+    res.json({ message: 'User berhasil dihapus.' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// Get user by ID (for PPABP)
+exports.getUserById = async (req, res) => {
+  try {
+    if (req.user.role !== 'ppabp') {
+      return res.status(403).json({ message: 'Hanya PPABP yang dapat mengakses data user.' });
+    }
+    
+    const { id } = req.params;
+    const user = await User.findById(id).select('-password');
+    
+    if (!user) {
+      return res.status(404).json({ message: 'User tidak ditemukan.' });
+    }
+    
+    res.json(user);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
 };

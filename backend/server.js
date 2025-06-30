@@ -12,7 +12,7 @@ const app = express();
 const authRoutes = require("./routes/auth");
 const userRoutes = require("./routes/user");
 const pdfRoutes = require("./routes/pdf");
-const anggaranRoutes = require("./routes/anggaran");
+const pengajuanRoutes = require("./routes/pengajuan");
 
 // Import setNativeDb untuk menyimpan koneksi native GridFS
 const { setNativeDb } = require("./utils/db");
@@ -55,7 +55,7 @@ app.use((req, res, next) => {
 app.use("/api/auth", authRoutes);   // ✅ login, register, dll
 app.use("/api/user", userRoutes);   // ✅ kelola user
 app.use("/api/pdf", pdfRoutes);     // ✅ upload, list, hapus, download PDF
-app.use("/api/anggaran", anggaranRoutes); // ✅ pengajuan & validasi anggaran
+app.use("/api/pengajuan", pengajuanRoutes); // ✅ pengajuan atas nama user & validasi
 
 // Default route
 app.get("/", (req, res) => {
