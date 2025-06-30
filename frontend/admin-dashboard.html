@@ -136,6 +136,19 @@
     .table th:nth-child(4), .table td:nth-child(4) { width: 140px; }
     .table th:nth-child(5), .table td:nth-child(5) { width: 120px; }
     .table th:nth-child(6), .table td:nth-child(6) { width: 180px; }
+    
+    /* Align action buttons to the right */
+    .aksi-horizontal {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    
+    /* Ensure action column is right-aligned */
+    .table th:last-child, .table td:last-child {
+      text-align: right;
+    }
   </style>
 </head>
 <body>
