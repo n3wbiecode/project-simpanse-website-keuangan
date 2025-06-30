@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pendaftaran Karyawan - PPABP</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/sidebar.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="d-flex">
+    <!-- Sidebar -->
+    <nav class="sidebar bg-primary text-white p-3">
+      <div class="sidebar-header mb-4">
+        <img src="img/logo.png" alt="Logo" class="sidebar-logo mb-2">
+        <h4 class="mb-0">PPABP</h4>
+      </div>
+      <ul class="nav flex-column sidebar-nav">
+        <li class="nav-item mb-2">
+          <a href="dashboard-ppabp.html" class="nav-link text-white"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a>
+        </li>
+        <li class="nav-item mb-2">
+          <a href="pengajuan-ppabp.html" class="nav-link text-white"><i class="fas fa-file-upload me-2"></i>Pengajuan PDF Gaji</a>
+        </li>
+        <li class="nav-item mb-2">
+          <a href="riwayat-ppabp.html" class="nav-link text-white"><i class="fas fa-history me-2"></i>Riwayat</a>
+        </li>
+        <li class="nav-item mb-2">
+          <a href="profil-ppabp.html" class="nav-link text-white"><i class="fas fa-user me-2"></i>Profil</a>
+        </li>
+        <li class="nav-item mb-2">
+          <a href="pendaftaran-karyawan.html" class="nav-link active text-white"><i class="fas fa-user-plus me-2"></i>Pendaftaran Karyawan</a>
+        </li>
+        <li class="nav-item mt-4">
+          <a href="#" class="nav-link text-white" id="logoutBtn"><i class="fas fa-sign-out-alt me-2"></i>Logout</a>
+        </li>
+      </ul>
+    </nav>
+    <!-- Main Content -->
+    <div class="flex-grow-1 p-4">
+      <div class="container">
+        <h2 class="mb-4">Pendaftaran Karyawan/User Baru</h2>
+        <div class="card">
+          <div class="card-header bg-secondary text-white">Form Pendaftaran</div>
+          <div class="card-body">
+            <form id="formDaftar" class="row g-3">
+              <div class="col-md-6">
+                <label for="nama" class="form-label">Nama Lengkap</label>
+                <input type="text" class="form-control" id="nama" required>
+              </div>
+              <div class="col-md-6">
+                <label for="nip" class="form-label">NIP</label>
+                <input type="text" class="form-control" id="nip" required>
+              </div>
+              <div class="col-md-6">
+                <label for="ttl" class="form-label">Tempat, Tanggal Lahir</label>
+                <input type="text" class="form-control" id="ttl" required>
+              </div>
+              <div class="col-md-6">
+                <label for="username" class="form-label">Username</label>
+                <input type="text" class="form-control" id="username" required>
+              </div>
+              <div class="col-md-6">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" class="form-control" id="password" required>
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-user-plus me-2"></i>Daftarkan Karyawan</button>
+              </div>
+            </form>
+            <div id="notif" class="alert d-none mt-3" role="alert"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Proteksi role: hanya PPABP yang boleh akses
+    if (localStorage.getItem('role') !== 'ppabp') {
+      alert('Akses hanya untuk PPABP!');
+      window.location.href = 'index.html';
+    }
+    // Logout
+    document.getElementById('logoutBtn').onclick = function() {
+      localStorage.clear();
+      window.location.href = 'index.html';
+    };
+    // Submit form
+    document.getElementById('formDaftar').onsubmit = async function(e) {
+      e.preventDefault();
+      const payload = {
+        nama: document.getElementById('nama').value,
+        nip: document.getElementById('nip').value,
+        ttl: document.getElementById('ttl').value,
+        username: document.getElementById('username').value,
+        password: document.getElementById('password').value
+      };
+      const res = await fetch('https://website-keuangan.onrender.com/api/users/pendaftaran-karyawan', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('token')
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showNotif('Karyawan berhasil didaftarkan!', 'success');
+        document.getElementById('formDaftar').reset();
+      } else {
+        showNotif(data.message || 'Gagal mendaftarkan karyawan', 'danger');
+      }
+    };
+    function showNotif(msg, type) {
+      const notif = document.getElementById('notif');
+      notif.className = `alert alert-${type}`;
+      notif.textContent = msg;
+      notif.classList.remove('d-none');
+      setTimeout(() => notif.classList.add('d-none'), 4000);
+    }
+  </script>
+</body>
+</html> 

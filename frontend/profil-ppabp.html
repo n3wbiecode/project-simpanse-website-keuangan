@@ -1,14 +1,139 @@
-<title>Profil - PPABP</title>
-<nav class="sidebar-nav">
-  <a href="dashboard-ppabp.html" class="sidebar-nav-item">Dashboard</a>
-  <a href="pengajuan.html" class="sidebar-nav-item">Pengajuan</a>
-  <a href="riwayat-ppabp.html" class="sidebar-nav-item">Riwayat</a>
-  <a href="user.html" class="sidebar-nav-item">Kelola User/Karyawan</a>
-  <a href="profil-ppabp.html" class="sidebar-nav-item active">Profil</a>
-</nav>
-<script src="js/main.js"></script>
-<script>
-  if (localStorage.getItem('role') !== 'ppabp') {
-    window.location.href = 'index.html';
-  }
-</script> 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profil PPABP</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/sidebar.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="d-flex">
+    <!-- Sidebar -->
+    <nav class="sidebar bg-primary text-white p-3">
+      <div class="sidebar-header mb-4">
+        <img src="img/logo.png" alt="Logo" class="sidebar-logo mb-2">
+        <h4 class="mb-0">PPABP</h4>
+      </div>
+      <ul class="nav flex-column sidebar-nav">
+        <li class="nav-item mb-2">
+          <a href="dashboard-ppabp.html" class="nav-link text-white"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a>
+        </li>
+        <li class="nav-item mb-2">
+          <a href="pengajuan-ppabp.html" class="nav-link text-white"><i class="fas fa-file-upload me-2"></i>Pengajuan PDF Gaji</a>
+        </li>
+        <li class="nav-item mb-2">
+          <a href="riwayat-ppabp.html" class="nav-link text-white"><i class="fas fa-history me-2"></i>Riwayat</a>
+        </li>
+        <li class="nav-item mb-2">
+          <a href="profil-ppabp.html" class="nav-link active text-white"><i class="fas fa-user me-2"></i>Profil</a>
+        </li>
+        <li class="nav-item mt-4">
+          <a href="#" class="nav-link text-white" id="logoutBtn"><i class="fas fa-sign-out-alt me-2"></i>Logout</a>
+        </li>
+      </ul>
+    </nav>
+    <!-- Main Content -->
+    <div class="flex-grow-1 p-4">
+      <div class="container">
+        <h2 class="mb-4">Profil PPABP</h2>
+        <div class="card">
+          <div class="card-header bg-secondary text-white">Data Profil</div>
+          <div class="card-body">
+            <form id="formProfil" class="row g-3">
+              <div class="col-md-6">
+                <label for="editNama" class="form-label">Nama Lengkap</label>
+                <input type="text" class="form-control" id="editNama" required>
+              </div>
+              <div class="col-md-6">
+                <label for="editNIP" class="form-label">NIP</label>
+                <input type="text" class="form-control" id="editNIP" required>
+              </div>
+              <div class="col-md-6">
+                <label for="editTTL" class="form-label">Tempat, Tanggal Lahir</label>
+                <input type="text" class="form-control" id="editTTL" required>
+              </div>
+              <div class="col-md-6">
+                <label for="editUsername" class="form-label">Username</label>
+                <input type="text" class="form-control" id="editUsername" readonly>
+              </div>
+              <div class="col-md-6">
+                <label for="editPassword" class="form-label">Password Baru (opsional)</label>
+                <input type="password" class="form-control" id="editPassword" placeholder="Kosongkan jika tidak ingin mengubah">
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Simpan Perubahan</button>
+              </div>
+            </form>
+            <div id="notif" class="alert d-none mt-3" role="alert"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Proteksi role: hanya PPABP yang boleh akses
+    if (localStorage.getItem('role') !== 'ppabp') {
+      alert('Akses hanya untuk PPABP!');
+      window.location.href = 'index.html';
+    }
+    // Logout
+    document.getElementById('logoutBtn').onclick = function() {
+      localStorage.clear();
+      window.location.href = 'index.html';
+    };
+    // Load profil
+    async function loadProfil() {
+      const res = await fetch('https://website-keuangan.onrender.com/api/users/me', {
+        headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+      });
+      const data = await res.json();
+      if (res.ok) {
+        document.getElementById('editNama').value = data.nama || '';
+        document.getElementById('editNIP').value = data.nip || '';
+        document.getElementById('editTTL').value = data.ttl || '';
+        document.getElementById('editUsername').value = data.username || '';
+      } else {
+        showNotif('Gagal memuat data profil', 'danger');
+      }
+    }
+    // Submit profil
+    document.getElementById('formProfil').onsubmit = async function(e) {
+      e.preventDefault();
+      const payload = {
+        nama: document.getElementById('editNama').value,
+        nip: document.getElementById('editNIP').value,
+        ttl: document.getElementById('editTTL').value,
+      };
+      const password = document.getElementById('editPassword').value;
+      if (password) payload.password = password;
+      const res = await fetch('https://website-keuangan.onrender.com/api/users/edit', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('token')
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showNotif('Profil berhasil diperbarui', 'success');
+        loadProfil();
+      } else {
+        showNotif(data.message || 'Gagal memperbarui profil', 'danger');
+      }
+    };
+    function showNotif(msg, type) {
+      const notif = document.getElementById('notif');
+      notif.className = `alert alert-${type}`;
+      notif.textContent = msg;
+      notif.classList.remove('d-none');
+      setTimeout(() => notif.classList.add('d-none'), 4000);
+    }
+    loadProfil();
+  </script>
+</body>
+</html> 

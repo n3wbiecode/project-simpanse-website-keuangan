@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengajuan Gaji - PPABP</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/sidebar.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .status-icon { font-size: 1.2em; }
+    .status-wait { color: #ffc107; }
+    .status-yes { color: #28a745; }
+    .status-no { color: #dc3545; }
+    .select2-container { width: 100% !important; }
+  </style>
+</head>
+<body>
+  <div class="d-flex">
+    <!-- Sidebar -->
+    <nav class="sidebar bg-primary text-white p-3">
+      <div class="sidebar-header mb-4">
+        <img src="img/logo.png" alt="Logo" class="sidebar-logo mb-2">
+        <h4 class="mb-0">PPABP</h4>
+      </div>
+      <ul class="nav flex-column sidebar-nav">
+        <li class="nav-item mb-2">
+          <a href="dashboard-ppabp.html" class="nav-link text-white"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a>
+        </li>
+        <li class="nav-item mb-2">
+          <a href="pengajuan-ppabp.html" class="nav-link active text-white"><i class="fas fa-file-upload me-2"></i>Pengajuan PDF Gaji</a>
+        </li>
+        <li class="nav-item mb-2">
+          <a href="riwayat-ppabp.html" class="nav-link text-white"><i class="fas fa-history me-2"></i>Riwayat</a>
+        </li>
+        <li class="nav-item mb-2">
+          <a href="profil-ppabp.html" class="nav-link text-white"><i class="fas fa-user me-2"></i>Profil</a>
+        </li>
+        <li class="nav-item mt-4">
+          <a href="#" class="nav-link text-white" id="logoutBtn"><i class="fas fa-sign-out-alt me-2"></i>Logout</a>
+        </li>
+      </ul>
+    </nav>
+    <!-- Main Content -->
+    <div class="flex-grow-1 p-4">
+      <div class="container">
+        <h2 class="mb-4">Upload PDF Gaji Atas Nama User/Karyawan</h2>
+        <div class="card mb-4">
+          <div class="card-header bg-primary text-white">Form Pengajuan PDF Gaji</div>
+          <div class="card-body">
+            <form id="formPengajuan" enctype="multipart/form-data">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label for="userSelect" class="form-label">Nama User/Karyawan *</label>
+                  <select id="userSelect" class="form-select" required></select>
+                </div>
+                <div class="col-md-6">
+                  <label for="noGaji" class="form-label">No Gaji (Otomatis)</label>
+                  <input type="text" id="noGaji" class="form-control" readonly>
+                </div>
+                <div class="col-md-4">
+                  <label for="tanggalHari" class="form-label">Hari</label>
+                  <select id="tanggalHari" class="form-select" required></select>
+                </div>
+                <div class="col-md-4">
+                  <label for="tanggalBulan" class="form-label">Bulan</label>
+                  <select id="tanggalBulan" class="form-select" required></select>
+                </div>
+                <div class="col-md-4">
+                  <label for="tanggalTahun" class="form-label">Tahun</label>
+                  <select id="tanggalTahun" class="form-select" required></select>
+                </div>
+                <div class="col-md-6">
+                  <label for="jenisGaji" class="form-label">Jenis Gaji *</label>
+                  <select id="jenisGaji" class="form-select" required>
+                    <option value="">Pilih Jenis Gaji</option>
+                    <option value="Slip Gaji Rutin">Slip Gaji Rutin</option>
+                    <option value="Syarat Pengajuan Pinjaman Bank">Syarat Pengajuan Pinjaman Bank</option>
+                    <option value="Syarat BPJS">Syarat BPJS</option>
+                    <option value="Riwayat Penghasilan">Riwayat Penghasilan</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label for="pdfFile" class="form-label">Upload PDF *</label>
+                  <input type="file" id="pdfFile" class="form-control" accept="application/pdf" required>
+                </div>
+              </div>
+              <div class="mt-4">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-upload me-2"></i>Upload PDF</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header bg-secondary text-white">Daftar Pengajuan PDF Gaji</div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-striped mb-0" id="tabelPengajuan">
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>Nama User</th>
+                    <th>No Gaji</th>
+                    <th>Jenis Gaji</th>
+                    <th>Tanggal</th>
+                    <th>PDF</th>
+                    <th>PPABP</th>
+                    <th>Bendahara</th>
+                    <th>PPK</th>
+                    <th>PPSPM</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Data via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div id="notif" class="alert d-none mt-3" role="alert"></div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
+  <script>
+    // Proteksi role: hanya PPABP yang boleh akses
+    if (localStorage.getItem('role') !== 'ppabp') {
+      alert('Akses hanya untuk PPABP!');
+      window.location.href = 'index.html';
+    }
+    // Logout
+    document.getElementById('logoutBtn').onclick = function() {
+      localStorage.clear();
+      window.location.href = 'index.html';
+    };
+    // Inisialisasi tanggal
+    const hariSelect = document.getElementById('tanggalHari');
+    const bulanSelect = document.getElementById('tanggalBulan');
+    const tahunSelect = document.getElementById('tanggalTahun');
+    for (let i = 1; i <= 31; i++) hariSelect.innerHTML += `<option value="${i.toString().padStart(2,'0')}">${i}</option>`;
+    for (let i = 1; i <= 12; i++) bulanSelect.innerHTML += `<option value="${i.toString().padStart(2,'0')}">${i}</option>`;
+    const yearNow = new Date().getFullYear();
+    for (let i = yearNow; i >= yearNow-10; i--) tahunSelect.innerHTML += `<option value="${i}">${i}</option>`;
+    // Inisialisasi select2 user
+    $(function() {
+      $('#userSelect').select2({
+        placeholder: 'Cari nama user/karyawan',
+        ajax: {
+          url: 'https://website-keuangan.onrender.com/api/users/all',
+          headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') },
+          dataType: 'json',
+          delay: 250,
+          processResults: function (data) {
+            return {
+              results: data.map(u => ({ id: u._id, text: u.nama + ' (' + u.nip + ')' }))
+            };
+          },
+          cache: true
+        },
+        minimumInputLength: 1
+      });
+    });
+    // No Gaji otomatis (berdasarkan waktu + user)
+    $('#userSelect').on('select2:select', function(e) {
+      const userId = e.params.data.id;
+      const tgl = `${tahunSelect.value}-${bulanSelect.value}-${hariSelect.value}`;
+      document.getElementById('noGaji').value = userId.substring(0,4) + tgl.replace(/-/g,'');
+    });
+    [hariSelect, bulanSelect, tahunSelect].forEach(sel => sel.onchange = function() {
+      const userId = $('#userSelect').val();
+      if (userId) {
+        const tgl = `${tahunSelect.value}-${bulanSelect.value}-${hariSelect.value}`;
+        document.getElementById('noGaji').value = userId.substring(0,4) + tgl.replace(/-/g,'');
+      }
+    });
+    // Submit form
+    document.getElementById('formPengajuan').onsubmit = async function(e) {
+      e.preventDefault();
+      const userId = $('#userSelect').val();
+      const noGaji = document.getElementById('noGaji').value;
+      const jenisGaji = document.getElementById('jenisGaji').value;
+      const hari = hariSelect.value, bulan = bulanSelect.value, tahun = tahunSelect.value;
+      const tanggalUpload = `${hari}/${bulan}/${tahun}`;
+      const file = document.getElementById('pdfFile').files[0];
+      if (!userId || !noGaji || !jenisGaji || !file) {
+        showNotif('Semua field wajib diisi!', 'danger');
+        return;
+      }
+      const formData = new FormData();
+      formData.append('userId', userId);
+      formData.append('noGaji', noGaji);
+      formData.append('jenisGaji', jenisGaji);
+      formData.append('tanggalUpload', tanggalUpload);
+      formData.append('file', file);
+      try {
+        const res = await fetch('https://website-keuangan.onrender.com/api/pdf/upload', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') },
+          body: formData
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showNotif('PDF berhasil diupload!', 'success');
+          document.getElementById('formPengajuan').reset();
+          $('#userSelect').val(null).trigger('change');
+          loadPDFs();
+        } else {
+          showNotif(data.message || 'Gagal upload PDF', 'danger');
+        }
+      } catch (err) {
+        showNotif('Koneksi gagal', 'danger');
+      }
+    };
+    // Load tabel PDF
+    async function loadPDFs() {
+      const res = await fetch('https://website-keuangan.onrender.com/api/pdf', {
+        headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+      });
+      const data = await res.json();
+      const tbody = document.querySelector('#tabelPengajuan tbody');
+      tbody.innerHTML = '';
+      data.forEach((pdf, idx) => {
+        const tgl = new Date(pdf.tanggalUpload);
+        const tglStr = tgl.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        tbody.innerHTML += `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${pdf.user?.nama || '-'}</td>
+            <td>${pdf.noGaji || '-'}</td>
+            <td>${pdf.jenisGaji || '-'}</td>
+            <td>${tglStr}</td>
+            <td><a href="https://website-keuangan.onrender.com/api/pdf/files/${pdf.file}" target="_blank" class="btn btn-sm btn-secondary">Lihat PDF</a></td>
+            <td>${statusIcon(pdf.statusApproval?.ppabp)}</td>
+            <td>${statusIcon(pdf.statusApproval?.bendahara)}</td>
+            <td>${statusIcon(pdf.statusApproval?.ppk)}</td>
+            <td>${statusIcon(pdf.statusApproval?.ppspm)}</td>
+          </tr>
+        `;
+      });
+    }
+    function statusIcon(status) {
+      if (status === 'Disetujui') return '<span class="status-icon status-yes">✔️</span>';
+      if (status === 'Ditolak') return '<span class="status-icon status-no">❌</span>';
+      return '<span class="status-icon status-wait">⏳</span>';
+    }
+    function showNotif(msg, type) {
+      const notif = document.getElementById('notif');
+      notif.className = `alert alert-${type}`;
+      notif.textContent = msg;
+      notif.classList.remove('d-none');
+      setTimeout(() => notif.classList.add('d-none'), 4000);
+    }
+    loadPDFs();
+  </script>
+</body>
+</html> 

@@ -30,4 +30,13 @@ router.put("/:id", auth, isPPABP, userController.updateUser);
 // PPABP: Delete user (soft delete)
 router.delete("/:id", auth, isPPABP, userController.deleteUser);
 
+// Endpoint untuk cek ketersediaan username
+router.get('/check-username', async (req, res) => {
+  const { username } = req.query;
+  if (!username) return res.status(400).json({ available: false, message: 'Username wajib diisi.' });
+  const existing = await require('../models/User').findOne({ username });
+  if (existing) return res.json({ available: false });
+  res.json({ available: true });
+});
+
 module.exports = router;
