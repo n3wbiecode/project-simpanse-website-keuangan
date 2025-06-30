@@ -3,11 +3,11 @@ const User = require('../models/User');
 // Get user profile
 exports.getProfile = async (req, res) => {
   try {
-    const user = await User.findById(req.user.id).select('-password');
+  const user = await User.findById(req.user.id).select('-password');
     if (!user) {
       return res.status(404).json({ message: 'User tidak ditemukan.' });
     }
-    res.json(user);
+  res.json(user);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -233,7 +233,7 @@ exports.updateUser = async (req, res) => {
     ).select('-password');
     
     console.log(`[NOTIFIKASI] User ${id} diupdate oleh PPABP ${req.user.id}`);
-    res.json(updated);
+  res.json(updated);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

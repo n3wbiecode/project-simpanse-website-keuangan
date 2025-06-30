@@ -608,4 +608,22 @@ exports.getPengajuanByStatus = async (req, res) => {
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
+};
+
+// Ambil opsi jenis gaji (untuk dropdown/select)
+exports.getJenisGajiOptions = async (req, res) => {
+  try {
+    const jenisGajiOptions = [
+      'Slip Gaji Rutin',
+      'Syarat Pengajuan Pinjaman Bank',
+      'Syarat BPJS',
+      'Riwayat Penghasilan'
+    ];
+    res.json({
+      options: jenisGajiOptions,
+      message: 'Opsi jenis gaji berhasil diambil'
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
 }; 
