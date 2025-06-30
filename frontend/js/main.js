@@ -75,9 +75,17 @@ async function handleLogin(event) {
     
     // Redirect sesuai role
     if (data.role === 'bendahara') {
-      window.location.href = 'bendahara-dashboard.html';
-    } else {
+      window.location.href = 'dashboard-bendahara.html';
+    } else if (data.role === 'ppabp') {
       window.location.href = 'dashboard-ppabp.html';
+    } else if (data.role === 'ppk') {
+      window.location.href = 'dashboard-ppk.html';
+    } else if (data.role === 'ppspm') {
+      window.location.href = 'dashboard-ppspm.html';
+    } else if (data.role === 'user') {
+      window.location.href = 'dashboard-user.html';
+    } else {
+      alert('Role tidak dikenali. Hubungi admin.');
     }
   } catch (err) {
     alert('Login gagal: ' + err.message);
