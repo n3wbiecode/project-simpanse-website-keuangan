@@ -57,7 +57,7 @@ async function loadReviewData() {
         <td>${item.kategori}</td>
         <td>${item.judul}</td>
         <td>Rp ${item.jumlah.toLocaleString('id-ID')}</td>
-        <td><span class="badge bg-warning">${item.status}</span></td>
+        <td><span class="status-label">${item.status}</span></td>
         <td>
           <div class="aksi-horizontal">
             <button class="btn-aksi btn-edit" onclick="editPengajuan('${item._id}')">
