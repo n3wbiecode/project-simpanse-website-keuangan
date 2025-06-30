@@ -37,4 +37,13 @@
   if (localStorage.getItem('role') !== 'user') {
     window.location.href = 'index.html';
   }
+  // Tambahkan fungsi logout agar tombol sidebar-logout berfungsi
+  function logout() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('role');
+    localStorage.removeItem('userId');
+    localStorage.removeItem('username');
+    localStorage.removeItem('nama');
+    window.location.href = 'index.html';
+  }
 </script> 
