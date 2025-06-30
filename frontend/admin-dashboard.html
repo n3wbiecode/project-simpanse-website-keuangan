@@ -145,9 +145,13 @@
       flex-wrap: wrap;
     }
     
-    /* Ensure action column is right-aligned */
-    .table th:last-child, .table td:last-child {
+    /* Ensure action column header is centered but content is right-aligned */
+    .table th:last-child {
+      text-align: center;
+    }
+    .table td:last-child {
       text-align: right;
+      padding-right: 1rem;
     }
   </style>
 </head>
