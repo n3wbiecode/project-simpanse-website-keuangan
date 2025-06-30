@@ -61,6 +61,7 @@
               <div class="col-md-6">
                 <label for="username" class="form-label">Username</label>
                 <input type="text" class="form-control" id="username" required>
+                <div id="usernameFeedback" class="form-text text-danger d-none">Username sudah terdaftar!</div>
               </div>
               <div class="col-md-6">
                 <label for="password" class="form-label">Password</label>
@@ -72,6 +73,79 @@
             </form>
             <div id="notif" class="alert d-none mt-3" role="alert"></div>
           </div>
+        </div>
+        <div class="card mt-4">
+          <div class="card-header bg-secondary text-white">Daftar User/Karyawan Terdaftar</div>
+          <div class="card-body">
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <input type="text" id="searchUser" class="form-control" placeholder="Cari nama atau NIP...">
+              </div>
+              <div class="col-md-4">
+                <select id="filterRole" class="form-select">
+                  <option value="">Semua Role</option>
+                  <option value="user">User/Karyawan</option>
+                  <option value="ppabp">PPABP</option>
+                  <option value="bendahara">Bendahara</option>
+                  <option value="ppk">PPK</option>
+                  <option value="ppspm">PPSPM</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-striped mb-0" id="tabelUser">
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>Nama</th>
+                    <th>NIP</th>
+                    <th>TTL</th>
+                    <th>Username</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Data via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal fade" id="modalEditUser" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Edit User/Karyawan</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="formEditUser">
+            <input type="hidden" id="editUserId">
+            <div class="mb-3">
+              <label for="editNama" class="form-label">Nama Lengkap</label>
+              <input type="text" class="form-control" id="editNama" required>
+            </div>
+            <div class="mb-3">
+              <label for="editNIP" class="form-label">NIP</label>
+              <input type="text" class="form-control" id="editNIP" required>
+            </div>
+            <div class="mb-3">
+              <label for="editTTL" class="form-label">Tempat, Tanggal Lahir</label>
+              <input type="text" class="form-control" id="editTTL" required>
+            </div>
+            <div class="mb-3">
+              <label for="editUsername" class="form-label">Username</label>
+              <input type="text" class="form-control" id="editUsername" readonly>
+            </div>
+            <div class="mb-3">
+              <label for="editPassword" class="form-label">Password Baru (opsional)</label>
+              <input type="password" class="form-control" id="editPassword" placeholder="Kosongkan jika tidak ingin mengubah">
+            </div>
+            <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+          </form>
         </div>
       </div>
     </div>
@@ -88,9 +162,35 @@
       localStorage.clear();
       window.location.href = 'index.html';
     };
+    // Username availability check
+    const usernameInput = document.getElementById('username');
+    const usernameFeedback = document.getElementById('usernameFeedback');
+    const submitBtn = document.querySelector('#formDaftar button[type="submit"]');
+    let usernameAvailable = true;
+    usernameInput.addEventListener('input', async function() {
+      const val = usernameInput.value.trim();
+      if (val.length < 3) {
+        usernameFeedback.classList.add('d-none');
+        submitBtn.disabled = false;
+        usernameAvailable = true;
+        return;
+      }
+      const res = await fetch(`https://website-keuangan.onrender.com/api/users/check-username?username=${encodeURIComponent(val)}`);
+      const data = await res.json();
+      if (!data.available) {
+        usernameFeedback.classList.remove('d-none');
+        submitBtn.disabled = true;
+        usernameAvailable = false;
+      } else {
+        usernameFeedback.classList.add('d-none');
+        submitBtn.disabled = false;
+        usernameAvailable = true;
+      }
+    });
     // Submit form
     document.getElementById('formDaftar').onsubmit = async function(e) {
       e.preventDefault();
+      if (!usernameAvailable) return;
       const payload = {
         nama: document.getElementById('nama').value,
         nip: document.getElementById('nip').value,
@@ -121,6 +221,114 @@
       notif.classList.remove('d-none');
       setTimeout(() => notif.classList.add('d-none'), 4000);
     }
+    // Load & search user table
+    let allUsers = [];
+    async function loadAllUsers() {
+      const res = await fetch('https://website-keuangan.onrender.com/api/users/all', {
+        headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+      });
+      allUsers = await res.json();
+      renderUserTable();
+    }
+    function renderUserTable() {
+      const search = document.getElementById('searchUser').value.trim().toLowerCase();
+      const role = document.getElementById('filterRole').value;
+      const tbody = document.querySelector('#tabelUser tbody');
+      tbody.innerHTML = '';
+      let idx = 1;
+      allUsers.filter(u =>
+        (!search || u.nama?.toLowerCase().includes(search) || u.nip?.toLowerCase().includes(search)) &&
+        (!role || u.role === role)
+      ).forEach(u => {
+        tbody.innerHTML += `<tr>
+          <td>${idx++}</td>
+          <td>${u.nama || '-'}</td>
+          <td>${u.nip || '-'}</td>
+          <td>${u.ttl || '-'}</td>
+          <td>${u.username || '-'}</td>
+          <td>
+            <button class='btn btn-sm btn-warning me-1' onclick='editUser("${u._id}")'>Edit</button>
+            <button class='btn btn-sm btn-danger me-1' onclick='hapusUser("${u._id}")'>Hapus</button>
+            <button class='btn btn-sm btn-secondary' onclick='resetPasswordUser("${u._id}")'>Reset Password</button>
+          </td>
+        </tr>`;
+      });
+    }
+    document.getElementById('searchUser').oninput = renderUserTable;
+    document.getElementById('filterRole').onchange = renderUserTable;
+    loadAllUsers();
+    // Edit user logic
+    window.editUser = function(id) {
+      const user = allUsers.find(u => u._id === id);
+      if (!user) return;
+      document.getElementById('editUserId').value = user._id;
+      document.getElementById('editNama').value = user.nama || '';
+      document.getElementById('editNIP').value = user.nip || '';
+      document.getElementById('editTTL').value = user.ttl || '';
+      document.getElementById('editUsername').value = user.username || '';
+      document.getElementById('editPassword').value = '';
+      new bootstrap.Modal(document.getElementById('modalEditUser')).show();
+    };
+    document.getElementById('formEditUser').onsubmit = async function(e) {
+      e.preventDefault();
+      const id = document.getElementById('editUserId').value;
+      const payload = {
+        nama: document.getElementById('editNama').value,
+        nip: document.getElementById('editNIP').value,
+        ttl: document.getElementById('editTTL').value
+      };
+      const password = document.getElementById('editPassword').value;
+      if (password) payload.password = password;
+      const res = await fetch(`https://website-keuangan.onrender.com/api/users/${id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('token')
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showNotif('User berhasil diupdate', 'success');
+        loadAllUsers();
+        bootstrap.Modal.getInstance(document.getElementById('modalEditUser')).hide();
+      } else {
+        showNotif(data.message || 'Gagal update user', 'danger');
+      }
+    };
+    // Hapus user logic
+    window.hapusUser = async function(id) {
+      if (!confirm('Yakin ingin menghapus user ini?')) return;
+      const res = await fetch(`https://website-keuangan.onrender.com/api/users/${id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showNotif('User berhasil dihapus', 'success');
+        loadAllUsers();
+      } else {
+        showNotif(data.message || 'Gagal menghapus user', 'danger');
+      }
+    };
+    window.resetPasswordUser = async function(id) {
+      const newPass = prompt('Masukkan password baru untuk user ini:');
+      if (!newPass) return;
+      const res = await fetch(`https://website-keuangan.onrender.com/api/users/${id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('token')
+        },
+        body: JSON.stringify({ password: newPass })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showNotif('Password berhasil direset', 'success');
+      } else {
+        showNotif(data.message || 'Gagal reset password', 'danger');
+      }
+    };
   </script>
 </body>
 </html> 
