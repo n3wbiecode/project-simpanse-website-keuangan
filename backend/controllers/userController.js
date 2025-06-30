@@ -49,11 +49,15 @@ exports.getAllUsers = async (req, res) => {
       return res.status(403).json({ message: 'Hanya PPABP yang dapat mengakses data user.' });
     }
     
-    const users = await User.find({ 
-      role: 'user', 
-      isActive: true 
-    }).select('nama nip email jabatan unitKerja');
-    
+    const { term } = req.query;
+    let filter = { role: 'user', isActive: true };
+    if (term) {
+      filter.$or = [
+        { nama: { $regex: term, $options: 'i' } },
+        { nip: { $regex: term, $options: 'i' } }
+      ];
+    }
+    const users = await User.find(filter).select('nama nip email jabatan unitKerja');
     res.json(users);
   } catch (err) {
     res.status(500).json({ message: err.message });
