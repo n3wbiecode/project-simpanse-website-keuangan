@@ -36,76 +36,66 @@
       </ul>
     </nav>
     <!-- Main Content -->
-    <div class="flex-grow-1 p-4">
-      <div class="container">
+    <div class="flex-grow-1 p-4 main-content">
+      <div class="container-fluid p-0">
         <h2 class="mb-4">Pendaftaran Karyawan/User Baru</h2>
-        <div class="card">
-          <div class="card-header bg-secondary text-white">Form Pendaftaran</div>
-          <div class="card-body">
-            <form id="formDaftar" class="row g-3">
-              <div class="col-md-6">
-                <label for="nama" class="form-label">Nama Lengkap</label>
-                <input type="text" class="form-control" id="nama" required>
-              </div>
-              <div class="col-md-6">
-                <label for="nip" class="form-label">NIP</label>
-                <input type="text" class="form-control" id="nip" required>
-              </div>
-              <div class="col-md-6">
-                <label for="ttl" class="form-label">Tempat, Tanggal Lahir</label>
-                <input type="text" class="form-control" id="ttl" required>
-              </div>
-              <div class="col-md-6">
-                <label for="username" class="form-label">Username</label>
-                <input type="text" class="form-control" id="username" required>
-                <div id="usernameFeedback" class="form-text text-danger d-none">Username sudah terdaftar!</div>
-              </div>
-              <div class="col-md-6">
-                <label for="password" class="form-label">Password</label>
-                <input type="password" class="form-control" id="password" required>
-              </div>
-              <div class="col-12">
-                <button type="submit" class="btn btn-primary"><i class="fas fa-user-plus me-2"></i>Daftarkan Karyawan</button>
-              </div>
-            </form>
-            <div id="notif" class="alert d-none mt-3" role="alert"></div>
-          </div>
+        <div class="bg-light p-4 mb-4 rounded shadow-sm">
+          <form id="formDaftar" class="row g-3">
+            <div class="col-md-6">
+              <label for="nama" class="form-label">Nama Lengkap</label>
+              <input type="text" class="form-control" id="nama" required>
+            </div>
+            <div class="col-md-6">
+              <label for="nip" class="form-label">NIP</label>
+              <input type="text" class="form-control" id="nip" required>
+            </div>
+            <div class="col-md-6">
+              <label for="ttl" class="form-label">Tempat, Tanggal Lahir</label>
+              <input type="text" class="form-control" id="ttl" required>
+            </div>
+            <div class="col-md-6">
+              <label for="username" class="form-label">Username</label>
+              <input type="text" class="form-control" id="username" required>
+              <div id="usernameFeedback" class="form-text text-danger d-none">Username sudah terdaftar!</div>
+            </div>
+            <div class="col-md-6">
+              <label for="password" class="form-label">Password</label>
+              <input type="password" class="form-control" id="password" required>
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-primary"><i class="fas fa-user-plus me-2"></i>Daftarkan Karyawan</button>
+            </div>
+          </form>
+          <div id="notif" class="alert d-none mt-3" role="alert"></div>
         </div>
-        <div class="card mt-4">
-          <div class="card-header bg-secondary text-white">Daftar User/Karyawan Terdaftar</div>
-          <div class="card-body">
-            <div class="row mb-3">
-              <div class="col-md-6">
-                <input type="text" id="searchUser" class="form-control" placeholder="Cari nama atau NIP...">
-              </div>
-              <div class="col-md-4">
-                <select id="filterRole" class="form-select">
-                  <option value="">Semua Role</option>
-                  <option value="user">User/Karyawan</option>
-                  <option value="ppabp">PPABP</option>
-                  <option value="bendahara">Bendahara</option>
-                  <option value="ppk">PPK</option>
-                  <option value="ppspm">PPSPM</option>
-                </select>
-              </div>
-            </div>
-            <div class="table-responsive">
-              <table class="table table-striped mb-0" id="tabelUser">
-                <thead>
-                  <tr>
-                    <th>No</th>
-                    <th>Nama</th>
-                    <th>NIP</th>
-                    <th>TTL</th>
-                    <th>Username</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <!-- Data via JS -->
-                </tbody>
-              </table>
-            </div>
+        <div class="bg-white p-4 rounded shadow-sm">
+          <div class="d-flex flex-wrap mb-3 gap-3">
+            <input type="text" id="searchUser" class="form-control w-auto flex-grow-1" placeholder="Cari nama atau NIP...">
+            <select id="filterRole" class="form-select w-auto">
+              <option value="">Semua Role</option>
+              <option value="user">User/Karyawan</option>
+              <option value="ppabp">PPABP</option>
+              <option value="bendahara">Bendahara</option>
+              <option value="ppk">PPK</option>
+              <option value="ppspm">PPSPM</option>
+            </select>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-striped mb-0" id="tabelUser">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Nama</th>
+                  <th>NIP</th>
+                  <th>TTL</th>
+                  <th>Username</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Data via JS -->
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
