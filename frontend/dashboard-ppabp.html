@@ -42,6 +42,20 @@
         <div class="alert alert-info">
           Anda login sebagai <b>PPABP</b>. Silakan gunakan menu di samping untuk mengelola pengajuan, melihat riwayat, atau memperbarui profil Anda.
         </div>
+        <div id="statsRow" class="row mb-4">
+          <div class="col-md-4">
+            <div class="bg-white rounded shadow-sm p-3 mb-2">
+              <div class="fw-bold text-primary mb-1">Total User Terdaftar</div>
+              <div id="statTotalUser" class="fs-2">-</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="bg-white rounded shadow-sm p-3 mb-2">
+              <div class="fw-bold text-success mb-1">Total PDF Diupload</div>
+              <div id="statTotalPDF" class="fs-2">-</div>
+            </div>
+          </div>
+        </div>
         <div class="row mt-4">
           <div class="col-12 mb-4">
             <a href="pengajuan-ppabp.html" class="btn btn-primary btn-lg me-2"><i class="fas fa-file-upload me-2"></i>Pengajuan PDF Gaji</a>
@@ -63,6 +77,15 @@
     // Tampilkan nama user jika ada
     const nama = localStorage.getItem('nama');
     if (nama) document.getElementById('namaUser').textContent = nama;
+    // Fetch statistik dashboard
+    fetch('https://website-keuangan.onrender.com/api/users/dashboard-stats', {
+      headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+    })
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById('statTotalUser').textContent = data.totalUser ?? '-';
+        document.getElementById('statTotalPDF').textContent = data.totalPDF ?? '-';
+      });
     // Logout
     document.getElementById('logoutBtn').onclick = function() {
       localStorage.clear();
