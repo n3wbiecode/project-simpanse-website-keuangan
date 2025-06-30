@@ -1,0 +1,13 @@
+<title>Profil - PPK</title>
+<nav class="sidebar-nav">
+  <a href="dashboard-ppk.html" class="sidebar-nav-item">Dashboard</a>
+  <a href="pengajuan.html" class="sidebar-nav-item">Validasi Pengajuan</a>
+  <a href="riwayat-ppk.html" class="sidebar-nav-item">Riwayat</a>
+  <a href="profil-ppk.html" class="sidebar-nav-item active">Profil</a>
+</nav>
+<script src="js/main.js"></script>
+<script>
+  if (localStorage.getItem('role') !== 'ppk') {
+    window.location.href = 'index.html';
+  }
+</script> 

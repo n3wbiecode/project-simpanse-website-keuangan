@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pengajuan Anggaran - Sistem Keuangan</title>
+  <title>Pengajuan Atas Nama User/Karyawan - PPABP</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <link href="css/sidebar.css" rel="stylesheet">
@@ -127,22 +127,11 @@
     </div>
     
     <nav class="sidebar-nav">
-      <a href="dashboard.html" class="sidebar-nav-item" id="dashboardLink">
-        <i class="fas fa-tachometer-alt"></i>
-        Dashboard
-      </a>
-      <a href="pengajuan.html" class="sidebar-nav-item active">
-        <i class="fas fa-file-alt"></i>
-        Pengajuan
-      </a>
-      <a href="riwayat.html" class="sidebar-nav-item">
-        <i class="fas fa-history"></i>
-        Riwayat
-      </a>
-      <a href="user.html" class="sidebar-nav-item">
-        <i class="fas fa-user"></i>
-        Profil
-      </a>
+      <a href="dashboard-ppabp.html" class="sidebar-nav-item">Dashboard</a>
+      <a href="pengajuan.html" class="sidebar-nav-item active">Pengajuan Atas Nama User/Karyawan</a>
+      <a href="riwayat-ppabp.html" class="sidebar-nav-item">Riwayat</a>
+      <a href="user.html" class="sidebar-nav-item">Kelola User/Karyawan</a>
+      <a href="profil-ppabp.html" class="sidebar-nav-item">Profil</a>
     </nav>
     
     <div class="sidebar-footer">
@@ -165,14 +154,14 @@
   <div class="main-content">
     <div class="main-container">
       <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>Pengajuan Anggaran</h2>
+        <h2>Pengajuan Atas Nama User/Karyawan</h2>
         <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tambahPengajuanModal">
-          <i class="fas fa-plus"></i> Tambah Pengajuan
+          <i class="fas fa-plus"></i> Tambah Pengajuan Atas Nama User/Karyawan
         </button>
       </div>
 
       <div class="card">
-        <div class="card-header">Daftar Pengajuan</div>
+        <div class="card-header">Daftar Pengajuan Atas Nama User/Karyawan</div>
         <div class="card-body p-0">
           <div class="table-responsive">
             <table class="table table-striped mb-0" id="tabelPengajuan">
@@ -199,12 +188,12 @@
   </div>
 
   <!-- Modal Tambah Pengajuan -->
-  <div class="modal fade" id="tambahPengajuanModal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
+  <div class="modal fade" id="tambahPengajuanModal" tabindex="-1" aria-labelledby="tambahPengajuanModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title">Tambah Pengajuan Baru</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          <h5 class="modal-title" id="tambahPengajuanModalLabel">Tambah Pengajuan Atas Nama User/Karyawan</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
           <form id="tambahPengajuanForm">
@@ -320,9 +309,13 @@
 
   <script src="js/pengajuan.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/main.js"></script>
   <script>
     function logout() {
       localStorage.clear();
+      window.location.href = 'index.html';
+    }
+    if (localStorage.getItem('role') !== 'ppabp') {
       window.location.href = 'index.html';
     }
   </script>

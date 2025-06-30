@@ -74,12 +74,10 @@ async function handleLogin(event) {
     });
     
     // Redirect sesuai role
-    if (data.role === 'admin') {
-      window.location.href = 'admin-dashboard.html';
-    } else if (data.role === 'bendahara') {
+    if (data.role === 'bendahara') {
       window.location.href = 'bendahara-dashboard.html';
     } else {
-      window.location.href = 'dashboard.html';
+      window.location.href = 'dashboard-ppabp.html';
     }
   } catch (err) {
     alert('Login gagal: ' + err.message);
@@ -129,7 +127,7 @@ async function handleUserEdit(e) {
   const data = await res.json();
   if (res.ok) {
     alert("Data berhasil diperbarui");
-    window.location.href = "dashboard.html";
+    window.location.href = "dashboard-ppabp.html";
   } else {
     alert(data.message || "Gagal memperbarui");
   }

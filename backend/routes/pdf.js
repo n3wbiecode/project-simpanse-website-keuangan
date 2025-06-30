@@ -1,7 +1,7 @@
 const express = require("express");
 const multer = require("multer");
 const GridFsStorage = require("multer-gridfs-storage");
-const { auth, isAdmin } = require("../middleware/auth");
+const { auth, isPPABPOnly } = require("../middleware/auth");
 const pdfController = require("../controllers/pdfController");
 const { setNativeDb } = require("../utils/db");
 const router = express.Router();
@@ -37,22 +37,22 @@ const upload = multer({ storage });
 // ✅ Endpoint Upload PDF
 router.post("/upload", auth, upload.single("file"), pdfController.uploadPDF);
 
-// ✅ Ambil semua PDF (khusus admin)
-router.get("/", auth, isAdmin, pdfController.getAllPDFs);
+// ✅ Ambil semua PDF (khusus PPABP)
+router.get("/", auth, isPPABPOnly, pdfController.getAllPDFs);
 
 // ✅ Ambil PDF user saat ini
 router.get("/user", auth, pdfController.getUserPDFs);
 
-// ✅ Hapus file dan metadata PDF (admin)
-router.delete("/:id", auth, isAdmin, pdfController.deletePDF);
+// ✅ Hapus file dan metadata PDF (PPABP)
+router.delete("/:id", auth, isPPABPOnly, pdfController.deletePDF);
 
 // ✅ Download file dari GridFS
 router.get("/files/:filename", pdfController.downloadPDF);
 
-// ✅ Ambil user untuk dropdown upload
-router.get("/users", auth, isAdmin, pdfController.getRegisteredUsers);
+// ✅ Ambil user untuk dropdown upload (PPABP)
+router.get("/users", auth, isPPABPOnly, pdfController.getRegisteredUsers);
 
-// Update PDF (PUT) - hanya admin yang bisa update
-router.put("/:id", auth, isAdmin, upload.single('file'), pdfController.updatePDF);
+// Update PDF (PUT) - hanya PPABP yang bisa update
+router.put("/:id", auth, isPPABPOnly, upload.single('file'), pdfController.updatePDF);
 
 module.exports = router;

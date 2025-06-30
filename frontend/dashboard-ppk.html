@@ -1,0 +1,43 @@
+<title>Dashboard PPK - Sistem Keuangan</title>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <a href="#" class="sidebar-brand">Sistem Keuangan</a>
+    <p class="sidebar-subtitle">PPK</p>
+    <p class="sidebar-tagline">Mudahkan Akses, Tingkatkan Transparansi</p>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="dashboard-ppk.html" class="sidebar-nav-item active">
+      <i class="fas fa-tachometer-alt"></i> Dashboard
+    </a>
+    <a href="pengajuan.html" class="sidebar-nav-item">
+      <i class="fas fa-check-circle"></i> Validasi Pengajuan
+    </a>
+    <a href="riwayat.html" class="sidebar-nav-item">
+      <i class="fas fa-history"></i> Riwayat
+    </a>
+    <a href="profil.html" class="sidebar-nav-item">
+      <i class="fas fa-user"></i> Profil
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="sidebar-user-avatar">
+        <i class="fas fa-user"></i>
+      </div>
+      <div class="sidebar-user-info">
+        <p class="sidebar-user-name" id="sidebarUserName">PPK</p>
+        <p class="sidebar-user-role">PPK</p>
+      </div>
+    </div>
+    <button class="sidebar-logout" onclick="logout()">
+      <i class="fas fa-sign-out-alt"></i> Logout
+    </button>
+  </div>
+</div>
+<script src="js/main.js"></script>
+<script>
+  // Proteksi: hanya PPK yang boleh akses
+  if (localStorage.getItem('role') !== 'ppk') {
+    window.location.href = 'index.html';
+  }
+</script> 

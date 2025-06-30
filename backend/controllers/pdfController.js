@@ -31,7 +31,7 @@ exports.uploadPDF = async (req, res) => {
   }
 };
 
-// ✅ Ambil semua PDF (admin)
+// ✅ Ambil semua PDF (khusus PPABP)
 exports.getAllPDFs = async (req, res) => {
   const data = await PDF.find().populate("user", "nama nip");
   res.json(data);
@@ -47,7 +47,7 @@ exports.getUserPDFs = async (req, res) => {
   res.json(data);
 };
 
-// ✅ Hapus PDF dan file GridFS
+// ✅ Hapus file dan metadata PDF (PPABP)
 exports.deletePDF = async (req, res) => {
   const nativeDb = getNativeDb();
   if (!nativeDb) return res.status(503).json({ error: "Database belum siap" });
@@ -100,7 +100,7 @@ exports.downloadPDF = async (req, res) => {
   }
 };
 
-// ✅ (Opsional) Ambil user untuk dropdown (di halaman admin-upload)
+// ✅ (Opsional) Ambil user untuk dropdown (di halaman upload PPABP)
 exports.getRegisteredUsers = async (req, res) => {
   try {
     const User = require("../models/User");

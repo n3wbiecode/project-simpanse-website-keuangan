@@ -31,7 +31,6 @@ function updateSidebarInfo() {
   
   if (userRoleElement) {
     const roleLabels = {
-      'admin': 'Administrator',
       'bendahara': 'Bendahara',
       'user': 'Pengguna'
     };
@@ -41,12 +40,10 @@ function updateSidebarInfo() {
   // Update dashboard link based on role
   const dashboardLink = document.getElementById('dashboardLink');
   if (dashboardLink) {
-    if (userRole === 'admin') {
-      dashboardLink.href = 'admin-dashboard.html';
-    } else if (userRole === 'bendahara') {
+    if (userRole === 'bendahara') {
       dashboardLink.href = 'bendahara-dashboard.html';
     } else {
-      dashboardLink.href = 'dashboard.html';
+      dashboardLink.href = 'dashboard-ppabp.html';
     }
   }
 }
@@ -120,15 +117,13 @@ function displayPengajuan(pengajuanList) {
 
 // Check if user can edit pengajuan
 function canEdit(pengajuan) {
-  if (userRole === 'admin') return true;
-  if (userRole === 'user' && (pengajuan.status === 'Menunggu Review Admin' || pengajuan.status === 'menunggu')) return true;
+  if (userRole === 'bendahara') return true;
   return false;
 }
 
 // Check if user can delete pengajuan
 function canDelete(pengajuan) {
-  if (userRole === 'admin') return true;
-  if (userRole === 'user' && (pengajuan.status === 'Menunggu Review Admin' || pengajuan.status === 'menunggu')) return true;
+  if (userRole === 'bendahara') return true;
   return false;
 }
 

@@ -1,0 +1,12 @@
+<title>Riwayat Pengajuan - User/Karyawan</title>
+<nav class="sidebar-nav">
+  <a href="dashboard-user.html" class="sidebar-nav-item">Dashboard</a>
+  <a href="riwayat-user.html" class="sidebar-nav-item active">Riwayat</a>
+  <a href="profil-user.html" class="sidebar-nav-item">Profil</a>
+</nav>
+<script src="js/main.js"></script>
+<script>
+  if (localStorage.getItem('role') !== 'user') {
+    window.location.href = 'index.html';
+  }
+</script> 

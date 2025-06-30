@@ -203,9 +203,11 @@
       if (token && role) {
         // Redirect to appropriate dashboard
         if (role === 'admin') {
-          window.location.href = 'admin-dashboard.html';
+          // REMOVE: window.location.href = 'admin-dashboard.html';
         } else if (role === 'bendahara') {
           window.location.href = 'bendahara-dashboard.html';
+        } else if (role === 'ppabp') {
+          window.location.href = 'dashboard-ppabp.html';
         } else {
           window.location.href = 'dashboard.html';
         }

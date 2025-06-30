@@ -1,0 +1,13 @@
+<title>Riwayat Pengajuan - PPSPM</title>
+<nav class="sidebar-nav">
+  <a href="dashboard-ppspm.html" class="sidebar-nav-item">Dashboard</a>
+  <a href="pengajuan.html" class="sidebar-nav-item">Validasi Pengajuan</a>
+  <a href="riwayat-ppspm.html" class="sidebar-nav-item active">Riwayat</a>
+  <a href="profil-ppspm.html" class="sidebar-nav-item">Profil</a>
+</nav>
+<script src="js/main.js"></script>
+<script>
+  if (localStorage.getItem('role') !== 'ppspm') {
+    window.location.href = 'index.html';
+  }
+</script> 

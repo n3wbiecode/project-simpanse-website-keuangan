@@ -117,11 +117,6 @@ exports.getAllPengajuan = async (req, res) => {
         $lte: new Date(req.query.tanggalAkhir)
       };
     }
-    if (req.query.nominalMin || req.query.nominalMax) {
-      filter.jumlah = {};
-      if (req.query.nominalMin) filter.jumlah.$gte = Number(req.query.nominalMin);
-      if (req.query.nominalMax) filter.jumlah.$lte = Number(req.query.nominalMax);
-    }
     
     console.log('🔍 Applied filter:', JSON.stringify(filter, null, 2));
     
@@ -453,19 +448,13 @@ exports.statistikDashboard = async (req, res) => {
     const ditolak = await Pengajuan.countDocuments({ ...filter, status: 'Ditolak' });
     const revisi = await Pengajuan.countDocuments({ ...filter, status: { $regex: /Revisi$/ } });
     
-    const totalNominal = await Pengajuan.aggregate([
-      { $match: filter },
-      { $group: { _id: null, total: { $sum: "$jumlah" } } }
-    ]);
-    
     res.json({
       total,
       menunggu,
       diteruskan,
       disetujui,
       ditolak,
-      revisi,
-      totalNominal: totalNominal[0] ? totalNominal[0].total : 0
+      revisi
     });
   } catch (err) {
     console.error('Error statistik dashboard:', err);

@@ -36,7 +36,6 @@ const AuditTrailSchema = new mongoose.Schema({
 const PengajuanSchema = new mongoose.Schema({
   judul: { type: String, required: true }, // Jenis pengajuan/keperluan
   rincian: { type: String }, // Rincian pengajuan
-  jumlah: { type: Number, required: true }, // Nominal pengajuan
   noGaji: { type: String }, // Nomor gaji
   jenisGaji: { 
     type: String, 

@@ -161,8 +161,8 @@ function isUser(req, res, next) {
   }
 }
 
-// Legacy admin middleware for backward compatibility
-function isAdmin(req, res, next) {
+// REMOVE: // Legacy admin middleware for backward compatibility
+function isPPABPOnly(req, res, next) {
   try {
     if (!req.user) {
       return res.status(401).json({ 
@@ -170,17 +170,16 @@ function isAdmin(req, res, next) {
         timestamp: new Date().toISOString()
       });
     }
-    
-    // Admin role is now equivalent to PPABP
+    // Only PPABP can access
     if (req.user.role !== "ppabp") {
       return res.status(403).json({ 
-        message: "Admin access required",
+        message: "PPABP access required",
         timestamp: new Date().toISOString()
       });
     }
     next();
   } catch (err) {
-    console.error('🔐 isAdmin middleware error:', err);
+    console.error('🔐 isPPABPOnly middleware error:', err);
     res.status(500).json({ 
       message: "Authorization error",
       timestamp: new Date().toISOString()
@@ -230,6 +229,6 @@ module.exports = {
   isPPK, 
   isPPSPM, 
   isUser, 
-  isAdmin, 
+  isPPABPOnly, 
   authorizeRoles 
 };
