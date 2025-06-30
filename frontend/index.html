@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login - Sistem Keuangan</title>
+  <title>Login Sistem Keuangan</title>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <link href="css/auth.css" rel="stylesheet">
 </head>
@@ -13,7 +13,7 @@
       <div class="auth-logo">
         <i class="fas fa-coins"></i>
       </div>
-      <h1 class="auth-title">Sistem Keuangan</h1>
+      <h1 class="auth-title">Login Sistem Keuangan</h1>
       <p class="auth-subtitle">Sistem Informasi Pendapatan Sederhana</p>
     </div>
 
@@ -56,15 +56,12 @@
       </button>
     </form>
 
-    <div class="auth-divider">
-      <span>atau</span>
-    </div>
-
     <div class="auth-footer">
       <p>© 2025 Sistem Keuangan. Mudahkan Akses, Tingkatkan Transparansi.</p>
     </div>
   </div>
 
+  <script src="js/main.js"></script>
   <script>
     const API_BASE = "https://website-keuangan.onrender.com";
     const loginForm = document.getElementById('loginForm');
@@ -144,25 +141,17 @@
     // Login form submission
     loginForm.addEventListener('submit', async function(e) {
       e.preventDefault();
-
       if (!validateForm()) return;
-
       setLoading(true);
-
       try {
         const username = document.getElementById('username').value.trim();
         const password = document.getElementById('password').value;
-
         const response = await fetch(`${API_BASE}/api/auth/login`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ username, password })
         });
-
         const data = await response.json();
-
         if (response.ok) {
           // Store token and user info
           localStorage.setItem('token', data.token);
@@ -170,26 +159,26 @@
           localStorage.setItem('userId', data.id || '');
           localStorage.setItem('username', data.username || username);
           localStorage.setItem('nama', data.nama || '');
-
           showMessage('Login berhasil! Mengalihkan...', 'success');
-
-          // Redirect based on role
           setTimeout(() => {
-            if (data.role === 'admin') {
-              window.location.href = 'admin-dashboard.html';
+            if (data.role === 'ppabp') {
+              window.location.href = 'dashboard-ppabp.html';
             } else if (data.role === 'bendahara') {
-              window.location.href = 'bendahara-dashboard.html';
+              window.location.href = 'dashboard-bendahara.html';
+            } else if (data.role === 'ppk') {
+              window.location.href = 'dashboard-ppk.html';
+            } else if (data.role === 'ppspm') {
+              window.location.href = 'dashboard-ppspm.html';
+            } else if (data.role === 'user') {
+              window.location.href = 'dashboard-user.html';
             } else {
-              window.location.href = 'dashboard.html';
+              showMessage('Role tidak dikenali. Hubungi admin.', 'error');
             }
           }, 1500);
-
         } else {
           showMessage(data.error || data.message || 'Login gagal. Periksa username dan password.', 'error');
         }
-
       } catch (error) {
-        console.error('Login error:', error);
         showMessage('Koneksi gagal. Periksa koneksi internet Anda.', 'error');
       } finally {
         setLoading(false);
