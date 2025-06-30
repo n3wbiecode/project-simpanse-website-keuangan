@@ -214,3 +214,9 @@ input[type="month"] {
   align-items: center;
   gap: 8px;
 }
+
+.form-label {
+  font-size: 1.1rem !important;
+  font-weight: 500 !important;
+  color: #222 !important;
+}
