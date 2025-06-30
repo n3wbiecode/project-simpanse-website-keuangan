@@ -21,6 +21,7 @@ const allowedOrigins = [
   "https://website-keuangan-drab.vercel.app",
   "https://website-keuangan-n3wbiecodes-projects.vercel.app",
   "https://arsip-keuangan.vercel.app",
+  "https://sistem-pengembangan-web-keuangan.vercel.app",
   "http://127.0.0.1:5500",
   "http://localhost:5500",
   "http://127.0.0.1:3000",
