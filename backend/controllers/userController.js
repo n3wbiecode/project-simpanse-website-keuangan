@@ -1,4 +1,5 @@
 const User = require('../models/User');
+const PDF = require('../models/pdf');
 
 // Get user profile
 exports.getProfile = async (req, res) => {
@@ -290,6 +291,20 @@ exports.getUserById = async (req, res) => {
     }
     
     res.json(user);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// Dashboard PPABP: Statistik ringkas
+exports.getDashboardStats = async (req, res) => {
+  try {
+    if (req.user.role !== 'ppabp') {
+      return res.status(403).json({ message: 'Hanya PPABP yang dapat mengakses statistik dashboard.' });
+    }
+    const totalUser = await User.countDocuments({ role: 'user', isActive: true });
+    const totalPDF = await PDF.countDocuments();
+    res.json({ totalUser, totalPDF });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

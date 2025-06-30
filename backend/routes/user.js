@@ -39,4 +39,7 @@ router.get('/check-username', async (req, res) => {
   res.json({ available: true });
 });
 
+// Dashboard PPABP: Statistik ringkas
+router.get('/dashboard-stats', auth, isPPABP, userController.getDashboardStats);
+
 module.exports = router;
