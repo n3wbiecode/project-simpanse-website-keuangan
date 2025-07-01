@@ -208,8 +208,14 @@
           window.location.href = 'bendahara-dashboard.html';
         } else if (role === 'ppabp') {
           window.location.href = 'dashboard-ppabp.html';
+        } else if (role === 'ppk') {
+          window.location.href = 'dashboard-ppk.html';
+        } else if (role === 'ppspm') {
+          window.location.href = 'dashboard-ppspm.html';
+        } else if (role === 'user') {
+          window.location.href = 'dashboard-user.html';
         } else {
-          window.location.href = 'dashboard.html';
+          // Jika role tidak dikenali, tetap di halaman login atau tampilkan pesan error
         }
       }
     });

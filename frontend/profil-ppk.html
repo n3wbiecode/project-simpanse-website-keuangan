@@ -1,13 +1,101 @@
-<title>Profil - PPK</title>
-<nav class="sidebar-nav">
-  <a href="dashboard-ppk.html" class="sidebar-nav-item">Dashboard</a>
-  <a href="pengajuan.html" class="sidebar-nav-item">Validasi Pengajuan</a>
-  <a href="riwayat-ppk.html" class="sidebar-nav-item">Riwayat</a>
-  <a href="profil-ppk.html" class="sidebar-nav-item active">Profil</a>
-</nav>
-<script src="js/main.js"></script>
-<script>
-  if (localStorage.getItem('role') !== 'ppk') {
-    window.location.href = 'index.html';
-  }
-</script> 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profil PPK - Sistem Keuangan</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/sidebar.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="d-flex">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <a href="#" class="sidebar-brand">Sistem Keuangan</a>
+        <p class="sidebar-subtitle">PPK</p>
+        <p class="sidebar-tagline">Validasi & Monitoring Pengajuan</p>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard-ppk.html" class="sidebar-nav-item">
+          <i class="fas fa-tachometer-alt"></i> Dashboard
+        </a>
+        <a href="riwayat-ppk.html" class="sidebar-nav-item">
+          <i class="fas fa-history"></i> Riwayat
+        </a>
+        <a href="profil-ppk.html" class="sidebar-nav-item active">
+          <i class="fas fa-user"></i> Profil
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-user-avatar">
+            <i class="fas fa-user"></i>
+          </div>
+          <div class="sidebar-user-info">
+            <p class="sidebar-user-name" id="sidebarUserName">PPK</p>
+            <p class="sidebar-user-role">PPK</p>
+          </div>
+        </div>
+        <button class="sidebar-logout" onclick="logout()">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </div>
+    </div>
+    <!-- Main Content -->
+    <div class="flex-grow-1 p-4 main-content">
+      <div class="container-fluid">
+        <h2 class="mb-4">Profil PPK</h2>
+        <div class="card">
+          <div class="card-body">
+            <form id="formEditProfil" class="row g-3">
+              <div class="col-md-6">
+                <label for="nama" class="form-label">Nama Lengkap</label>
+                <input type="text" class="form-control" id="nama" required>
+              </div>
+              <div class="col-md-6">
+                <label for="nip" class="form-label">NIP</label>
+                <input type="text" class="form-control" id="nip" required>
+              </div>
+              <div class="col-md-6">
+                <label for="ttl" class="form-label">Tempat, Tanggal Lahir</label>
+                <input type="text" class="form-control" id="ttl" required>
+              </div>
+              <div class="col-md-6">
+                <label for="username" class="form-label">Username</label>
+                <input type="text" class="form-control" id="username" readonly>
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    // Proteksi: hanya PPK yang boleh akses
+    if (localStorage.getItem('role') !== 'ppk') {
+      window.location.href = 'index.html';
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('sidebarUserName').textContent = localStorage.getItem('nama') || 'PPK';
+      // TODO: Fetch profil dari backend dan isi form
+    });
+    document.getElementById('formEditProfil').onsubmit = function(e) {
+      e.preventDefault();
+      // TODO: Simpan perubahan profil ke backend
+      alert('Profil berhasil diperbarui (dummy)!');
+    };
+    function logout() {
+      localStorage.clear();
+      window.location.href = 'index.html';
+    }
+  </script>
+</body>
+</html> 

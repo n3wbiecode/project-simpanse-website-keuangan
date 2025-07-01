@@ -1,43 +1,156 @@
-<title>Dashboard Bendahara - Sistem Keuangan</title>
-<div class="sidebar">
-  <div class="sidebar-header">
-    <a href="#" class="sidebar-brand">Sistem Keuangan</a>
-    <p class="sidebar-subtitle">Bendahara</p>
-    <p class="sidebar-tagline">Mudahkan Akses, Tingkatkan Transparansi</p>
-  </div>
-  <nav class="sidebar-nav">
-    <a href="dashboard-bendahara.html" class="sidebar-nav-item active">
-      <i class="fas fa-tachometer-alt"></i> Dashboard
-    </a>
-    <a href="pengajuan.html" class="sidebar-nav-item">
-      <i class="fas fa-check-circle"></i> Validasi Pengajuan
-    </a>
-    <a href="riwayat-bendahara.html" class="sidebar-nav-item">
-      <i class="fas fa-history"></i> Riwayat
-    </a>
-    <a href="profil-bendahara.html" class="sidebar-nav-item">
-      <i class="fas fa-user"></i> Profil
-    </a>
-  </nav>
-  <div class="sidebar-footer">
-    <div class="sidebar-user">
-      <div class="sidebar-user-avatar">
-        <i class="fas fa-user"></i>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Bendahara - Sistem Keuangan</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/sidebar.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="d-flex">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <a href="#" class="sidebar-brand">Sistem Keuangan</a>
+        <p class="sidebar-subtitle">Bendahara</p>
+        <p class="sidebar-tagline">Validasi & Monitoring Pengajuan</p>
       </div>
-      <div class="sidebar-user-info">
-        <p class="sidebar-user-name" id="sidebarUserName">Bendahara</p>
-        <p class="sidebar-user-role">Bendahara</p>
+      <nav class="sidebar-nav">
+        <a href="dashboard-bendahara.html" class="sidebar-nav-item active">
+          <i class="fas fa-tachometer-alt"></i> Dashboard
+        </a>
+        <a href="riwayat-bendahara.html" class="sidebar-nav-item">
+          <i class="fas fa-history"></i> Riwayat
+        </a>
+        <a href="profil-bendahara.html" class="sidebar-nav-item">
+          <i class="fas fa-user"></i> Profil
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-user-avatar">
+            <i class="fas fa-user"></i>
+          </div>
+          <div class="sidebar-user-info">
+            <p class="sidebar-user-name" id="sidebarUserName">Bendahara</p>
+            <p class="sidebar-user-role">Bendahara</p>
+          </div>
+        </div>
+        <button class="sidebar-logout" onclick="logout()">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
       </div>
     </div>
-    <button class="sidebar-logout" onclick="logout()">
-      <i class="fas fa-sign-out-alt"></i> Logout
-    </button>
+    <!-- Main Content -->
+    <div class="flex-grow-1 p-4 main-content">
+      <div class="container-fluid">
+        <h2 class="mb-4">Dashboard Bendahara</h2>
+        <div class="row">
+          <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card bg-warning text-white">
+              <div class="card-body">
+                <div class="d-flex justify-content-between">
+                  <div>
+                    <h5 class="card-title">Perlu Validasi</h5>
+                    <h3 id="totalPerluValidasi">0</h3>
+                  </div>
+                  <div class="align-self-center">
+                    <i class="fas fa-exclamation-circle fa-2x"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card bg-success text-white">
+              <div class="card-body">
+                <div class="d-flex justify-content-between">
+                  <div>
+                    <h5 class="card-title">Disetujui</h5>
+                    <h3 id="totalDisetujui">0</h3>
+                  </div>
+                  <div class="align-self-center">
+                    <i class="fas fa-check-circle fa-2x"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card bg-danger text-white">
+              <div class="card-body">
+                <div class="d-flex justify-content-between">
+                  <div>
+                    <h5 class="card-title">Ditolak/Revisi</h5>
+                    <h3 id="totalDitolak">0</h3>
+                  </div>
+                  <div class="align-self-center">
+                    <i class="fas fa-times-circle fa-2x"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header">
+                <h5 class="mb-0">Pengajuan Perlu Validasi</h5>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-striped" id="tabelPengajuan">
+                    <thead>
+                      <tr>
+                        <th>No</th>
+                        <th>Nama</th>
+                        <th>Jenis</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <!-- Data via JS -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
-</div>
-<script src="js/main.js"></script>
-<script>
-  // Proteksi: hanya Bendahara yang boleh akses
-  if (localStorage.getItem('role') !== 'bendahara') {
-    window.location.href = 'index.html';
-  }
-</script> 
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    // Proteksi: hanya Bendahara yang boleh akses
+    if (localStorage.getItem('role') !== 'bendahara') {
+      window.location.href = 'index.html';
+    }
+    // Load user data
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('sidebarUserName').textContent = localStorage.getItem('nama') || 'Bendahara';
+      loadDashboardBendahara();
+    });
+    async function loadDashboardBendahara() {
+      // TODO: Implementasi fetch statistik dan pengajuan dari backend
+      // Contoh dummy:
+      document.getElementById('totalPerluValidasi').textContent = 3;
+      document.getElementById('totalDisetujui').textContent = 10;
+      document.getElementById('totalDitolak').textContent = 2;
+      // Tabel dummy
+      const tbody = document.querySelector('#tabelPengajuan tbody');
+      tbody.innerHTML = `<tr><td>1</td><td>Andi</td><td>Gaji Bulanan</td><td><span class='badge bg-warning'>Perlu Validasi</span></td><td><button class='btn btn-sm btn-primary'>Detail</button></td></tr>`;
+    }
+    function logout() {
+      localStorage.clear();
+      window.location.href = 'index.html';
+    }
+  </script>
+</body>
+</html> 

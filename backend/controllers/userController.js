@@ -51,14 +51,14 @@ exports.getAllUsers = async (req, res) => {
     }
     
     const { term } = req.query;
-    let filter = { role: 'user', isActive: true };
+    let filter = { isActive: true };
     if (term) {
       filter.$or = [
         { nama: { $regex: term, $options: 'i' } },
         { nip: { $regex: term, $options: 'i' } }
       ];
     }
-    const users = await User.find(filter).select('nama nip email jabatan unitKerja');
+    const users = await User.find(filter).select('nama nip ttl username role email jabatan unitKerja');
     res.json(users);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -72,7 +72,7 @@ exports.pendaftaranKaryawan = async (req, res) => {
       return res.status(403).json({ message: 'Hanya PPABP yang dapat mendaftarkan karyawan baru.' });
     }
     
-    const { nama, nip, ttl, username, password } = req.body;
+    const { nama, nip, ttl, username, password, role } = req.body;
     
     // Validasi required fields sesuai permintaan
     if (!nama || !nip || !ttl || !username || !password) {
@@ -120,19 +120,22 @@ exports.pendaftaranKaryawan = async (req, res) => {
       return res.status(400).json({ message: 'NIP sudah terdaftar.' });
     }
     
-    // Create new karyawan (role: user)
+    const allowedRoles = ['user', 'ppabp', 'bendahara', 'ppk', 'ppspm'];
+    const finalRole = allowedRoles.includes(role) ? role : 'user';
+    
+    // Create new karyawan (role: user/ppabp/bendahara/ppk/ppspm)
     const newKaryawan = new User({
       nama,
       nip,
       ttl,
       username,
       password, // Will be hashed by pre-save middleware
-      role: 'user',
+      role: finalRole,
       isActive: true,
       // Set default values untuk field opsional
       email: `${username}@example.com`, // Default email
       telepon: '-',
-      jabatan: 'Karyawan',
+      jabatan: finalRole === 'user' ? 'Karyawan' : finalRole.toUpperCase(),
       unitKerja: 'Unit Kerja'
     });
     
@@ -207,38 +210,41 @@ exports.updateUser = async (req, res) => {
     if (req.user.role !== 'ppabp') {
       return res.status(403).json({ message: 'Hanya PPABP yang dapat mengubah data user.' });
     }
-    
     const { id } = req.params;
-    const { nama, ttl, nip, email, telepon, jabatan, unitKerja, isActive } = req.body;
-    
+    const { nama, ttl, nip, email, telepon, jabatan, unitKerja, isActive, role, password } = req.body;
+
     const user = await User.findById(id);
     if (!user) {
       return res.status(404).json({ message: 'User tidak ditemukan.' });
     }
-    
-    // PPABP hanya bisa update user biasa, bukan role lain
-    if (user.role !== 'user') {
-      return res.status(403).json({ message: 'Hanya bisa mengubah data user/karyawan.' });
+    if (user.role !== 'user' && user.role !== 'ppabp' && user.role !== 'bendahara' && user.role !== 'ppk' && user.role !== 'ppspm') {
+      return res.status(403).json({ message: 'Hanya bisa mengubah data user/karyawan/ppabp/bendahara/ppk/ppspm.' });
     }
-    
-    const updated = await User.findByIdAndUpdate(
-      id,
-      { 
-        nama, 
-        ttl, 
-        nip, 
-        email, 
-        telepon, 
-        jabatan, 
-        unitKerja, 
-        isActive,
-        updatedAt: new Date()
-      },
-      { new: true }
-    ).select('-password');
-    
-    console.log(`[NOTIFIKASI] User ${id} diupdate oleh PPABP ${req.user.id}`);
-  res.json(updated);
+
+    // Cek NIP unik jika diubah
+    if (nip && nip !== user.nip) {
+      const existingNIP = await User.findOne({ nip });
+      if (existingNIP && existingNIP._id.toString() !== id) {
+        return res.status(400).json({ message: 'NIP sudah terdaftar pada user lain.' });
+      }
+    }
+
+    // Update data
+    user.nama = nama ?? user.nama;
+    user.ttl = ttl ?? user.ttl;
+    user.nip = nip ?? user.nip;
+    user.email = email ?? user.email;
+    user.telepon = telepon ?? user.telepon;
+    user.jabatan = jabatan ?? user.jabatan;
+    user.unitKerja = unitKerja ?? user.unitKerja;
+    user.isActive = typeof isActive === 'boolean' ? isActive : user.isActive;
+    if (role) user.role = role;
+    if (password) user.password = password; // akan di-hash oleh pre-save
+
+    user.updatedAt = new Date();
+    await user.save();
+
+    res.json(user);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

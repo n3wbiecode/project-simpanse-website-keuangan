@@ -62,6 +62,16 @@
               <label for="password" class="form-label">Password</label>
               <input type="password" class="form-control" id="password" required>
             </div>
+            <div class="col-md-6">
+              <label for="role" class="form-label">Role</label>
+              <select class="form-select" id="role" required>
+                <option value="user">User/Karyawan</option>
+                <option value="ppabp">PPABP</option>
+                <option value="bendahara">Bendahara</option>
+                <option value="ppk">PPK</option>
+                <option value="ppspm">PPSPM</option>
+              </select>
+            </div>
             <div class="col-12">
               <button type="submit" class="btn btn-primary"><i class="fas fa-user-plus me-2"></i>Daftarkan Karyawan</button>
             </div>
@@ -89,6 +99,7 @@
                   <th>NIP</th>
                   <th>TTL</th>
                   <th>Username</th>
+                  <th>Role</th>
                   <th>Aksi</th>
                 </tr>
               </thead>
@@ -162,13 +173,24 @@
         usernameAvailable = true;
         return;
       }
-      const res = await fetch(`https://website-keuangan.onrender.com/api/users/check-username?username=${encodeURIComponent(val)}`);
-      const data = await res.json();
-      if (!data.available) {
-        usernameFeedback.classList.remove('d-none');
-        submitBtn.disabled = true;
-        usernameAvailable = false;
-      } else {
+      try {
+        const res = await fetch(`https://website-keuangan.onrender.com/api/users/check-username?username=${encodeURIComponent(val)}`);
+        if (!res.ok) {
+          throw new Error(`HTTP error! status: ${res.status}`);
+        }
+        const data = await res.json();
+        if (!data.available) {
+          usernameFeedback.classList.remove('d-none');
+          submitBtn.disabled = true;
+          usernameAvailable = false;
+        } else {
+          usernameFeedback.classList.add('d-none');
+          submitBtn.disabled = false;
+          usernameAvailable = true;
+        }
+      } catch (error) {
+        console.error('Error checking username:', error);
+        // On error, allow submission but show warning
         usernameFeedback.classList.add('d-none');
         submitBtn.disabled = false;
         usernameAvailable = true;
@@ -183,7 +205,8 @@
         nip: document.getElementById('nip').value,
         ttl: document.getElementById('ttl').value,
         username: document.getElementById('username').value,
-        password: document.getElementById('password').value
+        password: document.getElementById('password').value,
+        role: document.getElementById('role').value
       };
       const res = await fetch('https://website-keuangan.onrender.com/api/users/pendaftaran-karyawan', {
         method: 'POST',
@@ -211,11 +234,22 @@
     // Load & search user table
     let allUsers = [];
     async function loadAllUsers() {
-      const res = await fetch('https://website-keuangan.onrender.com/api/users/all', {
-        headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
-      });
-      allUsers = await res.json();
-      renderUserTable();
+      try {
+        const res = await fetch('https://website-keuangan.onrender.com/api/users/all', {
+          headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+        });
+        if (!res.ok) {
+          throw new Error(`HTTP error! status: ${res.status}`);
+        }
+        const data = await res.json();
+        allUsers = Array.isArray(data) ? data : [];
+        renderUserTable();
+      } catch (error) {
+        console.error('Error loading users:', error);
+        allUsers = [];
+        renderUserTable();
+        showNotif('Gagal memuat data user: ' + error.message, 'danger');
+      }
     }
     function renderUserTable() {
       const search = document.getElementById('searchUser').value.trim().toLowerCase();
@@ -233,6 +267,7 @@
           <td>${u.nip || '-'}</td>
           <td>${u.ttl || '-'}</td>
           <td>${u.username || '-'}</td>
+          <td>${u.role || '-'}</td>
           <td>
             <button class='btn btn-sm btn-warning me-1' onclick='editUser("${u._id}")'>Edit</button>
             <button class='btn btn-sm btn-danger me-1' onclick='hapusUser("${u._id}")'>Hapus</button>

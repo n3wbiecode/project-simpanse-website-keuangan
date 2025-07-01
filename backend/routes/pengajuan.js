@@ -18,6 +18,9 @@ router.post('/', auth, isPPABP, upload.array('dokumen', 5), pengajuanController.
 // Ambil semua pengajuan berdasarkan role (GET)
 router.get('/', auth, pengajuanController.getAllPengajuan);
 
+// Ambil pengajuan untuk user tertentu (GET)
+router.get('/user/:userId', auth, pengajuanController.getPengajuanByUser);
+
 // Ambil opsi jenis gaji (GET) - untuk dropdown/select
 router.get('/jenis-gaji/options', auth, pengajuanController.getJenisGajiOptions);
 

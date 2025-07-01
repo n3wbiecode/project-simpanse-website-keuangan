@@ -91,8 +91,9 @@ exports.getAllPengajuan = async (req, res) => {
     
     // Filter berdasarkan role
     if (req.user.role === 'user') {
-      // User hanya bisa lihat pengajuan atas namanya
+      // User hanya bisa lihat pengajuan atas namanya yang sudah disetujui semua level
       filter.userDiajukan = req.user.id;
+      filter.status = 'Disetujui'; // Hanya pengajuan yang sudah disetujui PPSPM
     } else if (req.user.role === 'ppabp') {
       // PPABP bisa lihat semua pengajuan yang dia buat
       filter.ppabp = req.user.id;
@@ -153,6 +154,53 @@ exports.getAllPengajuan = async (req, res) => {
   }
 };
 
+// Ambil pengajuan untuk user tertentu
+exports.getPengajuanByUser = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    
+    // Authorization check - user hanya bisa akses pengajuan atas namanya
+    if (req.user.role === 'user' && req.user.id !== userId) {
+      return res.status(403).json({ message: 'Anda hanya bisa melihat pengajuan atas nama Anda sendiri.' });
+    }
+    
+    // PPABP bisa akses pengajuan yang dia buat untuk user tertentu
+    if (req.user.role === 'ppabp') {
+      const pengajuan = await Pengajuan.find({ 
+        userDiajukan: userId,
+        ppabp: req.user.id 
+      })
+      .populate('pengaju', 'nama email')
+      .populate('ppabp', 'nama email')
+      .populate('userDiajukan', 'nama nip')
+      .sort({ tanggalPengajuan: -1 });
+      
+      return res.json(pengajuan);
+    }
+    
+    // User hanya bisa melihat pengajuan yang sudah disetujui semua level
+    if (req.user.role === 'user') {
+      const pengajuan = await Pengajuan.find({ 
+        userDiajukan: userId,
+        status: 'Disetujui' // Hanya pengajuan yang sudah disetujui PPSPM
+      })
+        .populate('pengaju', 'nama email')
+        .populate('ppabp', 'nama email')
+        .populate('userDiajukan', 'nama nip')
+        .sort({ tanggalPengajuan: -1 });
+        
+      return res.json(pengajuan);
+    }
+    
+    // Role lain tidak bisa akses endpoint ini
+    return res.status(403).json({ message: 'Anda tidak memiliki akses ke endpoint ini.' });
+    
+  } catch (err) {
+    console.error('Error in getPengajuanByUser:', err);
+    res.status(500).json({ message: err.message });
+  }
+};
+
 // Ambil detail pengajuan by ID
 exports.getPengajuanById = async (req, res) => {
   try {
@@ -166,8 +214,14 @@ exports.getPengajuanById = async (req, res) => {
     }
     
     // Authorization check
-    if (req.user.role === 'user' && pengajuan.userDiajukan.toString() !== req.user.id) {
-      return res.status(403).json({ message: 'Anda tidak memiliki akses ke pengajuan ini.' });
+    if (req.user.role === 'user') {
+      // User hanya bisa akses pengajuan atas namanya yang sudah disetujui
+      if (pengajuan.userDiajukan.toString() !== req.user.id) {
+        return res.status(403).json({ message: 'Anda tidak memiliki akses ke pengajuan ini.' });
+      }
+      if (pengajuan.status !== 'Disetujui') {
+        return res.status(403).json({ message: 'Pengajuan belum disetujui oleh semua level. Silakan tunggu hingga proses validasi selesai.' });
+      }
     }
     
     res.json(pengajuan);
