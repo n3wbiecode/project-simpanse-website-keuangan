@@ -220,6 +220,7 @@
       if (res.ok) {
         showNotif('Karyawan berhasil didaftarkan!', 'success');
         document.getElementById('formDaftar').reset();
+        loadAllUsers();
       } else {
         showNotif(data.message || 'Gagal mendaftarkan karyawan', 'danger');
       }

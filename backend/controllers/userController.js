@@ -81,13 +81,6 @@ exports.pendaftaranKaryawan = async (req, res) => {
       });
     }
     
-    // Validasi format NIP (minimal 8 digit, maksimal 18 digit)
-    if (nip.length < 8 || nip.length > 18) {
-      return res.status(400).json({ 
-        message: 'NIP harus antara 8-18 digit.' 
-      });
-    }
-    
     // Validasi password (minimal 6 karakter)
     if (password.length < 6) {
       return res.status(400).json({ 
