@@ -16,13 +16,34 @@ exports.uploadPDF = async (req, res) => {
     let day, month, year;
     [day, month, year] = tanggalUpload.split("/");
     const bulan = `${month}/${year}`;
+
+    // --- AUTO GENERATE NO GAJI ---
+    let finalNoGaji = noGaji;
+    if (!finalNoGaji) {
+      // Cari noGaji terbesar tahun ini
+      const yearStr = year;
+      const regex = new RegExp(`^GJ-${yearStr}-\\d{4}$`);
+      const lastPDF = await PDF.findOne({ noGaji: { $regex: regex } })
+        .sort({ noGaji: -1 });
+      let nextNumber = 1;
+      if (lastPDF && lastPDF.noGaji) {
+        // Ambil nomor terakhir
+        const match = lastPDF.noGaji.match(/GJ-\d{4}-(\d{4})/);
+        if (match) {
+          nextNumber = parseInt(match[1], 10) + 1;
+        }
+      }
+      finalNoGaji = `GJ-${yearStr}-${String(nextNumber).padStart(4, '0')}`;
+    }
+    // --- END AUTO GENERATE ---
+
     const newPDF = new PDF({
       user: userId,
       file,
       bulan,
       tanggalUpload: new Date(`${year}-${month}-${day}`),
       jenisGaji,
-      noGaji,
+      noGaji: finalNoGaji,
       statusValidasi: {
         ppabp: 'Menunggu',
         bendahara: 'Menunggu',

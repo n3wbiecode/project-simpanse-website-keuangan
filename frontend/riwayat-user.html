@@ -4,6 +4,28 @@
   <a href="riwayat-user.html" class="sidebar-nav-item active">Riwayat</a>
   <a href="profil-user.html" class="sidebar-nav-item">Profil</a>
 </nav>
+
+<!-- Tabel Riwayat PDF Gaji Disetujui -->
+<div class="container mt-4">
+  <h3>Riwayat PDF Gaji Disetujui</h3>
+  <div class="table-responsive">
+    <table class="table table-striped" id="arsipList">
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>Tanggal</th>
+          <th>Jenis Gaji</th>
+          <th>No Gaji</th>
+          <th>File PDF</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Data via JS -->
+      </tbody>
+    </table>
+  </div>
+</div>
+
 <script src="js/main.js"></script>
 <script>
   if (localStorage.getItem('role') !== 'user') {

@@ -205,7 +205,7 @@ exports.updateUser = async (req, res) => {
     }
     const { id } = req.params;
     const { nama, ttl, nip, email, telepon, jabatan, unitKerja, isActive, role, password } = req.body;
-
+    
     const user = await User.findById(id);
     if (!user) {
       return res.status(404).json({ message: 'User tidak ditemukan.' });
@@ -213,7 +213,7 @@ exports.updateUser = async (req, res) => {
     if (user.role !== 'user' && user.role !== 'ppabp' && user.role !== 'bendahara' && user.role !== 'ppk' && user.role !== 'ppspm') {
       return res.status(403).json({ message: 'Hanya bisa mengubah data user/karyawan/ppabp/bendahara/ppk/ppspm.' });
     }
-
+    
     // Cek NIP unik jika diubah
     if (nip && nip !== user.nip) {
       const existingNIP = await User.findOne({ nip });

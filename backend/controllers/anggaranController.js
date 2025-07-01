@@ -217,7 +217,7 @@ exports.getPengajuanById = async (req, res) => {
     if (req.user.role === 'user') {
       // User hanya bisa akses pengajuan atas namanya yang sudah disetujui
       if (pengajuan.userDiajukan.toString() !== req.user.id) {
-        return res.status(403).json({ message: 'Anda tidak memiliki akses ke pengajuan ini.' });
+      return res.status(403).json({ message: 'Anda tidak memiliki akses ke pengajuan ini.' });
       }
       if (pengajuan.status !== 'Disetujui') {
         return res.status(403).json({ message: 'Pengajuan belum disetujui oleh semua level. Silakan tunggu hingga proses validasi selesai.' });

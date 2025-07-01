@@ -12,29 +12,30 @@
 <body>
   <div class="d-flex">
     <!-- Sidebar -->
-    <nav class="sidebar bg-primary text-white p-3">
-      <div class="sidebar-header mb-4"></div>
-      <ul class="nav flex-column sidebar-nav">
-        <li class="nav-item mb-2">
-          <a href="dashboard-ppabp.html" class="nav-link active text-white"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a>
-        </li>
-        <li class="nav-item mb-2">
-          <a href="pengajuan-ppabp.html" class="nav-link text-white"><i class="fas fa-file-upload me-2"></i>Pengajuan PDF Gaji</a>
-        </li>
-        <li class="nav-item mb-2">
-          <a href="riwayat-ppabp.html" class="nav-link text-white"><i class="fas fa-history me-2"></i>Riwayat</a>
-        </li>
-        <li class="nav-item mb-2">
-          <a href="profil-ppabp.html" class="nav-link text-white"><i class="fas fa-user me-2"></i>Profil</a>
-        </li>
-        <li class="nav-item mb-2">
-          <a href="pendaftaran-karyawan.html" class="nav-link text-white"><i class="fas fa-user-plus me-2"></i>Pendaftaran Karyawan</a>
-        </li>
-        <li class="nav-item mt-4">
-          <a href="#" class="nav-link text-white" id="logoutBtn"><i class="fas fa-sign-out-alt me-2"></i>Logout</a>
-        </li>
-      </ul>
-    </nav>
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <a href="#" class="sidebar-brand">Sistem Keuangan</a>
+        <p class="sidebar-subtitle">PPABP</p>
+        <p class="sidebar-tagline">Mudahkan Akses, Tingkatkan Transparansi</p>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard-ppabp.html" class="sidebar-nav-item active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="pengajuan-ppabp.html" class="sidebar-nav-item"><i class="fas fa-file-upload"></i> Pengajuan PDF Gaji</a>
+        <a href="riwayat-ppabp.html" class="sidebar-nav-item"><i class="fas fa-history"></i> Riwayat</a>
+        <a href="profil-ppabp.html" class="sidebar-nav-item"><i class="fas fa-user"></i> Profil</a>
+        <a href="pendaftaran-karyawan.html" class="sidebar-nav-item"><i class="fas fa-user-plus"></i> Pendaftaran Karyawan</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-user-avatar"><i class="fas fa-user"></i></div>
+          <div class="sidebar-user-info">
+            <p class="sidebar-user-name" id="sidebarUserName">PPABP</p>
+            <p class="sidebar-user-role">PPABP</p>
+          </div>
+        </div>
+        <button class="sidebar-logout" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+      </div>
+    </div>
     <!-- Main Content -->
     <div class="flex-grow-1 p-4 main-content">
       <div class="container-fluid p-0">
