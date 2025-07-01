@@ -222,10 +222,10 @@
             <td>${pdf.jenisGaji || '-'}</td>
             <td>${tglStr}</td>
             <td><a href="https://website-keuangan.onrender.com/api/pdf/files/${pdf.file}" target="_blank" class="btn btn-sm btn-secondary">Lihat PDF</a></td>
-            <td>${statusIcon(pdf.statusApproval?.ppabp)}</td>
-            <td>${statusIcon(pdf.statusApproval?.bendahara)}</td>
-            <td>${statusIcon(pdf.statusApproval?.ppk)}</td>
-            <td>${statusIcon(pdf.statusApproval?.ppspm)}</td>
+            <td>${statusIcon(pdf.statusValidasi?.ppabp)}</td>
+            <td>${statusIcon(pdf.statusValidasi?.bendahara)}</td>
+            <td>${statusIcon(pdf.statusValidasi?.ppk)}</td>
+            <td>${statusIcon(pdf.statusValidasi?.ppspm)}</td>
             <td>
               ${pdf.statusValidasi && pdf.statusValidasi.ppabp === 'Menunggu' ? `
                 <button onclick="approvePDF('${pdf._id}', 'Disetujui')" class="btn btn-success btn-sm">Approve</button>
