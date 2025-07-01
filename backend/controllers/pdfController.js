@@ -41,6 +41,15 @@ exports.uploadPDF = async (req, res) => {
 
 // ✅ Ambil semua PDF (khusus PPABP)
 exports.getAllPDFs = async (req, res) => {
+  // Jika role bendahara, hanya tampilkan PDF yang siap divalidasi bendahara
+  if (req.user && req.user.role === 'bendahara') {
+    const data = await PDF.find({
+      'statusValidasi.ppabp': 'Disetujui',
+      'statusValidasi.bendahara': 'Menunggu'
+    }).populate('user', 'nama nip');
+    return res.json(data);
+  }
+  // Default: tampilkan semua (misal untuk PPABP)
   const data = await PDF.find().populate("user", "nama nip");
   res.json(data);
 };
