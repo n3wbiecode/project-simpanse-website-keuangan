@@ -178,7 +178,7 @@ async function handleUpload(e) {
 async function loadArsipUser() {
   const token = localStorage.getItem("token");
   let url = `${API_BASE}/api/pdf/user`;
-  const bulan = document.getElementById("filterBulan").value;
+  const bulan = document.getElementById("filterBulan")?.value;
   if (bulan) {
     // Format backend: "mm/yyyy"
     const [year, month] = bulan.split("-");
@@ -190,21 +190,21 @@ async function loadArsipUser() {
   const data = await res.json();
   const tbody = document.getElementById("arsipList");
   tbody.innerHTML = "";
-data.forEach((pdf, idx) => {
-  const tgl = new Date(pdf.tanggalUpload);
-  const tglStr = tgl.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" });
-  tbody.innerHTML += `
-    <tr>
-      <td>${idx + 1}</td>
-      <td>${pdf.user?.nama || "-"}</td>
-      <td>${pdf.user?.nip || "-"}</td>
-      <td>${tglStr}</td>
-      <td>
-        <a href="${API_BASE}/api/pdf/files/${pdf.file}" target="_blank" class="btn btn-sm btn-secondary">Lihat PDF</a>
-      </td>
-    </tr>
-  `;
-});
+  data.forEach((pdf, idx) => {
+    const tgl = new Date(pdf.tanggalUpload);
+    const tglStr = tgl.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" });
+    tbody.innerHTML += `
+      <tr>
+        <td>${idx + 1}</td>
+        <td>${tglStr}</td>
+        <td>${pdf.jenisGaji || '-'}</td>
+        <td>${pdf.noGaji || '-'}</td>
+        <td>
+          <a href="${API_BASE}/api/pdf/files/${pdf.file}" target="_blank" class="btn btn-sm btn-secondary">Lihat PDF</a>
+        </td>
+      </tr>
+    `;
+  });
 }
 
 async function loadPDFs() {
