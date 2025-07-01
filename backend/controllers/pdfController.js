@@ -5,7 +5,7 @@ const PDF = require("../models/pdf");
 // ✅ Upload PDF dan metadata
 exports.uploadPDF = async (req, res) => {
   try {
-    const { userId, tanggalUpload } = req.body;
+    const { userId, tanggalUpload, jenisGaji, noGaji } = req.body;
     const file = req.file?.filename;
 
     if (!file || !userId || !tanggalUpload) {
@@ -20,7 +20,15 @@ exports.uploadPDF = async (req, res) => {
       user: userId,
       file,
       bulan,
-      tanggalUpload: new Date(`${year}-${month}-${day}`)
+      tanggalUpload: new Date(`${year}-${month}-${day}`),
+      jenisGaji,
+      noGaji,
+      statusValidasi: {
+        ppabp: 'Menunggu',
+        bendahara: 'Menunggu',
+        ppk: 'Menunggu',
+        ppspm: 'Menunggu'
+      }
     });
 
     await newPDF.save();
@@ -117,7 +125,7 @@ exports.updatePDF = async (req, res) => {
   if (!nativeDb) return res.status(503).json({ error: "Database belum siap" });
 
   try {
-    const { userId, tanggalUpload } = req.body;
+    const { userId, tanggalUpload, jenisGaji, noGaji, statusValidasi } = req.body;
     const pdf = await PDF.findById(req.params.id);
     
     if (!pdf) {
@@ -132,6 +140,9 @@ exports.updatePDF = async (req, res) => {
       pdf.bulan = `${month}/${year}`;
       pdf.tanggalUpload = new Date(`${year}-${month}-${day}`);
     }
+    if (jenisGaji) pdf.jenisGaji = jenisGaji;
+    if (noGaji) pdf.noGaji = noGaji;
+    if (statusValidasi) pdf.statusValidasi = statusValidasi;
 
     // Update file if new file is uploaded
     if (req.file) {

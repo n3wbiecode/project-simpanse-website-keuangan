@@ -154,7 +154,7 @@
       $('#userSelect').select2({
         placeholder: 'Cari nama user/karyawan',
         ajax: {
-          url: 'https://website-keuangan.onrender.com/api/users/all',
+          url: 'https://website-keuangan.onrender.com/api/user/all',
           headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') },
           dataType: 'json',
           delay: 250,
