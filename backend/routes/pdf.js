@@ -55,4 +55,16 @@ router.get("/users", auth, isPPABPOnly, pdfController.getRegisteredUsers);
 // Update PDF (PUT) - hanya PPABP yang bisa update
 router.put("/:id", auth, isPPABPOnly, upload.single('file'), pdfController.updatePDF);
 
+// ✅ Approval oleh PPABP
+router.patch('/:id/approve-ppabp', auth, isPPABPOnly, pdfController.approvalPPABP);
+
+// ✅ Approval oleh Bendahara
+router.patch('/:id/approve-bendahara', auth, require("../middleware/auth").isBendahara, pdfController.approvalBendahara);
+
+// ✅ Approval oleh PPK
+router.patch('/:id/approve-ppk', auth, require("../middleware/auth").isPPK, pdfController.approvalPPK);
+
+// ✅ Approval oleh PPSPM
+router.patch('/:id/approve-ppspm', auth, require("../middleware/auth").isPPSPM, pdfController.approvalPPSPM);
+
 module.exports = router;

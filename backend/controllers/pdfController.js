@@ -51,6 +51,11 @@ exports.getUserPDFs = async (req, res) => {
   const { bulan } = req.query;
   const filter = { user: userId };
   if (bulan) filter.bulan = bulan;
+  // Only show PDFs that have been approved by all roles
+  filter["statusValidasi.ppabp"] = 'Disetujui';
+  filter["statusValidasi.bendahara"] = 'Disetujui';
+  filter["statusValidasi.ppk"] = 'Disetujui';
+  filter["statusValidasi.ppspm"] = 'Disetujui';
   const data = await PDF.find(filter).populate("user", "nama nip");
   res.json(data);
 };
@@ -166,5 +171,70 @@ exports.updatePDF = async (req, res) => {
   } catch (err) {
     console.error("Update PDF error:", err);
     res.status(500).json({ message: "Gagal update PDF", error: err.message });
+  }
+};
+
+// ✅ Approval PPABP
+exports.approvalPPABP = async (req, res) => {
+  try {
+    const { status } = req.body; // 'Disetujui' atau 'Ditolak'
+    const pdf = await PDF.findById(req.params.id);
+    if (!pdf) return res.status(404).json({ message: 'PDF tidak ditemukan.' });
+    pdf.statusValidasi.ppabp = status;
+    await pdf.save();
+    res.json({ message: `PDF berhasil di-${status.toLowerCase()}`, pdf });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// ✅ Approval Bendahara
+exports.approvalBendahara = async (req, res) => {
+  try {
+    const { status } = req.body; // 'Disetujui' atau 'Ditolak'
+    const pdf = await PDF.findById(req.params.id);
+    if (!pdf) return res.status(404).json({ message: 'PDF tidak ditemukan.' });
+    if (pdf.statusValidasi.ppabp !== 'Disetujui') {
+      return res.status(400).json({ message: 'Belum disetujui oleh PPABP.' });
+    }
+    pdf.statusValidasi.bendahara = status;
+    await pdf.save();
+    res.json({ message: `PDF berhasil di-${status.toLowerCase()}`, pdf });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// ✅ Approval PPK
+exports.approvalPPK = async (req, res) => {
+  try {
+    const { status } = req.body; // 'Disetujui' atau 'Ditolak'
+    const pdf = await PDF.findById(req.params.id);
+    if (!pdf) return res.status(404).json({ message: 'PDF tidak ditemukan.' });
+    if (pdf.statusValidasi.bendahara !== 'Disetujui') {
+      return res.status(400).json({ message: 'Belum disetujui oleh Bendahara.' });
+    }
+    pdf.statusValidasi.ppk = status;
+    await pdf.save();
+    res.json({ message: `PDF berhasil di-${status.toLowerCase()}`, pdf });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// ✅ Approval PPSPM
+exports.approvalPPSPM = async (req, res) => {
+  try {
+    const { status } = req.body; // 'Disetujui' atau 'Ditolak'
+    const pdf = await PDF.findById(req.params.id);
+    if (!pdf) return res.status(404).json({ message: 'PDF tidak ditemukan.' });
+    if (pdf.statusValidasi.ppk !== 'Disetujui') {
+      return res.status(400).json({ message: 'Belum disetujui oleh PPK.' });
+    }
+    pdf.statusValidasi.ppspm = status;
+    await pdf.save();
+    res.json({ message: `PDF berhasil di-${status.toLowerCase()}`, pdf });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
   }
 };

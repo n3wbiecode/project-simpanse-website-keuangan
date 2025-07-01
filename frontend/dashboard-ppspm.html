@@ -109,7 +109,10 @@
                         <th>No</th>
                         <th>Nama</th>
                         <th>Jenis</th>
-                        <th>Status</th>
+                        <th>Status PPABP</th>
+                        <th>Status Bendahara</th>
+                        <th>Status PPK</th>
+                        <th>Status PPSPM</th>
                         <th>Aksi</th>
                       </tr>
                     </thead>
@@ -135,7 +138,7 @@
     // Load user data
     document.addEventListener('DOMContentLoaded', function() {
       document.getElementById('sidebarUserName').textContent = localStorage.getItem('nama') || 'PPSPM';
-      loadDashboardPPSPM();
+      loadPDFValidasi('ppspm');
     });
     async function loadDashboardPPSPM() {
       // TODO: Implementasi fetch statistik dan pengajuan dari backend

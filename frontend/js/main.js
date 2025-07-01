@@ -283,3 +283,74 @@ async function loadAllUsers() {
     select.appendChild(opt);
   });
 }
+
+// ======== PDF Validasi Multi-Role ========
+async function loadPDFValidasi(role) {
+  const token = localStorage.getItem('token');
+  const res = await fetch(`${API_BASE}/api/pdf`, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  const data = await res.json();
+  const tbody = document.querySelector('#tabelPengajuan tbody');
+  tbody.innerHTML = '';
+  let filtered = [];
+  if (role === 'bendahara') {
+    filtered = data.filter(pdf => pdf.statusValidasi && pdf.statusValidasi.ppabp === 'Disetujui' && pdf.statusValidasi.bendahara === 'Menunggu');
+  } else if (role === 'ppk') {
+    filtered = data.filter(pdf => pdf.statusValidasi && pdf.statusValidasi.bendahara === 'Disetujui' && pdf.statusValidasi.ppk === 'Menunggu');
+  } else if (role === 'ppspm') {
+    filtered = data.filter(pdf => pdf.statusValidasi && pdf.statusValidasi.ppk === 'Disetujui' && pdf.statusValidasi.ppspm === 'Menunggu');
+  }
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="10" class="text-center">Tidak ada data validasi</td></tr>';
+    return;
+  }
+  function badge(status) {
+    if (status === 'Disetujui') return '<span class="badge bg-success">Disetujui</span>';
+    if (status === 'Ditolak') return '<span class="badge bg-danger">Ditolak</span>';
+    return '<span class="badge bg-warning text-dark">Menunggu</span>';
+  }
+  filtered.forEach((pdf, idx) => {
+    const tgl = new Date(pdf.tanggalUpload).toLocaleDateString('id-ID');
+    tbody.innerHTML += `
+      <tr>
+        <td>${idx + 1}</td>
+        <td>${pdf.user?.nama || '-'}</td>
+        <td>${pdf.jenisGaji || '-'}</td>
+        <td>${badge(pdf.statusValidasi?.ppabp)}</td>
+        <td>${badge(pdf.statusValidasi?.bendahara)}</td>
+        <td>${badge(pdf.statusValidasi?.ppk)}</td>
+        <td>${badge(pdf.statusValidasi?.ppspm)}</td>
+        <td>
+          <a href="${API_BASE}/api/pdf/files/${pdf.file}" target="_blank" class="btn btn-sm btn-secondary">Lihat PDF</a>
+          <button class="btn btn-sm btn-success" onclick="approvePDF('${pdf._id}', '${role}', 'Disetujui')">Approve</button>
+          <button class="btn btn-sm btn-danger" onclick="approvePDF('${pdf._id}', '${role}', 'Ditolak')">Reject</button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+async function approvePDF(id, role, status) {
+  const token = localStorage.getItem('token');
+  let endpoint = '';
+  if (role === 'bendahara') endpoint = `/api/pdf/${id}/approve-bendahara`;
+  else if (role === 'ppk') endpoint = `/api/pdf/${id}/approve-ppk`;
+  else if (role === 'ppspm') endpoint = `/api/pdf/${id}/approve-ppspm`;
+  else return;
+  const res = await fetch(`${API_BASE}${endpoint}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`
+    },
+    body: JSON.stringify({ status })
+  });
+  if (res.ok) {
+    alert('Berhasil memvalidasi');
+    loadPDFValidasi(role);
+  } else {
+    const data = await res.json();
+    alert(data.message || 'Gagal memvalidasi');
+  }
+}

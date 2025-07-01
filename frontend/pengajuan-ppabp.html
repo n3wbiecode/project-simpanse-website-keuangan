@@ -121,6 +121,7 @@
                     <th>Bendahara</th>
                     <th>PPK</th>
                     <th>PPSPM</th>
+                    <th>Aksi</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -226,6 +227,12 @@
             <td>${statusIcon(pdf.statusApproval?.bendahara)}</td>
             <td>${statusIcon(pdf.statusApproval?.ppk)}</td>
             <td>${statusIcon(pdf.statusApproval?.ppspm)}</td>
+            <td>
+              ${pdf.statusValidasi && pdf.statusValidasi.ppabp === 'Menunggu' ? `
+                <button onclick="approvePDF('${pdf._id}', 'Disetujui')" class="btn btn-success btn-sm">Approve</button>
+                <button onclick="approvePDF('${pdf._id}', 'Ditolak')" class="btn btn-danger btn-sm">Tolak</button>
+              ` : pdf.statusValidasi ? pdf.statusValidasi.ppabp : '-'}
+            </td>
           </tr>
         `;
       });
@@ -241,6 +248,23 @@
       notif.textContent = msg;
       notif.classList.remove('d-none');
       setTimeout(() => notif.classList.add('d-none'), 4000);
+    }
+    async function approvePDF(id, status) {
+      const res = await fetch(`https://website-keuangan.onrender.com/api/pdf/${id}/approve-ppabp`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('token')
+        },
+        body: JSON.stringify({ status })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showNotif(`PDF berhasil di-${status.toLowerCase()}`, 'success');
+        loadPDFs();
+      } else {
+        showNotif(data.message || 'Gagal approval', 'danger');
+      }
     }
     loadPDFs();
   </script>

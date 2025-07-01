@@ -83,10 +83,23 @@
       loadRiwayatPPSPM();
     });
     async function loadRiwayatPPSPM() {
-      // TODO: Implementasi fetch riwayat dari backend
-      // Contoh dummy:
+      const token = localStorage.getItem('token');
+      const res = await fetch('https://website-keuangan.onrender.com/api/pdf', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await res.json();
       const tbody = document.querySelector('#tabelRiwayat tbody');
-      tbody.innerHTML = `<tr><td>1</td><td>Siti</td><td>Gaji Bulanan</td><td><span class='badge bg-success'>Disetujui</span></td><td>2024-06-03</td></tr>`;
+      tbody.innerHTML = '';
+      // Filter hanya yang sudah disetujui semua
+      const filtered = data.filter(pdf => pdf.statusValidasi && pdf.statusValidasi.ppabp === 'Disetujui' && pdf.statusValidasi.bendahara === 'Disetujui' && pdf.statusValidasi.ppk === 'Disetujui' && pdf.statusValidasi.ppspm === 'Disetujui');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center">Belum ada riwayat selesai</td></tr>';
+        return;
+      }
+      filtered.forEach((pdf, idx) => {
+        const tgl = new Date(pdf.tanggalUpload).toLocaleDateString('id-ID');
+        tbody.innerHTML += `<tr><td>${idx+1}</td><td>${pdf.user?.nama || '-'}</td><td>${pdf.jenisGaji || '-'}</td><td><span class='badge bg-success'>Disetujui</span></td><td>${tgl}</td></tr>`;
+      });
     }
     function logout() {
       localStorage.clear();
