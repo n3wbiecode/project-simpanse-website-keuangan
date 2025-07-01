@@ -16,8 +16,11 @@ exports.register = async (req, res) => {
 
 exports.login = async (req, res) => {
   const { username, password } = req.body;
-  const user = await User.findOne({ username });
-  if (!user) return res.status(404).json({ error: 'User tidak ditemukan' });
+  if (!username || !password) {
+    return res.status(400).json({ error: 'Username dan password wajib diisi' });
+  }
+  const user = await User.findOne({ username, isActive: true });
+  if (!user) return res.status(404).json({ error: 'User tidak ditemukan atau tidak aktif' });
 
   const valid = await bcrypt.compare(password, user.password);
   if (!valid) return res.status(401).json({ error: 'Password salah' });

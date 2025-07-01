@@ -250,32 +250,23 @@ exports.updateUser = async (req, res) => {
   }
 };
 
-// PPABP: Delete user (soft delete)
+// PPABP: Delete user (hard delete)
 exports.deleteUser = async (req, res) => {
   try {
     if (req.user.role !== 'ppabp') {
       return res.status(403).json({ message: 'Hanya PPABP yang dapat menghapus user.' });
     }
-    
     const { id } = req.params;
-    
     const user = await User.findById(id);
     if (!user) {
       return res.status(404).json({ message: 'User tidak ditemukan.' });
     }
-    
-    // PPABP hanya bisa delete user biasa, bukan role lain
-    if (user.role !== 'user') {
-      return res.status(403).json({ message: 'Hanya bisa menghapus user/karyawan.' });
+    if (user.role !== 'user' && user.role !== 'ppabp' && user.role !== 'bendahara' && user.role !== 'ppk' && user.role !== 'ppspm') {
+      return res.status(403).json({ message: 'Hanya bisa menghapus user/karyawan/ppabp/bendahara/ppk/ppspm.' });
     }
-    
-    // Soft delete - set isActive to false
-    await User.findByIdAndUpdate(id, { 
-      isActive: false,
-      updatedAt: new Date()
-    });
-    
-    console.log(`[NOTIFIKASI] User ${id} dihapus (soft delete) oleh PPABP ${req.user.id}`);
+    // Hard delete - benar-benar hapus user dari database
+    await User.findByIdAndDelete(id);
+    console.log(`[NOTIFIKASI] User ${id} dihapus (hard delete) oleh PPABP ${req.user.id}`);
     res.json({ message: 'User berhasil dihapus.' });
   } catch (err) {
     res.status(500).json({ message: err.message });
