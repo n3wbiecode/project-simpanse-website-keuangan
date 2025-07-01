@@ -37,8 +37,8 @@ const upload = multer({ storage });
 // ✅ Endpoint Upload PDF
 router.post("/upload", auth, upload.single("file"), pdfController.uploadPDF);
 
-// ✅ Ambil semua PDF (khusus PPABP)
-router.get("/", auth, isPPABPOnly, pdfController.getAllPDFs);
+// ✅ Ambil semua PDF (khusus PPABP dan role lain untuk validasi)
+router.get("/", auth, pdfController.getAllPDFs);
 
 // ✅ Ambil PDF user saat ini
 router.get("/user", auth, pdfController.getUserPDFs);
