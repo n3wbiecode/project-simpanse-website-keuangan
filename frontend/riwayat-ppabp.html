@@ -99,8 +99,16 @@
       tbody.innerHTML = '';
       let idx = 1;
       data.forEach(pdf => {
-        // Hanya tampilkan yang diupload oleh PPABP ini
-        if (pdf.ppabp && pdf.ppabp === localStorage.getItem('userId')) {
+        // Hanya tampilkan yang diupload oleh PPABP ini dan sudah disetujui semua
+        if (
+          pdf.ppabp &&
+          pdf.ppabp === localStorage.getItem('userId') &&
+          pdf.statusValidasi &&
+          pdf.statusValidasi.ppabp === 'Disetujui' &&
+          pdf.statusValidasi.bendahara === 'Disetujui' &&
+          pdf.statusValidasi.ppk === 'Disetujui' &&
+          pdf.statusValidasi.ppspm === 'Disetujui'
+        ) {
           const tgl = new Date(pdf.tanggalUpload);
           const tglStr = tgl.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' });
           tbody.innerHTML += `
