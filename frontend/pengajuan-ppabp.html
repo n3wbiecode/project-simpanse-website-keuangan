@@ -173,7 +173,12 @@
       e.preventDefault();
       const userId = $('#userSelect').val();
       const jenisGaji = document.getElementById('jenisGaji').value;
-      const tanggalUpload = document.getElementById('tanggalUpload').value;
+      const tanggalUploadRaw = document.getElementById('tanggalUpload').value;
+      let tanggalUpload = '';
+      if (tanggalUploadRaw) {
+        const [year, month, day] = tanggalUploadRaw.split('-');
+        tanggalUpload = `${day}/${month}/${year}`;
+      }
       const file = document.getElementById('pdfFile').files[0];
       if (!userId || !jenisGaji || !file) {
         showNotif('Semua field wajib diisi!', 'danger');

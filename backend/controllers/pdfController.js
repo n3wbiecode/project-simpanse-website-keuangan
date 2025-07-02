@@ -11,7 +11,10 @@ exports.uploadPDF = async (req, res) => {
     if (!file || !userId || !tanggalUpload) {
       return res.status(400).json({ message: "Data tidak lengkap" });
     }
-
+    // Validasi format tanggalUpload harus dd/mm/yyyy
+    if (!/^\d{2}\/\d{2}\/\d{4}$/.test(tanggalUpload)) {
+      return res.status(400).json({ message: "Format tanggalUpload harus dd/mm/yyyy" });
+    }
     // Format tanggal dd/mm/yyyy
     let day, month, year;
     [day, month, year] = tanggalUpload.split("/");

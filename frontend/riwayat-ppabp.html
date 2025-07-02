@@ -63,6 +63,7 @@
                     <th>Bendahara</th>
                     <th>PPK</th>
                     <th>PPSPM</th>
+                    <th>Aksi</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -114,6 +115,7 @@
               <td>${statusIcon(pdf.statusValidasi?.bendahara)}</td>
               <td>${statusIcon(pdf.statusValidasi?.ppk)}</td>
               <td>${statusIcon(pdf.statusValidasi?.ppspm)}</td>
+              <td><button class='btn btn-danger btn-sm' onclick='hapusPDF("${pdf._id}")'>Hapus</button></td>
             </tr>
           `;
         }
@@ -125,6 +127,20 @@
       return '<span class="status-icon status-wait">⏳</span>';
     }
     loadRiwayat();
+    async function hapusPDF(id) {
+      if (!confirm('Yakin ingin menghapus PDF ini?')) return;
+      const res = await fetch('https://website-keuangan.onrender.com/api/pdf/' + id, {
+        method: 'DELETE',
+        headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert('PDF berhasil dihapus');
+        loadRiwayat();
+      } else {
+        alert(data.message || 'Gagal menghapus PDF');
+      }
+    }
   </script>
 </body>
 </html> 
