@@ -289,12 +289,133 @@ exports.getUserById = async (req, res) => {
 // Dashboard PPABP: Statistik ringkas
 exports.getDashboardStats = async (req, res) => {
   try {
-    if (req.user.role !== 'ppabp') {
-      return res.status(403).json({ message: 'Hanya PPABP yang dapat mengakses statistik dashboard.' });
+    if (req.user.role === 'ppabp') {
+      // PPABP: seperti sebelumnya
+      const perluValidasi = await PDF.countDocuments({ 'statusValidasi.ppabp': 'Menunggu' });
+      const disetujui = await PDF.countDocuments({
+        'statusValidasi.ppabp': 'Disetujui',
+        'statusValidasi.bendahara': 'Disetujui',
+        'statusValidasi.ppk': 'Disetujui',
+        'statusValidasi.ppspm': 'Disetujui'
+      });
+      const ditolak = await PDF.countDocuments({
+        $or: [
+          { 'statusValidasi.ppabp': 'Ditolak' },
+          { 'statusValidasi.bendahara': 'Ditolak' },
+          { 'statusValidasi.ppk': 'Ditolak' },
+          { 'statusValidasi.ppspm': 'Ditolak' },
+          { 'statusValidasi.ppabp': 'Revisi' },
+          { 'statusValidasi.bendahara': 'Revisi' },
+          { 'statusValidasi.ppk': 'Revisi' },
+          { 'statusValidasi.ppspm': 'Revisi' }
+        ]
+      });
+      return res.json({ perluValidasi, disetujui, ditolak });
+    } else if (req.user.role === 'bendahara') {
+      // Bendahara: statistik sesuai kebutuhan
+      // Perlu Validasi: statusValidasi.ppabp = 'Disetujui' dan statusValidasi.bendahara = 'Menunggu'
+      const perluValidasi = await PDF.countDocuments({
+        'statusValidasi.ppabp': 'Disetujui',
+        'statusValidasi.bendahara': 'Menunggu'
+      });
+      // Disetujui: statusValidasi.bendahara = 'Disetujui' dan role lain juga 'Disetujui'
+      const disetujui = await PDF.countDocuments({
+        'statusValidasi.ppabp': 'Disetujui',
+        'statusValidasi.bendahara': 'Disetujui',
+        'statusValidasi.ppk': 'Disetujui',
+        'statusValidasi.ppspm': 'Disetujui'
+      });
+      // Ditolak/Revisi: statusValidasi.bendahara = 'Ditolak' atau 'Revisi'
+      const ditolak = await PDF.countDocuments({
+        $or: [
+          { 'statusValidasi.bendahara': 'Ditolak' },
+          { 'statusValidasi.bendahara': 'Revisi' }
+        ]
+      });
+      return res.json({ perluValidasi, disetujui, ditolak });
+    } else if (req.user.role === 'ppk') {
+      // PPK: statistik sesuai kebutuhan
+      // Perlu Validasi: statusValidasi.bendahara = 'Disetujui' dan statusValidasi.ppk = 'Menunggu'
+      const perluValidasi = await PDF.countDocuments({
+        'statusValidasi.bendahara': 'Disetujui',
+        'statusValidasi.ppk': 'Menunggu'
+      });
+      // Disetujui: statusValidasi.ppk = 'Disetujui' dan role lain juga 'Disetujui'
+      const disetujui = await PDF.countDocuments({
+        'statusValidasi.ppabp': 'Disetujui',
+        'statusValidasi.bendahara': 'Disetujui',
+        'statusValidasi.ppk': 'Disetujui',
+        'statusValidasi.ppspm': 'Disetujui'
+      });
+      // Ditolak/Revisi: statusValidasi.ppk = 'Ditolak' atau 'Revisi'
+      const ditolak = await PDF.countDocuments({
+        $or: [
+          { 'statusValidasi.ppk': 'Ditolak' },
+          { 'statusValidasi.ppk': 'Revisi' }
+        ]
+      });
+      return res.json({ perluValidasi, disetujui, ditolak });
+    } else if (req.user.role === 'ppspm') {
+      // PPSPM: statistik sesuai kebutuhan
+      // Perlu Validasi: statusValidasi.ppk = 'Disetujui' dan statusValidasi.ppspm = 'Menunggu'
+      const perluValidasi = await PDF.countDocuments({
+        'statusValidasi.ppk': 'Disetujui',
+        'statusValidasi.ppspm': 'Menunggu'
+      });
+      // Disetujui: statusValidasi.ppspm = 'Disetujui'
+      const disetujui = await PDF.countDocuments({
+        'statusValidasi.ppabp': 'Disetujui',
+        'statusValidasi.bendahara': 'Disetujui',
+        'statusValidasi.ppk': 'Disetujui',
+        'statusValidasi.ppspm': 'Disetujui'
+      });
+      // Ditolak/Revisi: statusValidasi.ppspm = 'Ditolak' atau 'Revisi'
+      const ditolak = await PDF.countDocuments({
+        $or: [
+          { 'statusValidasi.ppspm': 'Ditolak' },
+          { 'statusValidasi.ppspm': 'Revisi' }
+        ]
+      });
+      return res.json({ perluValidasi, disetujui, ditolak });
+    } else if (req.user.role === 'user') {
+      // User: statistik pengajuan milik sendiri
+      const userId = req.user.id;
+      // Perlu Validasi: ada status 'Menunggu' di salah satu role
+      const perluValidasi = await PDF.countDocuments({
+        user: userId,
+        $or: [
+          { 'statusValidasi.ppabp': 'Menunggu' },
+          { 'statusValidasi.bendahara': 'Menunggu' },
+          { 'statusValidasi.ppk': 'Menunggu' },
+          { 'statusValidasi.ppspm': 'Menunggu' }
+        ]
+      });
+      // Disetujui: semua statusValidasi = 'Disetujui'
+      const disetujui = await PDF.countDocuments({
+        user: userId,
+        'statusValidasi.ppabp': 'Disetujui',
+        'statusValidasi.bendahara': 'Disetujui',
+        'statusValidasi.ppk': 'Disetujui',
+        'statusValidasi.ppspm': 'Disetujui'
+      });
+      // Ditolak/Revisi: ada status 'Ditolak' atau 'Revisi' di salah satu role
+      const ditolak = await PDF.countDocuments({
+        user: userId,
+        $or: [
+          { 'statusValidasi.ppabp': 'Ditolak' },
+          { 'statusValidasi.bendahara': 'Ditolak' },
+          { 'statusValidasi.ppk': 'Ditolak' },
+          { 'statusValidasi.ppspm': 'Ditolak' },
+          { 'statusValidasi.ppabp': 'Revisi' },
+          { 'statusValidasi.bendahara': 'Revisi' },
+          { 'statusValidasi.ppk': 'Revisi' },
+          { 'statusValidasi.ppspm': 'Revisi' }
+        ]
+      });
+      return res.json({ perluValidasi, disetujui, ditolak });
+    } else {
+      return res.status(403).json({ message: 'Role tidak didukung untuk statistik dashboard.' });
     }
-    const totalUser = await User.countDocuments({ role: 'user', isActive: true });
-    const totalPDF = await PDF.countDocuments();
-    res.json({ totalUser, totalPDF });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
