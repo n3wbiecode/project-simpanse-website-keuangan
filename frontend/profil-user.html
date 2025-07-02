@@ -1,12 +1,137 @@
-<title>Profil - User/Karyawan</title>
-<nav class="sidebar-nav">
-  <a href="dashboard-user.html" class="sidebar-nav-item">Dashboard</a>
-  <a href="riwayat-user.html" class="sidebar-nav-item">Riwayat</a>
-  <a href="profil-user.html" class="sidebar-nav-item active">Profil</a>
-</nav>
-<script src="js/main.js"></script>
-<script>
-  if (localStorage.getItem('role') !== 'user') {
-    window.location.href = 'index.html';
-  }
-</script> 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profil - User/Karyawan</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/sidebar.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="d-flex">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <a href="#" class="sidebar-brand">Sistem Keuangan</a>
+        <p class="sidebar-subtitle">User/Karyawan</p>
+        <p class="sidebar-tagline">Akses Data Gaji & Profil</p>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard-user.html" class="sidebar-nav-item">Dashboard</a>
+        <a href="riwayat-user.html" class="sidebar-nav-item">Riwayat</a>
+        <a href="profil-user.html" class="sidebar-nav-item active">Profil</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-user-avatar"><i class="fas fa-user"></i></div>
+          <div class="sidebar-user-info">
+            <p class="sidebar-user-name" id="sidebarUserName">User</p>
+            <p class="sidebar-user-role">User</p>
+          </div>
+        </div>
+        <button class="sidebar-logout" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+      </div>
+    </div>
+    <!-- Main Content -->
+    <div class="flex-grow-1 p-4 main-content">
+      <div class="container-fluid p-0">
+        <h2 class="mb-4">Profil User/Karyawan</h2>
+        <div class="card w-100">
+          <div class="card-header bg-secondary text-white">Data Profil</div>
+          <div class="card-body">
+            <form id="formProfil" class="row g-3">
+              <div class="col-md-6">
+                <label for="editNama" class="form-label">Nama Lengkap</label>
+                <input type="text" class="form-control" id="editNama" required>
+              </div>
+              <div class="col-md-6">
+                <label for="editNIP" class="form-label">NIP</label>
+                <input type="text" class="form-control" id="editNIP" required>
+              </div>
+              <div class="col-md-6">
+                <label for="editTTL" class="form-label">Tempat, Tanggal Lahir</label>
+                <input type="text" class="form-control" id="editTTL" required>
+              </div>
+              <div class="col-md-6">
+                <label for="editUsername" class="form-label">Username</label>
+                <input type="text" class="form-control" id="editUsername" readonly>
+              </div>
+              <div class="col-md-6">
+                <label for="editPassword" class="form-label">Password Baru (opsional)</label>
+                <input type="password" class="form-control" id="editPassword" placeholder="Kosongkan jika tidak ingin mengubah">
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Simpan Perubahan</button>
+              </div>
+            </form>
+            <div id="notif" class="alert d-none mt-3" role="alert"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Proteksi role: hanya user/karyawan yang boleh akses
+    if (localStorage.getItem('role') !== 'user') {
+      window.location.href = 'index.html';
+    }
+    // Logout
+    document.getElementById('logoutBtn').onclick = function() {
+      localStorage.clear();
+      window.location.href = 'index.html';
+    };
+    // Load profil
+    async function loadProfil() {
+      const res = await fetch('https://website-keuangan.onrender.com/api/user/me', {
+        headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+      });
+      const data = await res.json();
+      if (res.ok) {
+        document.getElementById('editNama').value = data.nama || '';
+        document.getElementById('editNIP').value = data.nip || '';
+        document.getElementById('editTTL').value = data.ttl || '';
+        document.getElementById('editUsername').value = data.username || '';
+      } else {
+        showNotif('Gagal memuat data profil', 'danger');
+      }
+    }
+    // Submit profil
+    document.getElementById('formProfil').onsubmit = async function(e) {
+      e.preventDefault();
+      const payload = {
+        nama: document.getElementById('editNama').value,
+        nip: document.getElementById('editNIP').value,
+        ttl: document.getElementById('editTTL').value,
+      };
+      const password = document.getElementById('editPassword').value;
+      if (password) payload.password = password;
+      const res = await fetch('https://website-keuangan.onrender.com/api/user/edit', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('token')
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showNotif('Profil berhasil diperbarui', 'success');
+        loadProfil();
+      } else {
+        showNotif(data.message || 'Gagal memperbarui profil', 'danger');
+      }
+    };
+    function showNotif(msg, type) {
+      const notif = document.getElementById('notif');
+      notif.className = `alert alert-${type}`;
+      notif.textContent = msg;
+      notif.classList.remove('d-none');
+      setTimeout(() => notif.classList.add('d-none'), 4000);
+    }
+    loadProfil();
+  </script>
+</body>
+</html> 
