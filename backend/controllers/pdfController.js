@@ -67,9 +67,20 @@ exports.uploadPDF = async (req, res) => {
 exports.getAllPDFs = async (req, res) => {
   // Jika role bendahara, hanya tampilkan PDF yang siap divalidasi bendahara
   if (req.user && req.user.role === 'bendahara') {
+    // Tampilkan PDF yang siap divalidasi bendahara (Menunggu) dan yang sudah selesai semua (Disetujui semua)
     const data = await PDF.find({
-      'statusValidasi.ppabp': 'Disetujui',
-      'statusValidasi.bendahara': 'Menunggu'
+      $or: [
+        {
+          'statusValidasi.ppabp': 'Disetujui',
+          'statusValidasi.bendahara': 'Menunggu'
+        },
+        {
+          'statusValidasi.ppabp': 'Disetujui',
+          'statusValidasi.bendahara': 'Disetujui',
+          'statusValidasi.ppk': 'Disetujui',
+          'statusValidasi.ppspm': 'Disetujui'
+        }
+      ]
     }).populate('user', 'nama nip');
     return res.json(data);
   }

@@ -101,8 +101,8 @@
       data.forEach(pdf => {
         // Hanya tampilkan yang diupload oleh PPABP ini dan sudah disetujui semua
         if (
-          pdf.ppabp &&
-          pdf.ppabp === localStorage.getItem('userId') &&
+          pdf.user &&
+          pdf.user._id === localStorage.getItem('userId') &&
           pdf.statusValidasi &&
           pdf.statusValidasi.ppabp === 'Disetujui' &&
           pdf.statusValidasi.bendahara === 'Disetujui' &&
