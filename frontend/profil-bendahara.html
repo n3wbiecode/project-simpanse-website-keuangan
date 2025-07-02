@@ -99,10 +99,29 @@
         }
       } catch (err) { /* bisa tambahkan notif jika perlu */ }
     });
-    document.getElementById('formEditProfil').onsubmit = function(e) {
+    document.getElementById('formEditProfil').onsubmit = async function(e) {
       e.preventDefault();
-      // TODO: Simpan perubahan profil ke backend
-      alert('Profil berhasil diperbarui (dummy)!');
+      const payload = {
+        nama: document.getElementById('nama').value,
+        nip: document.getElementById('nip').value,
+        ttl: document.getElementById('ttl').value
+      };
+      const res = await fetch('https://website-keuangan.onrender.com/api/user/edit', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('token')
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert('Profil berhasil diperbarui!');
+        // Refresh profil
+        location.reload();
+      } else {
+        alert(data.message || 'Gagal memperbarui profil');
+      }
     };
     function logout() {
       localStorage.clear();
