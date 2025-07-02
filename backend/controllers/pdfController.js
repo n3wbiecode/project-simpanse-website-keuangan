@@ -47,6 +47,7 @@ exports.uploadPDF = async (req, res) => {
       tanggalUpload: new Date(`${year}-${month}-${day}`),
       jenisGaji,
       noGaji: finalNoGaji,
+      ppabp: req.user.id,
       statusValidasi: {
         ppabp: 'Menunggu',
         bendahara: 'Menunggu',

@@ -7,6 +7,7 @@ const pdfSchema = new mongoose.Schema({
   tanggalUpload: { type: Date, required: true },
   jenisGaji: { type: String },
   noGaji: { type: String },
+  ppabp: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   statusValidasi: {
     ppabp: { type: String, default: 'Menunggu' },
     bendahara: { type: String, default: 'Menunggu' },
