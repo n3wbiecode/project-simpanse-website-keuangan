@@ -71,7 +71,7 @@
     const nama = localStorage.getItem('nama');
     if (nama) document.getElementById('namaUser').textContent = nama;
     // Fetch statistik dashboard
-    fetch('https://website-keuangan.onrender.com/api/users/dashboard-stats', {
+    fetch('https://website-keuangan.onrender.com/api/user/dashboard-stats', {
       headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
     })
       .then(res => res.json())
