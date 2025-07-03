@@ -290,27 +290,10 @@ exports.getUserById = async (req, res) => {
 exports.getDashboardStats = async (req, res) => {
   try {
     if (req.user.role === 'ppabp') {
-      // PPABP: seperti sebelumnya
-      const perluValidasi = await PDF.countDocuments({ 'statusValidasi.ppabp': 'Menunggu' });
-      const disetujui = await PDF.countDocuments({
-        'statusValidasi.ppabp': 'Disetujui',
-        'statusValidasi.bendahara': 'Disetujui',
-        'statusValidasi.ppk': 'Disetujui',
-        'statusValidasi.ppspm': 'Disetujui'
-      });
-      const ditolak = await PDF.countDocuments({
-        $or: [
-          { 'statusValidasi.ppabp': 'Ditolak' },
-          { 'statusValidasi.bendahara': 'Ditolak' },
-          { 'statusValidasi.ppk': 'Ditolak' },
-          { 'statusValidasi.ppspm': 'Ditolak' },
-          { 'statusValidasi.ppabp': 'Revisi' },
-          { 'statusValidasi.bendahara': 'Revisi' },
-          { 'statusValidasi.ppk': 'Revisi' },
-          { 'statusValidasi.ppspm': 'Revisi' }
-        ]
-      });
-      return res.json({ perluValidasi, disetujui, ditolak });
+      // PPABP: statistik total user dan total PDF
+      const totalUser = await User.countDocuments({ role: 'user' });
+      const totalPDF = await PDF.countDocuments();
+      return res.json({ totalUser, totalPDF });
     } else if (req.user.role === 'bendahara') {
       // Bendahara: statistik sesuai kebutuhan
       // Perlu Validasi: statusValidasi.ppabp = 'Disetujui' dan statusValidasi.bendahara = 'Menunggu'
