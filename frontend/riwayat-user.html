@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Riwayat PDF Gaji - User/Karyawan</title>
+  <title>Riwayat PDF Gaji - User/Pegawai</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/sidebar.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
@@ -15,7 +15,7 @@
     <div class="sidebar">
       <div class="sidebar-header">
         <a href="#" class="sidebar-brand">Sistem Keuangan</a>
-        <p class="sidebar-subtitle">User/Karyawan</p>
+        <p class="sidebar-subtitle">User/Pegawai</p>
         <p class="sidebar-tagline">Mudahkan Akses, Tingkatkan Transparansi</p>
       </div>
       <nav class="sidebar-nav">
@@ -27,8 +27,8 @@
         <div class="sidebar-user">
           <div class="sidebar-user-avatar"><i class="fas fa-user"></i></div>
           <div class="sidebar-user-info">
-            <p class="sidebar-user-name" id="sidebarUserName">User/Karyawan</p>
-            <p class="sidebar-user-role">User/Karyawan</p>
+            <p class="sidebar-user-name" id="sidebarUserName">User/Pegawai</p>
+            <p class="sidebar-user-role">User/Pegawai</p>
           </div>
         </div>
         <button class="sidebar-logout" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
@@ -66,7 +66,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/main.js"></script>
   <script>
-    // Proteksi role: hanya User/Karyawan yang boleh akses
+    // Proteksi role: hanya User/Pegawai yang boleh akses
     if (localStorage.getItem('role') !== 'user') {
       window.location.href = 'index.html';
     }

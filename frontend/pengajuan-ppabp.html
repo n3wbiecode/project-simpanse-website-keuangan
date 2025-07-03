@@ -52,7 +52,7 @@
         <a href="pengajuan-ppabp.html" class="sidebar-nav-item active"><i class="fas fa-file-upload"></i> Pengajuan PDF Gaji</a>
         <a href="riwayat-ppabp.html" class="sidebar-nav-item"><i class="fas fa-history"></i> Riwayat</a>
         <a href="profil-ppabp.html" class="sidebar-nav-item"><i class="fas fa-user"></i> Profil</a>
-        <a href="pendaftaran-karyawan.html" class="sidebar-nav-item"><i class="fas fa-user-plus"></i> Pendaftaran Karyawan</a>
+        <a href="pendaftaran-pegawai.html" class="sidebar-nav-item"><i class="fas fa-user-plus"></i> Pendaftaran Pegawai</a>
       </nav>
       <div class="sidebar-footer">
         <div class="sidebar-user">
@@ -68,14 +68,14 @@
     <!-- Main Content -->
     <div class="flex-grow-1 p-4 main-content">
       <div class="container-fluid p-0">
-        <h2 class="mb-4">Upload PDF Gaji Atas Nama User/Karyawan</h2>
+        <h2 class="mb-4">Upload PDF Gaji Atas Nama User/Pegawai</h2>
         <div class="card mb-4 w-100">
           <div class="card-header bg-primary text-white">Form Pengajuan PDF Gaji</div>
           <div class="card-body">
             <form id="formPengajuan" enctype="multipart/form-data">
               <div class="row g-3">
                 <div class="col-md-6">
-                  <label for="userSelect" class="form-label">Nama User/Karyawan *</label>
+                  <label for="userSelect" class="form-label">Nama User/Pegawai *</label>
                   <select id="userSelect" class="form-select" required></select>
                 </div>
                 <div class="col-md-6">
@@ -152,7 +152,7 @@
     // Inisialisasi select2 user
     $(function() {
       $('#userSelect').select2({
-        placeholder: 'Cari nama user/karyawan',
+        placeholder: 'Cari nama user/pegawai',
         ajax: {
           url: 'https://website-keuangan.onrender.com/api/user/all',
           headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') },
