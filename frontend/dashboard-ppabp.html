@@ -58,9 +58,18 @@
             </div>
           </div>
         </div>
+        <div class="row mb-4">
+          <div class="col-12">
+            <div class="bg-white rounded shadow-sm p-3 mb-2">
+              <div class="fw-bold text-info mb-1">Diagram Statistik</div>
+              <canvas id="statBarChart" height="120"></canvas>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script>
     // Proteksi role: hanya PPABP yang boleh akses
     const role = localStorage.getItem('role');
@@ -79,7 +88,36 @@
       .then(data => {
         document.getElementById('statTotalUser').textContent = data.totalUser ?? '-';
         document.getElementById('statTotalPDF').textContent = data.totalPDF ?? '-';
+        // Render diagram batang
+        renderBarChart(data.totalUser ?? 0, data.totalPDF ?? 0);
       });
+    // Render diagram batang
+    function renderBarChart(totalUser, totalPDF) {
+      const ctx = document.getElementById('statBarChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Pegawai Terdaftar', 'PDF Diupload'],
+          datasets: [{
+            label: 'Statistik',
+            data: [totalUser, totalPDF],
+            backgroundColor: [
+              'rgba(54, 162, 235, 0.7)',
+              'rgba(75, 192, 192, 0.7)'
+            ]
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: { beginAtZero: true }
+          }
+        }
+      });
+    }
     // Logout
     document.getElementById('logoutBtn').onclick = function() {
       localStorage.clear();
