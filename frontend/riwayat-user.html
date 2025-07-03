@@ -14,8 +14,8 @@
     <!-- Sidebar -->
     <div class="sidebar">
       <div class="sidebar-header">
-        <a href="#" class="sidebar-brand">Sistem Keuangan</a>
-        <p class="sidebar-subtitle">User/Pegawai</p>
+        <a href="#" class="sidebar-brand">Sistem Informasi Pendapatan Sederhana</a>
+        <p class="sidebar-subtitle">Modul Pegawai</p>
         <p class="sidebar-tagline">Mudahkan Akses, Tingkatkan Transparansi</p>
       </div>
       <nav class="sidebar-nav">
@@ -47,8 +47,9 @@
                   <tr>
                     <th>No</th>
                     <th>Tanggal</th>
-                    <th>Jenis Gaji</th>
+                    <th>Jenis Slip Gaji</th>
                     <th>No Gaji</th>
+                    <th>Nama Pegawai</th>
                     <th>File PDF</th>
                   </tr>
                 </thead>
@@ -95,6 +96,7 @@
             <td>${tglStr}</td>
             <td>${pdf.jenisGaji || '-'}</td>
             <td>${pdf.noGaji || '-'}</td>
+            <td>${pdf.namaPegawai || '-'}</td>
             <td><a href="https://website-keuangan.onrender.com/api/pdf/files/${pdf.file}" target="_blank" class="btn btn-sm btn-secondary">Lihat PDF</a></td>
           </tr>
         `;

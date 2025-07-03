@@ -43,8 +43,8 @@
     <!-- Sidebar -->
     <div class="sidebar">
       <div class="sidebar-header">
-        <a href="#" class="sidebar-brand">Sistem Keuangan</a>
-        <p class="sidebar-subtitle">PPABP</p>
+        <a href="#" class="sidebar-brand">Sistem Informasi Pendapatan Sederhana</a>
+        <p class="sidebar-subtitle">Modul PPABP</p>
         <p class="sidebar-tagline">Mudahkan Akses, Tingkatkan Transparansi</p>
       </div>
       <nav class="sidebar-nav">
@@ -68,14 +68,14 @@
     <!-- Main Content -->
     <div class="flex-grow-1 p-4 main-content">
       <div class="container-fluid p-0">
-        <h2 class="mb-4">Upload PDF Gaji Atas Nama User/Pegawai</h2>
+        <h2 class="mb-4">Upload PDF Gaji Atas Nama Pegawai</h2>
         <div class="card mb-4 w-100">
           <div class="card-header bg-primary text-white">Form Pengajuan PDF Gaji</div>
           <div class="card-body">
             <form id="formPengajuan" enctype="multipart/form-data">
               <div class="row g-3">
                 <div class="col-md-6">
-                  <label for="userSelect" class="form-label">Nama User/Pegawai *</label>
+                  <label for="userSelect" class="form-label">Nama Pegawai *</label>
                   <select id="userSelect" class="form-select" required></select>
                 </div>
                 <div class="col-md-6">
@@ -83,9 +83,9 @@
                   <input type="date" id="tanggalUpload" class="form-control" required>
                 </div>
                 <div class="col-md-6">
-                  <label for="jenisGaji" class="form-label">Jenis Gaji *</label>
+                  <label for="jenisGaji" class="form-label">Jenis Slip Gaji *</label>
                   <select id="jenisGaji" class="form-select" required>
-                    <option value="">Pilih Jenis Gaji</option>
+                    <option value="">Pilih Jenis Slip Gaji</option>
                     <option value="Slip Gaji Rutin">Slip Gaji Rutin</option>
                     <option value="Syarat Pengajuan Pinjaman Bank">Syarat Pengajuan Pinjaman Bank</option>
                     <option value="Syarat BPJS">Syarat BPJS</option>
@@ -111,9 +111,9 @@
                 <thead>
                   <tr>
                     <th>No</th>
-                    <th>Nama User</th>
+                    <th>Nama Pegawai</th>
                     <th>No Gaji</th>
-                    <th>Jenis Gaji</th>
+                    <th>Jenis Slip Gaji</th>
                     <th>Tanggal</th>
                     <th>PDF</th>
                     <th>PPABP</th>
