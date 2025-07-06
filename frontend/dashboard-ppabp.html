@@ -123,6 +123,10 @@
       localStorage.clear();
       window.location.href = 'index.html';
     };
+    document.addEventListener('DOMContentLoaded', function() {
+      var el = document.getElementById('sidebarUserName');
+      if (el) el.textContent = localStorage.getItem('nama') || el.textContent;
+    });
   </script>
 </body>
 </html> 

@@ -192,6 +192,8 @@
           document.getElementById('userSearchResults').innerHTML = '';
         }
       });
+      var el = document.getElementById('sidebarUserName');
+      if (el) el.textContent = localStorage.getItem('nama') || el.textContent;
     });
     // Submit form
     document.getElementById('formPengajuan').onsubmit = async function(e) {

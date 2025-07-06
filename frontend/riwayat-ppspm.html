@@ -80,7 +80,8 @@
       window.location.href = 'index.html';
     }
     document.addEventListener('DOMContentLoaded', function() {
-      document.getElementById('sidebarUserName').textContent = localStorage.getItem('nama') || 'PPSPM';
+      var el = document.getElementById('sidebarUserName');
+      if (el) el.textContent = localStorage.getItem('nama') || el.textContent;
       loadRiwayatPPSPM();
     });
     async function loadRiwayatPPSPM() {

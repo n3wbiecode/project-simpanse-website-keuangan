@@ -149,6 +149,10 @@
         alert(data.message || 'Gagal menghapus PDF');
       }
     }
+    document.addEventListener('DOMContentLoaded', function() {
+      var el = document.getElementById('sidebarUserName');
+      if (el) el.textContent = localStorage.getItem('nama') || el.textContent;
+    });
   </script>
 </body>
 </html> 
