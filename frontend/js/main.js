@@ -307,9 +307,9 @@ async function loadPDFValidasi(role) {
     return;
   }
   function statusIcon(status) {
-    if (status === 'Disetujui') return '<span style="color:green;font-size:1.2em;">&#10003;</span>';
-    if (status === 'Ditolak') return '<span style="color:red;font-size:1.2em;">&#10007;</span>';
-    return '<span style="color:#888;font-size:1.2em;">-</span>';
+    if (status === 'Disetujui') return '<span class="status-icon status-yes">✔️</span>';
+    if (status === 'Ditolak') return '<span class="status-icon status-no">❌</span>';
+    return '<span class="status-icon status-wait">⏳</span>';
   }
   filtered.forEach((pdf, idx) => {
     const tgl = pdf.tanggalUpload ? new Date(pdf.tanggalUpload).toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '-';
