@@ -57,53 +57,6 @@
       <div class="container-fluid">
         <h2 class="mb-4">Dashboard Bendahara</h2>
         <div class="row">
-          <div class="col-md-6 col-lg-4 mb-4">
-            <div class="card bg-warning text-white">
-              <div class="card-body">
-                <div class="d-flex justify-content-between">
-                  <div>
-                    <h5 class="card-title">Perlu Validasi</h5>
-                    <h3 id="totalPerluValidasi">0</h3>
-                  </div>
-                  <div class="align-self-center">
-                    <i class="fas fa-exclamation-circle fa-2x"></i>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="col-md-6 col-lg-4 mb-4">
-            <div class="card bg-success text-white">
-              <div class="card-body">
-                <div class="d-flex justify-content-between">
-                  <div>
-                    <h5 class="card-title">Disetujui</h5>
-                    <h3 id="totalDisetujui">0</h3>
-                  </div>
-                  <div class="align-self-center">
-                    <i class="fas fa-check-circle fa-2x"></i>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="col-md-6 col-lg-4 mb-4">
-            <div class="card bg-danger text-white">
-              <div class="card-body">
-                <div class="d-flex justify-content-between">
-                  <div>
-                    <h5 class="card-title">Ditolak/Revisi</h5>
-                    <h3 id="totalDitolak">0</h3>
-                  </div>
-                  <div class="align-self-center">
-                    <i class="fas fa-times-circle fa-2x"></i>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="row">
           <div class="col-12">
             <div class="card">
               <div class="card-header">
@@ -111,6 +64,7 @@
               </div>
               <div class="card-body">
                 <div class="table-responsive">
+                  <input type="text" id="searchInput" class="form-control mb-3" placeholder="Cari nama atau NIP...">
                   <table class="table table-striped" id="tabelPengajuan">
                     <thead>
                       <tr>
@@ -151,6 +105,22 @@
       document.getElementById('sidebarUserName').textContent = localStorage.getItem('nama') || 'Bendahara';
       loadPDFValidasi('bendahara');
       loadDashboardBendahara(); // Panggil fungsi untuk update statistik
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput) {
+        searchInput.addEventListener('input', function() {
+          const search = this.value.toLowerCase();
+          const rows = document.querySelectorAll('#tabelPengajuan tbody tr');
+          rows.forEach(row => {
+            const nama = row.children[1]?.textContent.toLowerCase() || '';
+            const nip = row.children[2]?.textContent.toLowerCase() || '';
+            if (nama.includes(search) || nip.includes(search)) {
+              row.style.display = '';
+            } else {
+              row.style.display = 'none';
+            }
+          });
+        });
+      }
     });
     async function loadDashboardBendahara() {
       const token = localStorage.getItem('token');

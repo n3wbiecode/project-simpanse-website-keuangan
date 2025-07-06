@@ -52,6 +52,7 @@
         <div class="card">
           <div class="card-body">
             <div class="table-responsive">
+              <input type="text" id="searchInput" class="form-control mb-3" placeholder="Cari nama atau NIP...">
               <table class="table table-striped" id="tabelRiwayat">
                 <thead>
                   <tr>
@@ -83,6 +84,22 @@
       var el = document.getElementById('sidebarUserName');
       if (el) el.textContent = localStorage.getItem('nama') || el.textContent;
       loadRiwayatPPSPM();
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput) {
+        searchInput.addEventListener('input', function() {
+          const search = this.value.toLowerCase();
+          const rows = document.querySelectorAll('#tabelRiwayat tbody tr');
+          rows.forEach(row => {
+            const nama = row.children[1]?.textContent.toLowerCase() || '';
+            const nip = row.children[2]?.textContent.toLowerCase() || '';
+            if (nama.includes(search) || nip.includes(search)) {
+              row.style.display = '';
+            } else {
+              row.style.display = 'none';
+            }
+          });
+        });
+      }
     });
     async function loadRiwayatPPSPM() {
       const token = localStorage.getItem('token');

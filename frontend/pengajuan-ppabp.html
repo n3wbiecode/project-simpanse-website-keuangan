@@ -110,6 +110,7 @@
           <div class="card-header bg-secondary text-white">Daftar Pengajuan PDF Gaji</div>
           <div class="card-body p-0">
             <div class="table-responsive">
+              <input type="text" id="searchInput" class="form-control mb-3" placeholder="Cari nama atau NIP...">
               <table class="table table-striped mb-0" id="tabelPengajuan">
                 <thead>
                   <tr>
@@ -194,6 +195,22 @@
       });
       var el = document.getElementById('sidebarUserName');
       if (el) el.textContent = localStorage.getItem('nama') || el.textContent;
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput) {
+        searchInput.addEventListener('input', function() {
+          const search = this.value.toLowerCase();
+          const rows = document.querySelectorAll('#tabelPengajuan tbody tr');
+          rows.forEach(row => {
+            const nama = row.children[1]?.textContent.toLowerCase() || '';
+            const nip = row.children[2]?.textContent.toLowerCase() || '';
+            if (nama.includes(search) || nip.includes(search)) {
+              row.style.display = '';
+            } else {
+              row.style.display = 'none';
+            }
+          });
+        });
+      }
     });
     // Submit form
     document.getElementById('formPengajuan').onsubmit = async function(e) {
