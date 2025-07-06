@@ -150,16 +150,24 @@
     document.addEventListener('DOMContentLoaded', function() {
       document.getElementById('sidebarUserName').textContent = localStorage.getItem('nama') || 'Bendahara';
       loadPDFValidasi('bendahara');
+      loadDashboardBendahara(); // Panggil fungsi untuk update statistik
     });
     async function loadDashboardBendahara() {
-      // TODO: Implementasi fetch statistik dan pengajuan dari backend
-      // Contoh dummy:
-      document.getElementById('totalPerluValidasi').textContent = 3;
-      document.getElementById('totalDisetujui').textContent = 10;
-      document.getElementById('totalDitolak').textContent = 2;
-      // Tabel dummy
-      const tbody = document.querySelector('#tabelPengajuan tbody');
-      tbody.innerHTML = `<tr><td>1</td><td>Andi</td><td>Gaji Bulanan</td><td><span class='badge bg-warning'>Perlu Validasi</span></td><td><button class='btn btn-sm btn-primary'>Detail</button></td></tr>`;
+      const token = localStorage.getItem('token');
+      try {
+        const res = await fetch('https://website-keuangan.onrender.com/api/pengajuan/statistik/dashboard', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error('Gagal mengambil data statistik');
+        const data = await res.json();
+        document.getElementById('totalPerluValidasi').textContent = data.menunggu || 0;
+        document.getElementById('totalDisetujui').textContent = data.disetujui || 0;
+        document.getElementById('totalDitolak').textContent = (data.ditolak || 0) + (data.revisi || 0);
+      } catch (err) {
+        document.getElementById('totalPerluValidasi').textContent = 0;
+        document.getElementById('totalDisetujui').textContent = 0;
+        document.getElementById('totalDitolak').textContent = 0;
+      }
     }
     function logout() {
       localStorage.clear();
