@@ -482,34 +482,33 @@ exports.addKomentar = async (req, res) => {
 exports.statistikDashboard = async (req, res) => {
   try {
     let filter = {};
-    
+    let menunggu = 0, disetujui = 0, ditolak = 0, revisi = 0, total = 0;
+    if (req.user.role === 'bendahara') {
+      // Ambil semua pengajuan yang sudah disetujui PPABP
+      const pengajuans = await Pengajuan.find({ 'statusValidasi.ppabp': 'Disetujui' });
+      total = pengajuans.length;
+      menunggu = pengajuans.filter(p => p.statusValidasi.bendahara === 'Menunggu').length;
+      disetujui = pengajuans.filter(p => p.statusValidasi.bendahara === 'Disetujui').length;
+      ditolak = pengajuans.filter(p => p.statusValidasi.bendahara === 'Ditolak').length;
+      revisi = pengajuans.filter(p => p.statusValidasi.bendahara === 'Revisi').length;
+      return res.json({ total, menunggu, disetujui, ditolak, revisi });
+    }
     if (req.user.role === 'user') {
       filter.userDiajukan = req.user.id;
     } else if (req.user.role === 'ppabp') {
       filter.ppabp = req.user.id;
-    } else if (req.user.role === 'bendahara') {
-      filter.status = { $in: ['Diteruskan ke Bendahara', 'Perlu Revisi'] };
     } else if (req.user.role === 'ppk') {
       filter.status = { $in: ['Diteruskan ke PPK', 'Revisi'] };
     } else if (req.user.role === 'ppspm') {
       filter.status = { $in: ['Diteruskan ke PPSPM'] };
     }
-    
-    const total = await Pengajuan.countDocuments(filter);
-    const menunggu = await Pengajuan.countDocuments({ ...filter, status: 'Menunggu Validasi PPABP' });
+    const total2 = await Pengajuan.countDocuments(filter);
+    const menunggu2 = await Pengajuan.countDocuments({ ...filter, status: 'Menunggu Validasi PPABP' });
     const diteruskan = await Pengajuan.countDocuments({ ...filter, status: { $regex: /^Diteruskan/ } });
-    const disetujui = await Pengajuan.countDocuments({ ...filter, status: 'Disetujui' });
-    const ditolak = await Pengajuan.countDocuments({ ...filter, status: 'Ditolak' });
-    const revisi = await Pengajuan.countDocuments({ ...filter, status: { $regex: /Revisi$/ } });
-    
-    res.json({
-      total,
-      menunggu,
-      diteruskan,
-      disetujui,
-      ditolak,
-      revisi
-    });
+    const disetujui2 = await Pengajuan.countDocuments({ ...filter, status: 'Disetujui' });
+    const ditolak2 = await Pengajuan.countDocuments({ ...filter, status: 'Ditolak' });
+    const revisi2 = await Pengajuan.countDocuments({ ...filter, status: { $regex: /Revisi$/ } });
+    res.json({ total: total2, menunggu: menunggu2, diteruskan, disetujui: disetujui2, ditolak: ditolak2, revisi: revisi2 });
   } catch (err) {
     console.error('Error statistik dashboard:', err);
     res.status(500).json({ message: err.message });
