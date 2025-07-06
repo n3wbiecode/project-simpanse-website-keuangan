@@ -303,27 +303,29 @@ async function loadPDFValidasi(role) {
     filtered = data.filter(pdf => pdf.statusValidasi && pdf.statusValidasi.ppk === 'Disetujui' && pdf.statusValidasi.ppspm === 'Menunggu');
   }
   if (filtered.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="10" class="text-center">Tidak ada data validasi</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="11" class="text-center">Tidak ada data validasi</td></tr>';
     return;
   }
-  function badge(status) {
-    if (status === 'Disetujui') return '<span class="badge bg-success">Disetujui</span>';
-    if (status === 'Ditolak') return '<span class="badge bg-danger">Ditolak</span>';
-    return '<span class="badge bg-warning text-dark">Menunggu</span>';
+  function statusIcon(status) {
+    if (status === 'Disetujui') return '<span style="color:green;font-size:1.2em;">&#10003;</span>';
+    if (status === 'Ditolak') return '<span style="color:red;font-size:1.2em;">&#10007;</span>';
+    return '<span style="color:#888;font-size:1.2em;">-</span>';
   }
   filtered.forEach((pdf, idx) => {
-    const tgl = new Date(pdf.tanggalUpload).toLocaleDateString('id-ID');
+    const tgl = pdf.tanggalUpload ? new Date(pdf.tanggalUpload).toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '-';
     tbody.innerHTML += `
       <tr>
         <td>${idx + 1}</td>
         <td>${pdf.user?.nama || '-'}</td>
+        <td>${pdf.noGaji || '-'}</td>
         <td>${pdf.jenisGaji || '-'}</td>
-        <td>${badge(pdf.statusValidasi?.ppabp)}</td>
-        <td>${badge(pdf.statusValidasi?.bendahara)}</td>
-        <td>${badge(pdf.statusValidasi?.ppk)}</td>
-        <td>${badge(pdf.statusValidasi?.ppspm)}</td>
+        <td>${tgl}</td>
+        <td><a href="${API_BASE}/api/pdf/files/${pdf.file}" target="_blank" class="btn btn-sm btn-secondary">Lihat PDF</a></td>
+        <td class="text-center">${statusIcon(pdf.statusValidasi?.ppabp)}</td>
+        <td class="text-center">${statusIcon(pdf.statusValidasi?.bendahara)}</td>
+        <td class="text-center">${statusIcon(pdf.statusValidasi?.ppk)}</td>
+        <td class="text-center">${statusIcon(pdf.statusValidasi?.ppspm)}</td>
         <td>
-          <a href="${API_BASE}/api/pdf/files/${pdf.file}" target="_blank" class="btn btn-sm btn-secondary">Lihat PDF</a>
           <button class="btn btn-sm btn-success" onclick="approvePDF('${pdf._id}', '${role}', 'Disetujui')">Approve</button>
           <button class="btn btn-sm btn-danger" onclick="approvePDF('${pdf._id}', '${role}', 'Ditolak')">Reject</button>
         </td>
