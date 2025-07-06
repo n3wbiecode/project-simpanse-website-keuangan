@@ -118,33 +118,7 @@
           </div>
         </div>
 
-        <div class="row">
-          <div class="col-12">
-            <div class="card">
-              <div class="card-header">
-                <h5 class="mb-0">Pengajuan Terbaru</h5>
-              </div>
-              <div class="card-body">
-                <div class="table-responsive">
-                  <table class="table table-striped" id="tabelPengajuan">
-                    <thead>
-                      <tr>
-                        <th>No</th>
-                        <th>Tanggal</th>
-                        <th>Jenis</th>
-                        <th>Status</th>
-                        <th>Keterangan</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <!-- Data akan diisi via JavaScript -->
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+
       </div>
     </div>
   </div>
@@ -206,71 +180,7 @@
       }
     }
 
-    // Render pengajuan table
-    function renderPengajuanTable(pengajuanList) {
-      const tbody = document.querySelector('#tabelPengajuan tbody');
-      tbody.innerHTML = '';
 
-      if (pengajuanList.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="text-center">Belum ada pengajuan</td></tr>';
-        return;
-      }
-
-      pengajuanList.forEach((pengajuan, index) => {
-        const row = document.createElement('tr');
-        const statusClass = getStatusClass(pengajuan.status);
-        const statusText = getStatusText(pengajuan.status);
-        
-        row.innerHTML = `
-          <td>${index + 1}</td>
-          <td>${new Date(pengajuan.tanggalPengajuan || pengajuan.createdAt).toLocaleDateString('id-ID')}</td>
-          <td>${pengajuan.jenisGaji || pengajuan.jenis || 'Pengajuan'}</td>
-          <td><span class="badge ${statusClass}">${statusText}</span></td>
-          <td>${pengajuan.catatan || pengajuan.keterangan || '-'}</td>
-        `;
-        tbody.appendChild(row);
-      });
-    }
-
-    // Get status class for badge
-    function getStatusClass(status) {
-      switch (status) {
-        case 'disetujui':
-        case 'Diteruskan ke PPSPM':
-          return 'bg-success';
-        case 'menunggu':
-        case 'Menunggu Validasi PPABP':
-        case 'Diteruskan ke Bendahara':
-        case 'Diteruskan ke PPK':
-          return 'bg-warning';
-        case 'ditolak':
-        case 'Perlu Revisi':
-        case 'Revisi':
-          return 'bg-danger';
-        default: return 'bg-secondary';
-      }
-    }
-
-    // Get status text
-    function getStatusText(status) {
-      switch (status) {
-        case 'disetujui':
-        case 'Diteruskan ke PPSPM':
-          return 'Disetujui';
-        case 'menunggu':
-        case 'Menunggu Validasi PPABP':
-          return 'Menunggu Validasi PPABP';
-        case 'Diteruskan ke Bendahara':
-          return 'Diteruskan ke Bendahara';
-        case 'Diteruskan ke PPK':
-          return 'Diteruskan ke PPK';
-        case 'ditolak':
-        case 'Perlu Revisi':
-        case 'Revisi':
-          return 'Ditolak/Revisi';
-        default: return status || 'Tidak Diketahui';
-      }
-    }
 
     // Logout function
   function logout() {
