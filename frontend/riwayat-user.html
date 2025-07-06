@@ -97,7 +97,7 @@
             <td>${tglStr}</td>
             <td>${pdf.jenisGaji || '-'}</td>
             <td>${pdf.noGaji || '-'}</td>
-            <td>${pdf.namaPegawai || '-'}</td>
+            <td>${pdf.user?.nama || '-'}</td>
             <td><a href="https://website-keuangan.onrender.com/api/pdf/files/${pdf.file}" target="_blank" class="btn btn-sm btn-secondary">Lihat PDF</a></td>
           </tr>
         `;
